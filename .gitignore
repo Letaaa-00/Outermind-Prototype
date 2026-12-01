@@ -1,0 +1,10 @@
+.DS_Store
+.openai/
+.vercel/
+.env
+.env.*
+__pycache__/
+/dist/preview-version.js
+/dist/preview-reset.js
+/dist/preview-version.tmp
+/dist/preview-reset.tmp

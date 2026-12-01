@@ -1,0 +1,86 @@
+/* OuterMind onboarding. Color belongs to illustrations, app marks, and setup accents. */
+#om-onboarding, #om-source-auth {
+  --om-ink: #191919;
+  --om-muted: #585858;
+  --om-paper: #fff;
+  --om-surface: #f6f6f6;
+  --om-selected: #ececec;
+  --om-line: #dedede;
+  --om-radius: 10px;
+  --om-control: 36px;
+  --om-connection: #67479b;
+  --om-progress-fill: linear-gradient(90deg, #7854dc, #b67ce0 80%, #ed9889);
+  color: var(--om-ink);
+  background: var(--om-paper);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+#om-onboarding #om-title { font-size: clamp(22px, 3vw, 27px); line-height: 1.13; font-weight: 650; letter-spacing: -.035em; }
+#om-onboarding :is(.om-description, .om-fineprint, small, .om-review-footer, .om-ticket-flow span, .om-info-card p, .om-plan-choices legend, .om-connection-target span) { color: var(--om-muted); }
+#om-onboarding .om-setup-brand { color: var(--om-ink); }
+#om-onboarding .om-setup-progress { background: #ebebeb; }
+#om-onboarding .om-setup-progress::before { background: var(--om-progress-fill); }
+#om-onboarding :is(.om-option, .om-plan-choice, .om-ticket-flow li, .om-info-card, .om-trial, .om-connection-panel, .om-agent-code, .om-checkout, .om-connection-target, .om-agent-verified) {
+  background: var(--om-surface); border-color: var(--om-line); color: var(--om-ink); box-shadow: none;
+}
+#om-onboarding :is(.om-option, .om-plan-choice):has(:checked) { background: var(--om-selected); border-color: #aaa; }
+#om-onboarding :is(.om-option, .om-plan-choice):hover { border-color: #999; }
+#om-onboarding :is(.om-option, .om-plan-choice) input { accent-color: var(--om-ink); }
+#om-onboarding .om-ticket-flow li::before, #om-onboarding .om-connection-add::before, #om-onboarding :is(.om-connection-row span, .om-agent-code output span) { background: #e9e9e9; color: var(--om-ink); }
+#om-onboarding .om-connection-row:has(input:checked) span { background: #dedede; }
+#om-onboarding .om-connection-row input:checked { background: var(--om-connection); }
+#om-onboarding .om-connection-lines { color: var(--om-connection); }
+#om-onboarding :is(.om-recommended, .om-review-item i, .om-login-status, .om-agent-verified small) { color: var(--om-ink); }
+#om-onboarding :is(input:not([type=checkbox]):not([type=radio]), select) { background: #fff; border-color: #ccc; color: var(--om-ink); }
+#om-onboarding :is(input, select, button, a):focus-visible { outline: 2px solid #303030; outline-offset: 2px; }
+#om-onboarding .om-next, #om-onboarding .om-add-actions button[type="submit"], #om-source-auth [data-source-action="confirm"] {
+  min-height: var(--om-control);
+  border-radius: var(--om-radius);
+  background: #202020;
+  color: #fff;
+  border: 1px solid transparent;
+}
+#om-onboarding .om-next:hover, #om-onboarding .om-add-actions button[type="submit"]:hover, #om-source-auth [data-source-action="confirm"]:hover { background: #373737; }
+#om-onboarding :is(.om-inline-button, .om-review-item button, .om-login-providers button, .om-email-form button) {
+  min-height: 32px; border-radius: var(--om-radius); background: #fff; color: #222; border: 1px solid #d7d7d7; font-size: 12px;
+}
+#om-onboarding :is(.om-inline-button, .om-review-item button):hover { background: #eee; }
+#om-onboarding .om-review-tools button[aria-pressed="true"] { background: #ededed; }
+#om-onboarding :is(.om-review-item b, .om-review-item b[data-kind]) { background: #eee; color: #292929; }
+#om-onboarding .om-review-item img { flex: 0 0 30px; width: 30px; height: 30px; object-fit: contain; }
+#om-onboarding .om-review-section + .om-review-section { margin-top: 15px; padding-top: 13px; border-top: 1px solid #eee; }
+#om-onboarding .om-review-item button { margin-left: auto; }
+#om-onboarding .om-review-footer { border-color: #eee; }
+#om-onboarding .om-setup-visual { background: radial-gradient(ellipse at 12% 16%, #fff8f0, transparent 63%), linear-gradient(145deg, #efefed, #e2e7ed); }
+#om-onboarding[data-step="5"] .om-setup-visual { background: radial-gradient(ellipse at 100% 80%, #efdfd1, transparent 63%), #f4f3f0; }
+#om-onboarding[data-step="12"] .om-setup { grid-template-columns: minmax(0, 1.66fr) minmax(0, 1fr); }
+#om-onboarding[data-step="12"] .om-setup-visual { display: grid; }
+#om-onboarding :is(.om-visual-card, .om-graph-endpoints span) { background: #fffffff0; color: #222; box-shadow: 0 6px 20px #00000013; }
+#om-onboarding .om-visual-card span { background: #efefef; color: #303030; }
+#om-onboarding .om-visual-card span::before { background: #777; }
+#om-onboarding .om-phone-pairing { display: grid; justify-items: start; gap: 6px; margin-top: 14px; }
+#om-onboarding .om-phone-pairing output { font: 650 20px ui-monospace, monospace; letter-spacing: .22em; }
+#om-onboarding .om-phone-qr { position: relative; overflow: hidden; }
+#om-onboarding .om-qr-scanning::after { content: ""; position: absolute; inset: 12% 8% auto; height: 2px; background: #222; animation: om-qr-scan 950ms ease-in-out infinite alternate; }
+@keyframes om-qr-scan { to { top: 78%; } }
+#om-onboarding .om-voice-status { margin-top: 5px; }
+#om-onboarding [data-setup-action="voice"] { margin-top: 12px; }
+#om-onboarding.om-high-contrast { --om-muted: #242424; --om-line: #5e5e5e; }
+#om-onboarding.om-high-contrast :focus-visible { outline: 3px solid #111; outline-offset: 3px; }
+@media (max-width: 530px) and (min-height: 461px) {
+  #om-onboarding[data-step="12"] .om-setup { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 80px; }
+}
+@media (max-width: 350px) { #om-onboarding .om-review-item img { width: 24px; height: 24px; flex-basis: 24px; } }
+@media (prefers-reduced-motion: reduce) { #om-onboarding .om-qr-scanning::after { animation: none; } }
+
+#om-onboarding .om-access-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#om-onboarding .om-access-actions button { margin-top: 12px; }
+#om-onboarding.om-large-text :is(.om-description, .om-option strong, .om-ticket-flow strong) { font-size: 16px; }
+#om-onboarding.om-large-text :is(.om-option small, .om-fineprint, .om-ticket-flow span) { font-size: 14px; }
+#om-onboarding.om-reduced-motion, #om-onboarding.om-reduced-motion .om-qr-scanning::after { animation: none; }
+#om-onboarding.om-reduced-motion .om-setup-progress::before { transition: none; }
+
+#om-onboarding .om-connection-row input[data-verified]:checked {
+  width: 17px;
+  height: 17px;
+  background: var(--om-connection) center / 11px 11px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l2.5 2.5L10 3' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
