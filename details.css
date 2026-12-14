@@ -62,7 +62,7 @@ body.standalone #om-workspace .om-src-form input:focus-visible { outline: 0; bor
 #pinterest-results:focus { outline: none; }
 
 /* ── Details page ───────────────────────────────────────────────────────── */
-body.standalone #om-workspace .reference-grid { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 64px; }
+body.standalone #om-workspace .reference-grid { grid-template-columns: minmax(240px, 460px) minmax(0, 1fr); gap: 64px; }
 body.standalone #om-workspace .reference-grid.is-writing { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 body.standalone #om-workspace .reference-detail .detail-side { position: static; }
 body.standalone #om-workspace .reference-detail .detail-side h1 { margin-top: 2px; }

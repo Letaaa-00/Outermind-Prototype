@@ -238,7 +238,7 @@ function styleRow(ref) {
 
 function culturalRow(ref) {
   const readings = (ref.readings || []).map((r, i) => ({ ...r, i })).filter(r => r.audience && r.audience !== 'My view');
-  if (!readings.length) return `<div><dt>Cultural note</dt><dd><button type="button" class="text-link muted" data-organize="reading" data-value="">Add how it reads somewhere else</button></dd></div>`;
+  if (!readings.length) return '';
   return `<div><dt>Cultural note</dt><dd>${readings.map(r => `<p class="cultural">${escape(r.audience)} · ${escape(r.text)} <span class="muted">${r.reviewed ? 'Reviewed' : escape(/AI/.test(r.credit || '') ? 'Suggested, unreviewed' : 'Unreviewed')} · </span>
       ${r.reviewed ? '' : '<button type="button" class="text-link" data-organize="ask-reading" data-value="">Ask someone</button> · '}<button type="button" class="text-link" data-organize="reading" data-value="${r.i}">Edit</button></p>`).join('')}</dd></div>`;
 }
@@ -320,10 +320,8 @@ function colourBlock(ref) {
   const shown = detailShow?.row === 'Colour' && traits.Colour.find(t => t.w === detailShow.w);
   const share = shown?.c && maskShare.get(`${ref.id}:${shown.c}`);
   return `<section class="colour-block" aria-labelledby="colour-title"><header><h2 id="colour-title">Colour</h2>
-      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : 'Tap a colour to see where it is'}</span></header>
+      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : ''}</span></header>
     <div class="trait-tags">${tags}
-      ${adding ? `<form class="trait-add-form" data-trait-form="Colour"><label class="visually-hidden" for="trait-add">Add a colour</label><input id="trait-add" name="w" maxlength="40" autocomplete="off" placeholder="a name or #hex"></form>`
-        : `<button type="button" class="trait-plus" data-trait="add" data-row="Colour" aria-label="Type a colour name or hex">+</button>`}
       <button type="button" class="pick-button ${picking ? 'is-on' : ''}" data-colour="${picking ? 'pick-done' : 'pick'}" aria-pressed="${picking}">${eyedropIcon}${picking ? 'Picking…' : 'Pick from image'}</button></div></section>`;
 }
 
@@ -362,8 +360,7 @@ function organizeDetail(ref) {
         <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
           ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
-        <section class="detail-section trait-section"><header class="organize-heading-row"><h2>How it reads to you</h2>
-          <small>${showing ? `Showing “${escape(showing.w)}” on the image` : 'Cross out what’s wrong, add what’s missing'}</small></header>
+        <section class="detail-section trait-section">${showing ? `<header class="organize-heading-row"><small>Showing “${escape(showing.w)}” on the image</small></header>` : ''}
           ${traitsBlock(ref)}</section>
         ${showing ? `<dl class="detail-facts"><div><dt>This part</dt><dd class="style-line"><span>${showing.c ? escape(showing.c.toUpperCase()) + ' · ' : ''}${escape(showing.w)}${styles.length ? ` <span class="muted">· in ${escape(styles[0].name)}</span>` : ''}</span>
           <span class="style-line-actions"><button type="button" class="small-button" data-sample-inspo="${escape(ref.id + '|' + detailShow.row + '|' + showing.w)}">Use as inspo</button></span></dd></div></dl>` : ''}
