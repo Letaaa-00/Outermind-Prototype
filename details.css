@@ -342,23 +342,35 @@ body.standalone #om-workspace .reference-detail .side-tabs button { margin-botto
 
 /* ── Canvas: a reference card shows its traits around it ────────────────── */
 body.standalone #om-workspace .cvs-traits { position: absolute; inset: 0; pointer-events: none; }
-body.standalone #om-workspace .cvs-tside { position: absolute; top: 14px; width: 150px; display: grid; gap: 12px; }
+body.standalone #om-workspace .cvs-tside { position: absolute; top: 12px; width: 160px; display: grid; gap: 14px; }
 body.standalone #om-workspace .cvs-tside.is-left { right: calc(100% + 18px); justify-items: end; text-align: right; }
 body.standalone #om-workspace .cvs-tside.is-right { left: calc(100% + 18px); justify-items: start; }
-body.standalone #om-workspace .cvs-tgroup { position: relative; display: grid; gap: 4px; }
+body.standalone #om-workspace .cvs-tgroup { position: relative; display: grid; gap: 5px; }
 body.standalone #om-workspace .cvs-tgroup::before { content: ""; position: absolute; top: 6px; width: 12px; border-top: 1px solid var(--ed-line-2); }
 body.standalone #om-workspace .is-left .cvs-tgroup::before { right: -16px; }
 body.standalone #om-workspace .is-right .cvs-tgroup::before { left: -16px; }
-body.standalone #om-workspace .cvs-tgroup small { font-family: var(--om-mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); line-height: 1.2; }
+body.standalone #om-workspace .cvs-tgroup small, body.standalone #om-workspace .cvs-tbelow > small { font-family: var(--om-mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); line-height: 1.2; }
 body.standalone #om-workspace .cvs-tgroup > span { display: flex; flex-wrap: wrap; gap: 4px; }
 body.standalone #om-workspace .is-left .cvs-tgroup > span { justify-content: flex-end; }
-body.standalone #om-workspace .cvs-tgroup em, body.standalone #om-workspace .cvs-tcolours span {
-  font-style: normal; font-family: var(--om-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--ed-ink-2);
+body.standalone #om-workspace .cvs-tgroup em {
+  display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-family: var(--om-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--ed-ink-2);
   padding: 2px 6px; border: 1px solid var(--ed-line-2); border-radius: 4px; background: #fff; white-space: nowrap; line-height: 1.4;
 }
-body.standalone #om-workspace .cvs-tcolours { position: absolute; bottom: calc(100% + 10px); left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 4px; }
-body.standalone #om-workspace .cvs-tcolours span { display: inline-flex; align-items: center; gap: 5px; }
-body.standalone #om-workspace .cvs-tcolours i { width: 9px; height: 9px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+body.standalone #om-workspace .cvs-tgroup em:has(.cvs-tcrop) { padding-left: 2px; }
+body.standalone #om-workspace .cvs-tcrop { display: block; width: 18px; height: 18px; border-radius: 3px; background-repeat: no-repeat; background-color: var(--ed-matte); }
+/* colour swatches along the top */
+body.standalone #om-workspace .cvs-tcolours { position: absolute; bottom: calc(100% + 16px); left: 0; right: -40px; display: flex; flex-wrap: wrap; gap: 10px; }
+body.standalone #om-workspace .cvs-tcolours span { display: grid; justify-items: center; gap: 3px; min-width: 40px; }
+body.standalone #om-workspace .cvs-tcolours i { width: 34px; height: 34px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+body.standalone #om-workspace .cvs-tcolours i.is-empty { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--ed-line) 4px 5px) !important; }
+body.standalone #om-workspace .cvs-tcolours small { font-family: var(--om-mono); font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--ed-ink-2); text-align: center; line-height: 1.15; white-space: nowrap; }
+/* samples and note under the card */
+body.standalone #om-workspace .cvs-tbelow { position: absolute; top: calc(100% + 14px); left: 0; right: 0; display: grid; gap: 10px; }
+body.standalone #om-workspace .cvs-tsamples { display: flex; flex-wrap: wrap; gap: 8px; }
+body.standalone #om-workspace .cvs-tsamples span { display: grid; gap: 4px; width: 62px; }
+body.standalone #om-workspace .cvs-tsamples b { display: block; width: 62px; height: 62px; border-radius: 6px; background-repeat: no-repeat; background-color: var(--ed-matte); box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+body.standalone #om-workspace .cvs-tsamples small { font-family: var(--om-mono); font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--ed-ink-2); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.standalone #om-workspace .cvs-tnote { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--ed-ink-2); font-style: italic; }
 body.standalone #om-workspace .cvs-traits-toggle {
   position: absolute; right: 10px; top: 10px; height: 22px; padding: 0 8px; border: 1px solid var(--ed-line-2); border-radius: 5px;
   background: #fff; color: var(--ed-muted); font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s;
