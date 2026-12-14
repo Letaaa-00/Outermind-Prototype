@@ -395,7 +395,7 @@ function edit(ref = {}) {
   const recordDetails = ref.capture && ref.capture !== 'Saved reference' ? '<div class="record-details"><p><strong>' + escape(ref.capture) + '</strong>' +
     (ref.projectId ? ' · ' + escape(db.projects.find(item => item.id === ref.projectId)?.title || 'Project') : '') +
     '</p>' + (ref.credit ? '<small>Credit · ' + escape(ref.credit) + '</small>' : '') +
-    (collectSourceLink(ref.source)) +
+    (collectSourceLink(referenceWebUrl(ref))) +
     (ref.parts?.length ? '<p>Parts · ' + escape(referenceParts(ref).map(part => part.kind).join(', ')) + '</p>' : '') +
     (ref.text ? '<pre>' + escape(ref.text) + '</pre>' : '') +
     (ref.linked?.length ? '<p>Linked references · ' + escape(ref.linked.map(id => db.refs.find(item => item.id === id)?.title).filter(Boolean).join(', ')) + '</p>' : '') +

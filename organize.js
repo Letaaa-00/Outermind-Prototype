@@ -165,7 +165,10 @@ function organizeCards(refs, audience = 'My view', part = '') {
     const credit = referencePreview(ref)?.[2];
     const source = [credit ? credit.split(' · ').pop() : (ref.source === 'OuterMind starter' ? '' : ref.source), ref.year].filter(Boolean).join(', ');
     const meta = ref.kind || source ? `<span class="tile-meta">${ref.kind ? `<span class="tile-tag">${escape(ref.kind)}</span>` : ''}${source ? `<span>${escape(source)}</span>` : ''}</span>` : '';
-    return `<button type="button" class="organize-card ${reading?.flag ? 'has-flag' : ''}" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref,part)}<strong>${escape(ref.title)}</strong>${meta}${lens}</button>`;
+    const card = `<button type="button" class="organize-card ${reading?.flag ? 'has-flag' : ''}" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref,part)}<strong>${escape(ref.title)}</strong>${meta}${lens}</button>`;
+    // Phone captures that came with a web or social link show it under the card.
+    const phoneSource = ref.phoneEntry && referenceWebUrl(ref);
+    return phoneSource ? `<div class="phone-library-card">${card}<a href="${escape(phoneSource)}" target="_blank" rel="noopener noreferrer" aria-label="Open source for ${escape(ref.title)}">${escape(new URL(phoneSource).hostname.replace(/^www\./,''))} ↗</a></div>` : card;
   }).join('')}</div>`;
 }
 
@@ -311,7 +314,7 @@ function organizeLibrary(refs, heading, query, design = false) {
 </div></details>`;
   return `${heading}<div class="organize-heading-row library-tools"><div class="row">${options}
     ${organizeAudience !== 'My view' ? `<small>Read as ${escape(organizeAudience)}</small>` : ''}</div>
-    <div class="row">${button('+ Add','manual-reference')}</div></div>
+    <div class="row">${db.refs.some(ref => ref.phoneEntry) ? '<button type="button" data-collect-ui="refresh-phone">Refresh phone inbox</button>' : ''}${button('+ Add','manual-reference')}</div></div>
     ${organizeSection ? `<div class="organize-section-header">${`<button type="button" class="back-link" data-organize="clear-group" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>All groups</span></button>`}<h2>${escape(organizeSection)}</h2></div>` : ''}
     ${items.length || view === 'By collection' ? organizeSection ? organizeCards(items,organizeAudience,view === 'By part' ? organizeSection : '') : organizeLibraryGroups(items,view,design && view === 'By part') : '<p class="muted">No saved references here yet.</p>'}`;
 }

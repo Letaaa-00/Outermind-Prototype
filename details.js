@@ -338,7 +338,7 @@ function organizeDetail(ref) {
           ${noteRow(ref)}
           ${styleRow(ref)}
           ${culturalRow(ref)}
-          ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(ref.sourceUrl || ref.source))}
+          ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(referenceWebUrl(ref)))}
           ${row('Tags', `<div class="detail-tags">${referenceParts(ref).map((part, i) => `<button type="button" class="detail-tag" data-organize="part" data-value="${i}" title="${escape(part.note || 'Edit tag')}">${escape(part.kind)}</button>`).join('')}<button type="button" class="trait-plus" data-organize="part" data-value="" aria-label="Add tag">+</button></div>`)}
           ${uses.length ? row('Used in', uses.map(project => organizeButton(project.title, 'project', project.id)).join(' ')) : ''}
         </dl>

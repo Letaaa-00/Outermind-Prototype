@@ -3,7 +3,7 @@
 const collectModes = [
   ['browser', 'Browser bookmark', 'Save a page or an image with a name and a reason.'],
   ['browser-link', 'Browser link', 'Save a URL from your browser with a name and a reason.'],
-  ['phone', 'Import from phone', 'Review a capture shared from your phone.'],
+  ['phone', 'Import from phone', 'Bring photos, screenshots, and recordings into OuterMind.'],
   ['article', 'Article quote', 'Highlight a passage and keep its author and link.'],
   ['figma', 'Figma frames', 'Save selected frames and choose what to take from them.'],
   ['source', 'Connected source', 'Browse collections and choose the references you want to keep.'],
@@ -63,12 +63,77 @@ function browserLinkCapture() {
     <div class="row"><button type="button" data-collect-ui="sample-link">Use a sample link</button>${collectSubmit('Import link')}</div>${collectError}</form>`;
 }
 
+let phoneInviteId = '';
+function newPhoneInvite() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  phoneInviteId = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function phoneCodeContent() {
+  const local = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const wifiPreview = local && window.outermindPhonePreviewUrl;
+  const url = new URL(wifiPreview || './mobile-capture/index.html', document.baseURI);
+  url.searchParams.set('capture', phoneInviteId);
+  url.searchParams.set('folder', phoneFolder.key());
+  let code = '';
+  let previewFragment = '#scan';
+  if (!local || wifiPreview) {
+    const qr = qrcode(0, 'M');
+    qr.addData(url.href);
+    qr.make();
+    code = qr.createSvgTag({scalable:true, title:'Scan to open the OuterMind folder invitation'});
+    // Give the simulated camera these exact pixels. The QR itself links directly to the invitation.
+    previewFragment += '=' + qr.createDataURL(4).split(',')[1];
+  }
+  return `<div class="phone-invite-code" id="phone-invite-code">${code || '<small>Open this desktop preview at its Wi-Fi address to scan a code.</small>'}</div>
+    <div class="phone-invite-copy"><h2>Scan with your iPhone</h2>
+      <p>Point Camera at the code and tap the invitation. Add the OuterMind folder to iCloud Drive, then save a photo, screenshot, or recording to its Inbox.</p>
+      <div class="row"><a href="${escape(url.href + previewFragment)}" target="_blank" rel="noopener">Open phone preview ↗</a>
+      ${code ? '<button type="button" data-collect-ui="new-phone-code">New QR code</button>' : ''}</div></div>`;
+}
+
+let phoneRefresh;
+function refreshPhoneInbox(feedback=false) {
+  if (phoneRefresh) return phoneRefresh;
+  phoneRefresh = (async () => {
+    await window.outermindPhonePreviewReady;
+    const folder = phoneFolder.key();
+    const items = await phoneFolder.list();
+    const existing = new Set(db.refs.map(ref => ref.id));
+    const records = [];
+    for (const item of items) {
+      const phoneEntry = 'phone-' + folder + '-' + item.id;
+      if (existing.has(phoneEntry)) continue;
+      const image = ['Photo','Image','Screenshot'].includes(item.kind);
+      records.push({phoneEntry, title:item.name, fileName:item.name, kind:image?'Image':item.kind,
+        source:'Phone inbox', sourceUrl:item.sourceUrl, credit:item.origin, capture:item.kind, text:item.detail,
+        reason:[item.origin,item.duration].filter(Boolean).join(' · '),
+        photo:image && item.thumbnail ? item.thumbnail : undefined});
+    }
+    if (records.length) {
+      if (!storeCollected(records,'',{mode:'phone',provider:'',stayInCollect:true})) throw new Error('Storage full');
+      if (page==='Modules' || (page==='Collect' && collectMode==='phone')) render();
+    } else if (feedback) show('Phone inbox is up to date.');
+  })().catch(() => {
+    if (feedback) show('Could not refresh the phone inbox. Check your connection and try again.');
+  }).finally(() => { phoneRefresh = null; });
+  return phoneRefresh;
+}
+window.addEventListener('DOMContentLoaded', () => { void refreshPhoneInbox(); });
+
 function phoneCapture() {
-  return `<form class="collect-downloads stack"><div><h2>Phone inbox</h2>
-    <p class="muted">Share a link or image to OuterMind from your phone. Try a sample capture below.</p></div>
+  const arrivals = db.refs.filter(ref => ref.phoneEntry);
+  const files = arrivals.map(ref => `<div class="phone-arrival-row"><button type="button" class="phone-arrival" data-action="inspect" data-value="${escape(ref.id)}">
+    ${ref.photo ? '<img alt="" src="' + escape(ref.photo) + '">' : '<span aria-hidden="true">▤</span>'}
+    <span><strong>${escape(ref.title)}</strong><small>${escape(ref.credit)} · ${escape(destinationName(ref.moduleId))}</small></span></button>${collectSourceLink(referenceWebUrl(ref), true)}</div>`).join('');
+  return `<section id="phone-invitation" class="phone-invitation collect-downloads" aria-label="Phone folder invitation">${phoneCodeContent()}</section>
+    <section class="collect-downloads stack"><div class="import-section-heading"><h2>Phone inbox</h2>
+      <button type="button" data-collect-ui="refresh-phone">Refresh phone inbox</button></div>
+    <p class="muted">${arrivals.length ? 'These files are in your Library.' : 'Save a file to OuterMind / Inbox on your phone, then refresh to see it in your Library.'}</p>${files}</section>
+    <details class="phone-sample"><summary>Try a sample capture</summary><form class="collect-downloads stack">
     <label class="collect-file-row"><input type="checkbox" name="phoneCapture" checked><span class="collect-file-icon" aria-hidden="true">▯</span>
       <strong>Weekend market wayfinding</strong><small>Sample phone capture</small></label>
-    ${projectField('references')}${collectError}<div class="row right">${collectSubmit('Import capture')}</div></form>`;
+    ${projectField('references')}${collectError}<div class="row right">${collectSubmit('Import capture')}</div></form></details>`;
 }
 
 function articleCapture() {
@@ -335,9 +400,9 @@ function tutorialTip() {
   }
   if (step === 3) {
     if (!collect) return {anchor:'sidebar-import', title:'Try another import', copy:'Your first reference is saved. Try a phone capture, browser link, or local file next.', action:'methods', label:'See methods'};
-    if (!collectMode) return {anchor:'import-method-options', title:'Try a second import', copy:'Pick Phone, Browser link, or Local files. Each has a sample you can try.', action:'hint', label:'Got it', focus:'[data-collect-mode=phone]'};
+    if (!collectMode) return {anchor:'phone-import-option', title:'Import from your phone', copy:'Scan a QR code to open your OuterMind folder on iPhone. You can also try Browser link or Local files here.', action:'phone-code', label:'Show QR code'};
+    if (collectMode === 'phone') return {anchor:'phone-invite-code', title:'Scan to start an import', copy:'Scan with Camera, then save an item to OuterMind / Inbox. Refresh the phone inbox here to see your item in the Library.', action:'hint', label:'Got it', focus:'[data-collect-ui=refresh-phone]'};
     const copy = {
-      phone:'Select the sample phone capture and choose Import capture.',
       'browser-link':'Enter a URL or use a sample link, then choose Import link.',
       downloads:'Choose a file or keep the checked sample, then choose Import selected.',
       browser:'Review the capture and choose Save to OuterMind.'
@@ -351,7 +416,7 @@ function tutorialTip() {
 function currentTutorialTarget() {
   if (tutorialAnchor !== 'tutorial-capture-control') return $(tutorialAnchor);
   const selector = {
-    phone:'[name=phoneCapture]', 'browser-link':'[data-collect-ui=sample-link]',
+    'browser-link':'[data-collect-ui=sample-link]',
     downloads:'[name=download]:not(:disabled)', browser:'[type=submit]'
   }[collectMode];
   const control = selector && document.querySelector('.collect-flow ' + selector);
@@ -480,7 +545,7 @@ function importStart() {
     return sourceImportButton('source', sourceIcon(name), name, description, provider, index === 0);
   }).join('');
   const methods = [
-    ['phone', importIcons.phone, 'Phone', 'Review a link or image shared from your phone.'],
+    ['phone', importIcons.phone, 'Phone', 'Scan a QR code to import from your iPhone.'],
     ['browser-link', importIcons.link, 'Browser link', 'Save a URL with a name and a reason.'],
     ['downloads', importIcons.download, 'Local files', 'Review files from your computer before importing.'],
     ['chat', agent?.toLowerCase() === 'codex' ? '<img src="onboarding-assets/brands/codex.svg" alt="">' : importIcons.agent, agent || 'AI agent', agent ? 'Run a sample import from a connected source.' : 'Save a chat handoff and its credits as Markdown.', agent || '']
@@ -508,7 +573,8 @@ function importStart() {
 }
 
 function sourceImportButton(mode, icon, name, description, provider = '', firstSource = false) {
-  return `<button class="source-import-row" type="button" ${firstSource ? 'id="first-connected-source"' : ''} data-collect-mode="${mode}" data-import-provider="${escape(provider)}" aria-label="Import from ${escape(name)}">
+  const id = firstSource ? 'first-connected-source' : mode === 'phone' ? 'phone-import-option' : '';
+  return `<button class="source-import-row" type="button" ${id ? 'id="' + id + '"' : ''} data-collect-mode="${mode}" data-import-provider="${escape(provider)}" aria-label="Import from ${escape(name)}">
     <span class="source-mark" aria-hidden="true">${icon}</span><span class="source-copy"><strong>${escape(name)}</strong><small>${escape(description)}</small></span><span class="source-import-label" aria-hidden="true">Import</span></button>`;
 }
 
@@ -532,8 +598,9 @@ function storeCollected(records, projectId, {mode = collectMode, provider = impo
   const collectedAt = new Date().toISOString();
   const imported = records.map(record => {
     const previewKey = samplePreviewKey(record);
-    return {...record, ...(Object.hasOwn(referencePreviews,previewKey) ? {previewKey} : {}),
-      id:uid(), projectId, moduleId:moduleForReference(record), collectedAt};
+    const sourceUrl = record.phoneEntry ? referenceWebUrl(record) : record.sourceUrl;
+    return {...record, ...(sourceUrl ? {sourceUrl} : {}), ...(Object.hasOwn(referencePreviews,previewKey) ? {previewKey} : {}),
+      id:record.phoneEntry || uid(), projectId, moduleId:moduleForReference(record), collectedAt};
   });
   const previous = db.refs;
   db.refs = [...imported, ...previous];
@@ -555,14 +622,37 @@ function storeCollected(records, projectId, {mode = collectMode, provider = impo
   return imported;
 }
 
-function collectSourceLink(source) {
+function webUrl(source) {
   try {
     const url = new URL(source);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
-    return `<p><a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></p>`;
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
   } catch {
     return '';
   }
+}
+
+function referenceWebUrl(ref) {
+  const explicit = webUrl(ref.sourceUrl) || webUrl(ref.source);
+  if (explicit) return explicit;
+  for (const text of [ref.source, ref.text, ref.reason]) {
+    if (typeof text !== 'string') continue;
+    for (const match of text.matchAll(/https?:\/\/[^\s<>"'\x60]+/gi)) {
+      let candidate = match[0].replace(/[.,;:!?，。；！？]+$/u, '');
+      // Remove a prose or Markdown wrapper and keep balanced parentheses in the URL.
+      while (candidate.endsWith(')') && candidate.split(')').length > candidate.split('(').length) candidate = candidate.slice(0, -1);
+      const url = webUrl(candidate);
+      if (url) return url;
+    }
+  }
+  return '';
+}
+
+function collectSourceLink(source, compact=false) {
+  const href = webUrl(source);
+  if (!href) return '';
+  const url = new URL(href);
+  const address = compact ? url.hostname.replace(/^www\./, '') : href;
+  return '<p class="reference-source-link"><a href="'+escape(href)+'" title="'+escape(href)+'" target="_blank" rel="noopener noreferrer"><span>Open source ↗</span><small>'+escape(address)+'</small></a></p>';
 }
 
 function downloadCollected(record) {
@@ -719,6 +809,10 @@ document.addEventListener('mousedown', event => {
 document.addEventListener('click', event => {
   const command = event.target.closest('[data-import-shortcut]');
   const shortcut = command?.dataset.importShortcut;
+  if (shortcut === 'phone-code') {
+    $('phone-import-option')?.click();
+    return;
+  }
   if (shortcut === 'sources' || shortcut === 'methods') {
     openImportSources(shortcut === 'methods' ? '' : activeModule);
     if (shortcut === 'methods') {
@@ -786,6 +880,7 @@ document.addEventListener('click', event => {
     importProvider = sourceButton.dataset.importProvider || '';
     importReturn = {mode, provider:importProvider, scrollTop:window.scrollY};
     agentResult = null;
+    if (mode === 'phone') newPhoneInvite();
     if (mode === 'downloads') queuedFiles = [];
     sourceBrowse = mode === 'source' ? {category:sourceLibrary(importProvider).categories[0], collection:'', query:'', selected:new Set()} : null;
     go('Collect', activeModule);
@@ -794,6 +889,15 @@ document.addEventListener('click', event => {
     return;
   }
   const action = event.target.closest('[data-collect-ui]')?.dataset.collectUi;
+  if (action === 'refresh-phone') { void refreshPhoneInbox(true); return; }
+  if (action === 'new-phone-code') {
+    newPhoneInvite();
+    $('phone-invitation').innerHTML = phoneCodeContent();
+    document.querySelector('[data-collect-ui=new-phone-code]').focus({preventScroll:true});
+    positionImportTutorial();
+    show('New QR code ready to scan.');
+    return;
+  }
   if (action === 'sample-link') {
     const form = event.target.closest('form');
     form.elements.source.value = 'https://www.si.edu/openaccess';
