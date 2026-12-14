@@ -525,22 +525,52 @@ function cvsHandoff(ids) {
   return lines.join('\n').trim() + '\n';
 }
 
-function cvsSendToAgent() {
-  const picked = cvs.sel.size ? new Set(cvs.sel) : null;
-  const text = cvsHandoff(picked);
-  const scope = picked ? `${picked.size} selected` : 'the whole board';
+function refsHandoff(title, refs) {
+  const lines = [`# ${title}`, '', 'Design references from OuterMind. Use them as context for the work below: study each one for what it does well.', '', '## References', ''];
+  for (const ref of refs) {
+    const credit = [ref.source, ref.year].filter(Boolean).join(', ');
+    lines.push(`### ${ref.title}${credit ? ` (${credit})` : ''}`);
+    if (ref.kind) lines.push(`Kind: ${ref.kind}`);
+    if (ref.url) lines.push(`Link: ${ref.url}`);
+    const why = ref.note || ref.reason; if (why) lines.push('', why);
+    lines.push('');
+  }
+  return lines.join('\n').trim() + '\n';
+}
+
+// The shared "Send to agent" dialog: a markdown brief to copy or download.
+function showAgentBrief(text, scope, filename) {
   dialog(`<div class="stack"><h2>Send to agent</h2>
-    <p class="cvs-confirm">A brief of ${scope}: the references, your notes and how they connect. Paste it into Claude Code, Codex or any coding agent.</p>
+    <p class="cvs-confirm">A brief of ${scope}: the references and why they matter. Paste it into Claude Code, Codex or any coding agent.</p>
     <textarea class="cvs-handoff" readonly rows="12" spellcheck="false">${escape(text)}</textarea>
     <div class="row right"><button type="button" data-close>Close</button><button type="button" id="cvs-download">Download .md</button><button class="primary">Copy</button></div></div>`,
     async () => { try { await navigator.clipboard.writeText(text); } catch { const area = $('form').querySelector('textarea'); area.select(); document.execCommand('copy'); } return true; });
   $('form').querySelector('#cvs-download').onclick = () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], {type:'text/markdown'}));
-    link.download = cvsBoardTitle(canvasBoardKey, cvs.board).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.md';
+    link.download = filename.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.md';
     link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 }
+
+function cvsSendToAgent() {
+  const picked = cvs.sel.size ? new Set(cvs.sel) : null;
+  const title = cvsBoardTitle(canvasBoardKey, cvs.board);
+  showAgentBrief(cvsHandoff(picked), picked ? `${picked.size} selected` : 'the whole board', title);
+}
+
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-agent]');
+  if (!control || $('om-workspace').hidden) return;
+  if (control.dataset.agent === 'collection') {
+    const refs = db.refs.filter(ref => ref.moduleId === activeModule), title = workspaceModules[activeModule]?.[0] || 'Collection';
+    showAgentBrief(refsHandoff(title, refs), `${refs.length} ${refs.length === 1 ? 'reference' : 'references'} in ${title}`, title);
+  } else if (control.dataset.agent === 'community') {
+    const sample = communityAll().find(item => item.id === communityModuleId); if (!sample) return;
+    const refs = communityRefs(sample);
+    showAgentBrief(refsHandoff(sample.title, refs), `${refs.length} references in ${sample.title}`, sample.title);
+  }
+});
 
 /* ── Editing: text, labels, removal ─────────────────────────────────────── */
 

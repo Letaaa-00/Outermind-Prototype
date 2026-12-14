@@ -729,3 +729,40 @@ body.standalone #om-workspace #main > .library-heading + .organize-section.desig
 /* Boards list: same hairline under the title as the other tabs */
 body.standalone #om-workspace .cvs-index { margin-top: 20px; padding-top: 28px; border-top: 1px solid var(--ed-line); }
 body.standalone #om-workspace .cvs-index .cvs-grid { margin-top: 0; }
+
+/* Import: same editorial rhythm as the other tabs (title, hairline, shelf-style sections, hairline rows) */
+body.standalone #om-workspace .import-directory > .import-section-heading:first-child { padding-bottom: 20px; border-bottom: 1px solid var(--ed-line); margin-bottom: 0; align-items: center; }
+body.standalone #om-workspace .import-directory > .import-section-heading:first-child h1 { margin: 0; }
+body.standalone #om-workspace .import-directory > .import-section-heading:first-child > button {
+  height: 32px; padding: 0 14px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; color: var(--ed-ink); font-size: 13.5px; font-weight: 400;
+}
+body.standalone #om-workspace .import-directory > .import-section-heading:first-child > button:hover { border-color: var(--ed-ink); background: #fff; }
+body.standalone #om-workspace .import-group { margin-top: 28px; padding-top: 0; border-top: 0; }
+body.standalone #om-workspace .import-group + .import-group { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--ed-line); }
+body.standalone #om-workspace .import-group h2 { margin: 0 0 8px; font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace .connected-source-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+body.standalone #om-workspace .source-import-row {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0;
+  border: 0; border-bottom: 1px solid var(--ed-line); border-radius: 0; background: transparent; box-shadow: none; text-align: left;
+}
+body.standalone #om-workspace .source-import-row:hover { background: transparent; }
+body.standalone #om-workspace .source-import-row:hover .source-import-label { border-color: var(--ed-ink); }
+body.standalone #om-workspace .source-mark { width: 28px; height: 28px; border: 0; background: transparent; border-radius: 0; color: var(--ed-ink); display: grid; place-items: center; font-size: 13.5px; }
+body.standalone #om-workspace .source-mark img { width: 22px; height: 22px; object-fit: contain; border-radius: 5px; }
+body.standalone #om-workspace .source-mark svg { width: 20px; height: 20px; }
+body.standalone #om-workspace .source-copy strong { font-size: 13.5px; font-weight: 450; }
+body.standalone #om-workspace .source-copy small { font-size: 12px; color: var(--ed-muted); }
+body.standalone #om-workspace .source-import-label { height: 32px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid var(--ed-line-2); border-radius: 6px; font-size: 13.5px; color: var(--ed-ink); }
+body.standalone #om-workspace .import-group details { margin-top: 18px; }
+body.standalone #om-workspace .import-group summary { font-size: 13.5px; color: var(--ed-muted); cursor: pointer; }
+body.standalone #om-workspace .import-group summary:hover { color: var(--ed-ink); }
+body.standalone #om-workspace .import-options button { border: 0; border-bottom: 1px solid var(--ed-line); border-radius: 0; background: transparent; padding: 12px 0; }
+body.standalone #om-workspace .import-options button > span:first-child svg { width: 20px; height: 20px; }
+body.standalone #om-workspace .import-replay { margin: 36px 0 0; }
+body.standalone #om-workspace .import-replay button { border: 0; background: transparent; padding: 0; min-height: 0; color: var(--ed-muted); font-size: 13.5px; cursor: pointer; }
+body.standalone #om-workspace .import-replay button:hover { color: var(--ed-ink); }
+body.standalone #om-workspace .import-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 8px; }
+body.standalone #om-workspace .import-options button { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; align-items: center; text-align: left; min-height: 64px; }
+body.standalone #om-workspace .import-options button > span:first-child { grid-row: span 2; display: grid; place-items: center; width: 28px; }
+body.standalone #om-workspace .com-actions { display: flex; gap: 10px; align-self: center; }
+body.standalone #om-workspace .library-heading .com-actions .header-add { align-self: center; }

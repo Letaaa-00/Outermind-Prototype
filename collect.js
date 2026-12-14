@@ -454,6 +454,20 @@ function moduleEmptyState(module = '') {
     <p class="muted">Use Import to bring in your first reference.</p></section>`;
 }
 
+const importIcon = d => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const importIcons = {
+  phone: importIcon('<rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 14.5h2"/>'),
+  link: importIcon('<path d="M8 12l4-4M9 6.5h4.5V11"/><path d="M13 13.5v1a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 4 14.5v-6A1.5 1.5 0 0 1 5.5 7h1"/>'),
+  download: importIcon('<path d="M10 3.5v9M6.5 9.5 10 13l3.5-3.5"/><path d="M4 15.5h12"/>'),
+  agent: importIcon('<path d="M10 3.5l1.4 4.1 4.1 1.4-4.1 1.4L10 14.5l-1.4-4.1L4.5 9l4.1-1.4z"/>'),
+  browser: importIcon('<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8h14"/>'),
+  figma: importIcon('<path d="M10 3.5 16.5 10 10 16.5 3.5 10z"/>'),
+  grid: importIcon('<rect x="3.5" y="3.5" width="5" height="5" rx="1"/><rect x="11.5" y="3.5" width="5" height="5" rx="1"/><rect x="3.5" y="11.5" width="5" height="5" rx="1"/><rect x="11.5" y="11.5" width="5" height="5" rx="1"/>'),
+  quote: importIcon('<path d="M4 15.5V11a4 4 0 0 1 4-4M11 15.5V11a4 4 0 0 1 4-4"/>'),
+  note: importIcon('<path d="M4.5 5.5h11M4.5 10h11M4.5 14.5h7"/>'),
+  plus: importIcon('<path d="M10 4.5v11M4.5 10h11"/>')
+};
+
 function importStart() {
   const setup = workspaceSetup();
   const agent = setup.agents.find(name => name.toLowerCase() === 'codex') || setup.agents[0];
@@ -464,30 +478,30 @@ function importStart() {
     return sourceImportButton('source', sourceIcon(name), name, description, provider, index === 0);
   }).join('');
   const methods = [
-    ['phone', '▯', 'Phone', 'Review a link or image shared from your phone.'],
-    ['browser-link', '↗', 'Browser link', 'Save a URL with a name and a reason.'],
-    ['downloads', '⇩', 'Local files', 'Review files from your computer before importing.'],
-    ['chat', agent?.toLowerCase() === 'codex' ? '<img src="onboarding-assets/brands/codex.svg" alt="">' : '✧', agent || 'AI agent', agent ? 'Run a sample import from a connected source.' : 'Save a chat handoff and its credits as Markdown.', agent || '']
+    ['phone', importIcons.phone, 'Phone', 'Review a link or image shared from your phone.'],
+    ['browser-link', importIcons.link, 'Browser link', 'Save a URL with a name and a reason.'],
+    ['downloads', importIcons.download, 'Local files', 'Review files from your computer before importing.'],
+    ['chat', agent?.toLowerCase() === 'codex' ? '<img src="onboarding-assets/brands/codex.svg" alt="">' : importIcons.agent, agent || 'AI agent', agent ? 'Run a sample import from a connected source.' : 'Save a chat handoff and its credits as Markdown.', agent || '']
   ];
   return `<section class="import-start import-directory" aria-labelledby="import-title">
-    <div class="import-section-heading"><h1 id="import-title" tabindex="-1">Import references</h1>
-      ${importTutorialStep === 0 ? '<button type="button" data-import-shortcut="replay">Replay import tutorial</button>' : ''}</div>
+    <div class="import-section-heading"><h1 id="import-title" tabindex="-1">Import</h1>${button('+ Add source', 'add-import-source')}</div>
     <section class="import-group" aria-labelledby="connected-import-title">
-      <div class="import-section-heading"><h2 id="connected-import-title">Connected sources</h2>${button('Add source', 'add-import-source')}</div>
+      <div class="import-section-heading"><h2 id="connected-import-title">Connected sources</h2></div>
       <div class="connected-source-grid">${connected || sourceImportButton('source', sourceIcon('Mobbin'), 'Mobbin demo', 'Browse sample collections', 'Mobbin', true)}</div>
     </section>
     <section class="import-group" aria-labelledby="import-methods-title">
       <h2 id="import-methods-title" tabindex="-1">Other ways to import</h2>
       <div id="import-method-options" class="connected-source-grid">${methods.map(([mode, icon, name, description, provider]) => sourceImportButton(mode, icon, name, description, provider)).join('')}</div>
       <details><summary>More import methods</summary><div class="import-options">
-        ${importChoice('browser','▣','Browser capture','Preview a browser extension capture.')}
-        ${importChoice('figma','◇','Figma plugin','Capture selected frames.')}
-        ${sources.some(isMobbin) || !sources.length ? '' : importChoice('source','▦','Mobbin demo','Browse sample collections.','Mobbin')}
-        ${importChoice('article','❝','Article quote','Save a passage with attribution.')}
-        ${importChoice('notes','≡','Class notes','Link a note to saved references.')}
-        <button type="button" data-action="manual-reference"><span aria-hidden="true">＋</span><strong>Manual entry</strong></button>
+        ${importChoice('browser',importIcons.browser,'Browser capture','Preview a browser extension capture.')}
+        ${importChoice('figma',importIcons.figma,'Figma plugin','Capture selected frames.')}
+        ${sources.some(isMobbin) || !sources.length ? '' : importChoice('source',importIcons.grid,'Mobbin demo','Browse sample collections.','Mobbin')}
+        ${importChoice('article',importIcons.quote,'Article quote','Save a passage with attribution.')}
+        ${importChoice('notes',importIcons.note,'Class notes','Link a note to saved references.')}
+        <button type="button" data-action="manual-reference"><span aria-hidden="true">${importIcons.plus}</span><strong>Manual entry</strong></button>
       </div></details>
-    </section></section>`;
+    </section>
+    ${importTutorialStep === 0 ? '<p class="import-replay"><button type="button" data-import-shortcut="replay">Replay import tutorial</button></p>' : ''}</section>`;
 }
 
 function sourceImportButton(mode, icon, name, description, provider = '', firstSource = false) {

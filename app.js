@@ -275,7 +275,7 @@ function library(query) {
   const scope = db.refs.filter(ref => !activeModule || ref.moduleId === activeModule);
   const refs = scope.filter(ref => terms.every(term => [ref.title,ref.kind,ref.source,ref.reason,ref.text,ref.credit,ref.capture,workspaceModules[ref.moduleId]?.[0]].join(' ').toLowerCase().includes(term)));
   const title = query ? 'Search results' : workspaceModules[activeModule]?.[0] || 'Library';
-  const modes = '';
+  const modes = !query && activeModule && refs.length ? '<button type="button" class="header-add" data-agent="collection">Send to agent</button>' : '';
   const heading = `<div class="heading library-heading"><div><h1 id="library-title">${escape(title)}</h1>
     <p class="muted">${refs.length} saved ${refs.length === 1 ? 'reference' : 'references'}</p></div>${modes}</div>`;
   if (page === 'Modules' && moduleView === 'Canvas' && !query) {
@@ -310,8 +310,11 @@ function projects() {
   return top+'<section class="split"><div class="panel"><h2>Prompt blocks</h2>'+(refs.length?refs.map((ref,i)=>'<div class="block panel"><label><input type="checkbox" data-enable="'+escape(ref.id)+'"'+(!r.off.includes(ref.id)?' checked':'')+'><span><strong>'+escape(ref.title)+'</strong><br><small>'+escape(ref.kind+' · '+ref.source)+'</small></span></label><button data-action="move" data-value="'+i+':-1" aria-label="Move '+escape(ref.title)+' up" '+(i===0?'disabled':'')+'>↑</button><button data-action="move" data-value="'+i+':1" aria-label="Move '+escape(ref.title)+' down" '+(i===refs.length-1?'disabled':'')+'>↓</button></div>').join(''):'<p class="muted">Choose references in Map to add prompt blocks.</p>')+'</div><div class="panel"><h2>Agent handoff</h2><pre id="preview">'+escape(brief())+'</pre><div class="row">'+button('Save as recipe','recipe')+button('Export Markdown','export')+button('Copy for agent','copy','','primary')+'</div></div></section>';
 }
 function renderModuleFolders(selected) {
-  return selected.map(id => {
-    const count = db.refs.filter(ref => ref.moduleId === id).length;
+  const counts = new Map(selected.map(id => [id, db.refs.filter(ref => ref.moduleId === id).length]));
+  // Empty collections sit at the bottom, in their usual order.
+  const ordered = [...selected.filter(id => counts.get(id)), ...selected.filter(id => !counts.get(id))];
+  return ordered.map(id => {
+    const count = counts.get(id);
     return `<button data-action="module" data-value="${id}" title="${escape(workspaceModules[id][0])}" ${activeModule === id && page === 'Modules' ? 'aria-current="page"' : ''}>
       <span class="workspace-module-icon" aria-hidden="true"></span><span class="sidebar-label">${escape(workspaceModules[id][0])}</span><small>${count}</small></button>`;
   }).join('');

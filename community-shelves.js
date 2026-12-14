@@ -7,6 +7,11 @@
 let communityModuleId = '';
 
 const communitySamples = [
+  {id:'printed-ephemera', title:'Printed ephemera', by:'Theo B.', note:'Stickers, napkins, invitations and lettering from small print jobs.', items:[
+    {title:'Scratch and sniff sticker', kind:'Print', photo:'library-assets/community/scratch-and-sniff.jpg'},
+    {title:'McDonnell\u2019s cocktail napkin', kind:'Identity', photo:'library-assets/community/mcdonnells-napkin.jpg'},
+    {title:'Galleria d\u2019Arte del Naviglio invitation, 1959', kind:'Print', photo:'library-assets/community/naviglio-invitation-1959.jpg'},
+    {title:'Blanch\u2019s script lettering', kind:'Type', photo:'library-assets/community/blanchs-script.jpg'}]},
   {id:'warm-handmade', title:'Warm and handmade', by:'Mara L.', note:'Paper, print and things made by hand.', ids:['ref-01','ref-13','ref-19','ref-20','ref-07','ref-15']},
   {id:'street-signs', title:'Streets and signs', by:'Jonah K.', note:'Photographs and lettering found outdoors.', ids:['ref-26','ref-28','ref-29','ref-30','ref-03','ref-32']},
   {id:'identity-systems', title:'Identity systems', by:'Dev P.', note:'Marks, stamps and labels that hold together.', ids:['ref-14','ref-25','ref-24','ref-27','ref-11','ref-33']},
@@ -18,14 +23,16 @@ const communityStore = 'outermind-shared-v1';
 const communityMine = () => { try { return (JSON.parse(localStorage.getItem(communityStore)) || []).map(item => ({...item, mine:true})); } catch { return []; } };
 const communitySaveMine = list => { try { localStorage.setItem(communityStore, JSON.stringify(list.map(({mine, ...item}) => item))); return true; } catch { return false; } };
 const communityAll = () => [...communityMine(), ...communitySamples];
-const communityRefs = sample => sample.ids.map(id => db.refs.find(ref => ref.id === id)).filter(Boolean);
+const communityRefs = sample => sample.items
+  ? sample.items.map((item, index) => ({id:'cm-' + sample.id + '-' + index, source:'', year:'', ...item}))
+  : sample.ids.map(id => db.refs.find(ref => ref.id === id)).filter(Boolean);
 
 function communityView() {
   const sample = communityAll().find(item => item.id === communityModuleId);
   if (sample) {
     const refs = communityRefs(sample);
     return `<div class="detail-top"><button type="button" class="back-link" data-community="back">${cvsBackArrow}<span>Community</span></button></div>
-      <div class="heading library-heading"><div><h1 id="library-title">${escape(sample.title)}</h1><p class="com-by">Shared by ${escape(sample.by)} · ${refs.length} references</p></div>${sample.mine ? '<button type="button" class="header-add" data-community="unshare">Stop sharing</button>' : ''}</div>
+      <div class="heading library-heading"><div><h1 id="library-title">${escape(sample.title)}</h1><p class="com-by">Shared by ${escape(sample.by)} · ${refs.length} references</p></div><span class="com-actions"><button type="button" class="header-add" data-agent="community">Send to agent</button>${sample.mine ? '<button type="button" class="header-add" data-community="unshare">Stop sharing</button>' : ''}</span></div>
       <section class="design-shelf all-saves">${organizeCards(refs)}</section>`;
   }
   return `<div class="heading library-heading"><div><h1 id="library-title">Community</h1></div><button type="button" class="header-add" data-community="share">+ Share a collection</button></div>
