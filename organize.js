@@ -412,7 +412,6 @@ function organizeFieldDialog(ref, action, index) {
       parts.splice(index,1);
       $('dialog').close();
       updateOrganizedReference(ref,{parts});
-      show('Tag deleted.');
     };
     return shown;
   }
