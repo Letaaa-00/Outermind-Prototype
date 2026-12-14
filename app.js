@@ -329,6 +329,9 @@ function renderRecentReferences() {
     '<p class="sidebar-empty">No recent references</p>';
 }
 
+// Maintain is saved but hidden for now. Flip this to bring the sidebar item and its links back.
+const MAINTAIN_VISIBLE = false;
+
 function render() {
   db.refs.forEach(ref => probePhoto(ref.photo));
   const query = $('search').value.trim();
@@ -342,7 +345,7 @@ function render() {
     ${typeof samplesView === 'function' ? `<button type="button" data-action="nav" data-value="Samples" title="Parts you marked on your references" ${page === 'Samples' && !organizeReferenceId ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3" /> <path d="M16 4h3a1 1 0 0 1 1 1v3" /> <path d="M20 16v3a1 1 0 0 1-1 1h-3" /> <path d="M8 20H5a1 1 0 0 1-1-1v-3" /> <rect x="9" y="9" width="6" height="6" rx="1" /></svg></span>Samples</button>` : ''}
     ${typeof stylesView === 'function' ? `<button type="button" data-action="nav" data-value="Styles" title="What your work should look like, built from your references" ${page === 'Styles' && !organizeReferenceId ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4" /> <circle cx="16" cy="9" r="4" /> <circle cx="12" cy="15" r="4" /></svg></span>Styles</button>` : ''}
     
-    <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
+    ${MAINTAIN_VISIBLE ? `<button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>` : ''}
     <button type="button" data-action="nav" data-value="Community" ${page === 'Community' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
     </div>
     <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p class="module-heading"><span>Collections</span><button type="button" class="module-add" data-action="add-module" aria-label="Add collection" title="Add collection"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M4.5 .5v8M.5 4.5h8"/></svg></button></p><div class="workspace-folder-tree"><button data-action="nav" data-value="Modules" title="Everything you saved" ${page === 'Modules' && !activeModule && moduleView !== 'Canvas' ? 'aria-current="page"' : ''}><span class="workspace-module-icon" aria-hidden="true"></span><span class="sidebar-label">All</span><small>${db.refs.length}</small></button>${moduleFolders}</div></div>

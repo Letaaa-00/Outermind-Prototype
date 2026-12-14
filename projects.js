@@ -199,7 +199,7 @@ function projectPage(p) {
   const closed = status === 'Closed';
   const tabs = ['Overview', 'Canvas'].map(t => `<button type="button" data-proj="tab" data-value="${t}" aria-pressed="${projectTab === t}">${t}</button>`).join('');
   const head = `<div class="detail-bar"><button type="button" class="back-link" data-proj="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Boards</span></button>
-      <span class="row">${closed ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : `<button type="button" data-proj="close">Close board</button><button type="button" class="primary" data-proj="send">Send to agent</button>`}</span></div>
+      <span class="row">${closed ? (MAINTAIN_VISIBLE ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : '') : `<button type="button" data-proj="close">Close board</button><button type="button" class="primary" data-proj="send">Send to agent</button>`}</span></div>
     <div class="project-head"><label class="visually-hidden" for="project-name">Board name</label><input id="project-name" class="style-title" data-proj-field="title" value="${escape(p.title)}">
       <p class="detail-cite">${escape(status)}${style ? ' · ' + escape(style.name) : ''}</p>
       <div class="project-tabs" role="group" aria-label="View">${tabs}</div></div>`;
@@ -298,7 +298,7 @@ function closeProject(p) {
   const sources = [...new Set([...refs, ...samples.map(s => s.ref)])];
   const fresh = style ? sources.filter(r => !style.refs.includes(r.id)) : [];
   dialog(`<div class="stack"><h2>Close ${escape(p.title)}?</h2>
-    <p class="muted">Your agent’s access ends. The board and its canvas stay, and you can review what to keep in Maintain.</p>
+    <p class="muted">Your agent’s access ends. The board and its canvas stay.</p>
     ${style ? (fresh.length ? `<label class="check"><input type="checkbox" name="grow" checked> Add ${fresh.length} ${fresh.length === 1 ? 'reference' : 'references'} from this project to ${escape(style.name)}, with their samples</label>` : `<p class="muted">Everything on the canvas is already in ${escape(style.name)}.</p>`) : '<p class="muted">This project has no style, so nothing is added to one.</p>'}
     ${dialogButtons('Close board')}</div>`, data => {
     if (style && data.has('grow') && fresh.length) {
@@ -309,7 +309,7 @@ function closeProject(p) {
     p.maintainId = p.maintainId || 'mt-' + p.id;
     maintain.storeProject(maintainFromProject(p, 'closed'));
     save();
-    setTimeout(() => { maintain.open(p.maintainId, { reviewClosing: true }); go('Maintain'); show(style && data.has('grow') && fresh.length ? `Closed. ${style.name} now has ${style.refs.length} references.` : 'Closed. Your agent’s access has ended.'); }, 0);
+    setTimeout(() => { if (MAINTAIN_VISIBLE) { maintain.open(p.maintainId, { reviewClosing: true }); go('Maintain'); } else render(); show(style && data.has('grow') && fresh.length ? `Closed. ${style.name} now has ${style.refs.length} references.` : 'Closed. Your agent’s access has ended.'); }, 0);
     return true;
   });
 }

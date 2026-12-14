@@ -116,18 +116,17 @@ function styleDetail(style) {
   return `<div class="detail-bar"><button type="button" class="back-link" data-styles="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Styles</span></button>
       <span class="row"><button type="button" data-styles="copy" data-value="${escape(style.id)}">Copy</button><button type="button" class="primary" data-styles="download" data-value="${escape(style.id)}">Download .md</button></span></div>
     <div class="style-head"><label class="visually-hidden" for="style-name">Style name</label><input id="style-name" class="style-title" data-style-name="${escape(style.id)}" value="${escape(style.name)}">
-      <p class="detail-cite">Style · ${escape(style.versions?.at(-1)?.v || 'v1')} · ${s.refs.length} ${s.refs.length === 1 ? 'reference' : 'references'}</p></div>
+      </div>
     <div class="detail-grid style-detail-grid">
       <div>
         <dl class="detail-facts">
-          <div><dt>Palette</dt><dd>${s.palette.length ? swatchRow(s.palette, true) + `<p class="muted">${s.palette.map(p => `${escape(p.w)} ${escape(p.c.toUpperCase())}`).join(' · ')}</p>` : '<span class="muted">Comes from the colours in its references.</span>'}</dd></div>
+          <div><dt>Palette</dt><dd>${s.palette.length ? swatchRow(s.palette, true) : '<span class="muted">Comes from the colours in its references.</span>'}</dd></div>
           <div><dt>Keep</dt><dd><textarea class="detail-note" data-style-list="keep" data-value="${escape(style.id)}" rows="3" aria-label="Keep, one per line">${escape(s.keep.join('\n'))}</textarea></dd></div>
           <div><dt>Avoid</dt><dd><textarea class="detail-note" data-style-list="avoid" data-value="${escape(style.id)}" rows="3" aria-label="Avoid, one per line" placeholder="Crossed-out traits land here">${escape(s.avoid.join('\n'))}</textarea></dd></div>
-          <div><dt>Versions</dt><dd>${(style.versions || []).slice().reverse().map(v => `<p class="style-version"><span class="v">${escape(v.v)}</span>${escape(v.change)} <span class="muted">· ${escape(fmtDate(v.date))}</span></p>`).join('')}</dd></div>
         </dl>
         <section class="detail-section"><h2>References</h2>
           <div class="organize-grid style-refs">${s.refs.map(ref => `<div class="style-ref"><button type="button" class="organize-card" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref)}<strong>${escape(ref.title)}</strong></button>
-            <button type="button" class="text-link muted" data-styles="remove-ref" data-value="${escape(style.id)}" data-ref="${escape(ref.id)}">Remove</button></div>`).join('') || '<p class="muted">Open a reference and choose “Add to a style”.</p>'}</div></section>
+            <button type="button" class="style-ref-remove" data-styles="remove-ref" data-value="${escape(style.id)}" data-ref="${escape(ref.id)}" aria-label="Remove ${escape(ref.title)} from this style" title="Remove from style"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a.8.8 0 0 1 .8-.8h2.4A.8.8 0 0 1 10 3v1.5M4 4.5l.6 8a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8M6.6 7v4M9.4 7v4"/></svg></button></div>`).join('') || '<p class="muted">Open a reference and choose “Add to a style”.</p>'}</div></section>
       </div>
       <div class="style-md"><div class="style-md-head"><span>${escape(slugify(style.name))}.md</span></div><pre>${escape(styleMarkdown(style))}</pre></div>
     </div>`;
