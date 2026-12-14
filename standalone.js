@@ -160,3 +160,17 @@
   observer.observe(main, {childList: true, subtree: true});
   window.addEventListener('load', () => setTimeout(run, 300));
 })();
+
+// A typed "+" sits a hair high next to lowercase text. Swap the leading "+ " on page buttons for the same thin drawn plus the sidebar uses.
+(() => {
+  const plus = '<svg class="btn-plus" width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M4.5 .5v8M.5 4.5h8"/></svg>';
+  const swap = () => document.querySelectorAll('#main button').forEach(button => {
+    const first = button.firstChild;
+    if (first && first.nodeType === 3 && /^[+＋] /.test(first.nodeValue) && !button.querySelector('.btn-plus')) {
+      first.nodeValue = first.nodeValue.slice(2);
+      button.insertAdjacentHTML('afterbegin', plus);
+    }
+  });
+  window.addEventListener('outermind:rendered', swap);
+  document.addEventListener('DOMContentLoaded', swap);
+})();

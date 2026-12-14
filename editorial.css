@@ -844,3 +844,6 @@ body.standalone #om-workspace .collect-frame :is(.tile-tag, .kind-chip, em, [cla
 }
 
 body.standalone #om-workspace #main > .library-heading + .sample-list { max-width: none; margin-top: 0; }
+
+body.standalone #om-workspace #main button:has(> .btn-plus) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+body.standalone #om-workspace #main .btn-plus { flex: none; }
