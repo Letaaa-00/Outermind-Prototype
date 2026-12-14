@@ -15,6 +15,17 @@ const workspaceModules = {
     writing: ['Writing & Content', 'Collect interface copy, content examples, and tone guidelines.'],
     systems: ['Design Systems', 'Save component patterns, tokens, and documentation.']
   };
+
+// Modules the owner added from the sidebar "+": predefined ids or custom ones with a name.
+const extraModulesKey = 'outermind-extra-modules-v1';
+function extraModules() {
+  try { const list = JSON.parse(localStorage.getItem(extraModulesKey)); return Array.isArray(list) ? list : []; }
+  catch { return []; }
+}
+extraModules().forEach(item => {
+  if (item?.id && item.name && !Object.hasOwn(workspaceModules, item.id)) workspaceModules[item.id] = [item.name, item.desc || 'Your own collection.'];
+});
+const extraModuleIds = () => extraModules().map(item => item?.id).filter(id => Object.hasOwn(workspaceModules, id));
 const demo = {
   refs: [
     {id:'rug',title:'Rug, gallery 3',source:'Museum visit',kind:'Palette',reason:'Keep the earthy tones and uneven stripes.'},
@@ -105,7 +116,7 @@ const workspaceSetupVersions = [8, 7, 6, 5, 4, 3, 2, 1];
 
 function workspaceSetup() {
   if (previewWorkspace) return {
-    modules:[...new Set([...starterModuleIds, ...db.refs.map(ref => ref.moduleId).filter(id => Object.hasOwn(workspaceModules,id))])],
+    modules:[...new Set([...starterModuleIds, ...extraModuleIds(), ...db.refs.map(ref => ref.moduleId).filter(id => Object.hasOwn(workspaceModules,id))])],
     sources:previewSources(), agents:['Codex']
   };
   try {
@@ -117,6 +128,7 @@ function workspaceSetup() {
         return {
           modules: [...new Set([
             ...(selected.length ? selected : starterModuleIds),
+            ...extraModuleIds(),
             ...db.refs.map(ref => ref.moduleId).filter(id => Object.hasOwn(workspaceModules, id))
           ])],
           sources: Array.isArray(saved.sources) ? saved.sources.filter(name => typeof name === 'string') : [],
@@ -253,7 +265,7 @@ function library(query) {
   if (page === 'Modules' && moduleView === 'Canvas' && !query) return heading + libraryCanvas();
   if (!activeModule || activeModule === 'references') return organizeLibrary(refs,heading,query,activeModule === 'references');
   if (!refs.length) return heading + (query ? '<p class="library-empty-note muted">No matching references.</p>' : moduleEmptyState(activeModule));
-  if (activeModule !== 'research' || query) return heading + cards(refs);
+  if (activeModule !== 'research' || query) return organizeLibrary(refs,heading,query,true);
   const groups = [['Research',refs.filter(ref => ref.kind !== 'Ideation')],['Ideation',refs.filter(ref => ref.kind === 'Ideation')]];
   return heading + groups.filter(([,items]) => items.length).map(([name,items]) =>
     `<section class="group"><h2>${name}<small>${items.length}</small></h2>${cards(items)}</section>`).join('');
@@ -306,7 +318,7 @@ function render() {
     <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
     <button type="button" data-community-launch aria-haspopup="dialog"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
     </div>
-    <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p>Modules</p>${moduleFolders ? `<div class="workspace-folder-tree">${moduleFolders}</div>` : '<p class="sidebar-empty">No modules selected</p>'}</div>
+    <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p class="module-heading"><span>Modules</span><button type="button" class="module-add" data-action="add-module" aria-label="Add module" title="Add module">+</button></p>${moduleFolders ? `<div class="workspace-folder-tree">${moduleFolders}</div>` : '<p class="sidebar-empty">No modules selected</p>'}</div>
     ${db.refs.some(ref => !ref.starter) ? `<div class="workspace-nav-group sidebar-section"><p>Recent</p>${renderRecentReferences()}</div>` : ''}`;
   // No top-bar label: it repeated the page title (and called Import "Collect"). The sidebar shows location.
   let content;
@@ -367,7 +379,7 @@ function edit(ref = {}) {
     result.moduleId = destination === 'auto' ? moduleForReference(result) : destination;
     const index=db.refs.findIndex(item=>item.id===result.id);
     if(index<0)db.refs.unshift(result);else db.refs[index]=result;
-    if(save()) show('Reference saved.');
+    save();
     if (!ref.id) {
       moduleView = 'Module';
       resetOrganizeBrowse();
@@ -451,6 +463,26 @@ document.addEventListener('click',event=>{
       if (value === 'Collect') collectMode = null;
       if (value === 'Modules') { resetOrganizeBrowse(); moduleView = 'Module'; }
       return go(value, value === 'Collect' ? activeModule : '');
+    case 'add-module': {
+      const taken = new Set(workspaceSetup().modules);
+      const open = Object.entries(workspaceModules).filter(([id]) => !taken.has(id));
+      return dialog(`<div class="stack"><h2>Add a module</h2>
+        <label>Name<input name="name" required maxlength="40" list="module-suggestions" placeholder="Motion, Brand, Field notes" autocomplete="off"></label>
+        <datalist id="module-suggestions">${open.map(([, [name]]) => `<option value="${escape(name)}"></option>`).join('')}</datalist>
+        <label>What goes in it <input name="desc" maxlength="90" placeholder="Optional, one line"></label>${dialogButtons('Add module')}</div>`, data => {
+        const name = data.get('name').trim();
+        if (!name) return false;
+        const known = Object.entries(workspaceModules).find(([, [label]]) => label.toLowerCase() === name.toLowerCase());
+        if (known && taken.has(known[0])) { show('That module is already in the sidebar.'); return false; }
+        const id = known ? known[0] : 'custom-' + (name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || Date.now());
+        if (!known) workspaceModules[id] = [name, data.get('desc').trim() || 'Your own collection.'];
+        const list = extraModules().filter(item => item?.id !== id);
+        list.push(known ? {id} : {id, name, desc: workspaceModules[id][1]});
+        try { localStorage.setItem(extraModulesKey, JSON.stringify(list)); } catch { show('Could not save the module.'); return false; }
+        resetOrganizeBrowse(); moduleView = 'Module'; go('Modules', id);
+        return true;
+      });
+    }
     case 'module': resetOrganizeBrowse(); moduleView = 'Module'; return go('Modules', value);
     case 'module-view':
       moduleView = value;

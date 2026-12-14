@@ -235,7 +235,7 @@ function organizeDetail(ref) {
   const parts = `<section class="stack" id="organize-parts"><header class="organize-heading-row"><h2>Parts</h2>${organizeButton('+ Add part','part')}</header>
     ${referenceParts(ref).map((part,i) => `<div class="organize-part"><span aria-hidden="true"></span><div><strong>${escape(part.kind)}</strong>${part.note ? `<p>${escape(part.note)}</p>` : ''}</div>${organizeButton('Edit','part',i)}</div>`).join('')}</section>
     <section class="stack"><h2>Used in</h2>${uses.map(project => organizeButton(project.title,'project',project.id)).join('') || '<p class="muted">No projects yet.</p>'}</section>
-    ${similar.length ? `<section class="stack"><h2>Looks like</h2>${organizeCards(similar)}</section>` : ''}
+    ${similar.length ? `<section class="stack"><h2>Similar to</h2>${organizeCards(similar)}</section>` : ''}
     <div class="row">${organizeButton('Add to project','add-project','','primary')}${organizeButton('Open in canvas','reference-canvas')}</div>`;
   const moduleName = workspaceModules[ref.moduleId]?.[0] || '';
   const cite = [ref.source === 'OuterMind starter' ? '' : ref.source, ref.year].filter(Boolean).join(', ');
@@ -270,7 +270,7 @@ function organizeDetail(ref) {
         ${details}
       </aside>
     </div>
-    ${similar.length ? `<section class="detail-similar"><h2>Looks like</h2>${organizeCards(similar)}</section>` : ''}
+    ${similar.length ? `<section class="detail-similar"><h2>Similar to</h2>${organizeCards(similar)}</section>` : ''}
   </div>`;
 }
 

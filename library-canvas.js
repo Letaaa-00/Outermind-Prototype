@@ -231,14 +231,14 @@ function libraryCanvas() {
   return `<section class="library-board${canvasExpanded ? ' is-expanded' : ''}" aria-label="Reference canvas">
     ${canvasLogicLinks(board)}
     <div class="board-toolbar" id="board-toolbar"><div class="board-tool-modes">
-      ${canvasButton('➤','select','board-select',`aria-label="Select and move" title="Select and move" aria-pressed="${!canvasConnecting}"`)}
-      ${canvasButton('↗','connect','board-connect',`aria-label="Connect with arrows" title="Connect with arrows" aria-pressed="${canvasConnecting}" ${visible.length < 2 ? 'disabled' : ''}`)}
-      ${canvasButton('T','note','board-text', 'aria-label="Add plain text" title="Add plain text"')}
+      ${canvasButton('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.5 12 7l-4.2 1.3L6.3 12.5z"/></svg>','select','board-select',`aria-label="Select and move" title="Select and move" aria-pressed="${!canvasConnecting}"`)}
+      ${canvasButton('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg>','connect','board-connect',`aria-label="Connect with arrows" title="Connect with arrows" aria-pressed="${canvasConnecting}" ${visible.length < 2 ? 'disabled' : ''}`)}
+      ${canvasButton('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5v-1h9v1M8 3.5v9M6.2 12.5h3.6"/></svg>','note','board-text', 'aria-label="Add plain text" title="Add plain text"')}
     </div><div id="board-composer" class="board-composer">
       <textarea id="board-prompt" rows="1" maxlength="6000" placeholder="Search or describe links with @references" aria-label="Search or describe links with @references">${escape(canvasDraft)}</textarea>
       ${canvasButton('Generate links','generate','board-generate')}
-    </div>${canvasButton('＋','add','board-add',`aria-label="Add content" title="Add content" aria-expanded="${canvasShelfOpen}" aria-controls="board-library"`)}
-    ${canvasButton(`<span aria-hidden="true">${canvasExpanded ? '⤡' : '⛶'}</span><span>${canvasExpanded ? 'Exit full size' : 'Go full size'}</span>`,'expand','board-expand',`aria-pressed="${canvasExpanded}"`)}</div>
+    </div>${canvasButton('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>','add','board-add',`aria-label="Add content" title="Add content" aria-expanded="${canvasShelfOpen}" aria-controls="board-library"`)}
+    ${canvasButton(`<span aria-hidden="true">${canvasExpanded ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v3H3M10 3v3h3M6 13v-3H3M10 13v-3h3"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V3h3M13 6V3h-3M3 10v3h3M13 10v3h-3"/></svg>'}</span><span>${canvasExpanded ? 'Exit full size' : 'Go full size'}</span>`,'expand','board-expand',`aria-pressed="${canvasExpanded}"`)}</div>
     ${selected ? `<div class="row board-selection-tools">${canvasButton(selected.refId ? 'Open reference' : 'Edit text','edit')}${canvasButton('Remove from canvas','remove')}</div>` : ''}
     <div class="board-body">
     <div id="board-viewport" class="board-viewport" tabindex="0" aria-label="Canvas board">

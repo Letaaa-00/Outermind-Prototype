@@ -621,3 +621,55 @@ body.standalone #om-workspace .detail-actions > button,
 body.standalone #om-workspace #dialog .row.right button { min-height: 32px; height: 32px; padding-top: 0; padding-bottom: 0; line-height: 1; }
 body.standalone #om-workspace #dialog .row.right button.danger { margin-right: auto; border-color: transparent; color: #a33; }
 body.standalone #om-workspace #dialog .row.right button.danger:hover { border-color: #a33; background: #fff; }
+
+
+/* ═══ Canvas: same controls as the rest of the app ═══════════════════════════ */
+body.standalone #om-workspace .library-board { border: 0; background: none; padding: 0; box-shadow: none; }
+body.standalone #om-workspace .board-toolbar { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; border: 0; background: none; }
+body.standalone #om-workspace .board-tool-modes { display: flex; gap: 4px; padding: 0; border: 0; background: none; }
+body.standalone #om-workspace .board-toolbar button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; height: 32px; padding: 0 12px; border: 1px solid var(--ed-line-2);
+  border-radius: 6px; background: transparent; color: var(--ed-ink); font-size: 13.5px; font-weight: 400; box-shadow: none; line-height: 1;
+}
+body.standalone #om-workspace .board-tool-modes button, body.standalone #om-workspace #board-add { width: 32px; padding: 0; }
+body.standalone #om-workspace .board-toolbar button:hover:not(:disabled) { border-color: var(--ed-ink); background: #fff; }
+body.standalone #om-workspace .board-toolbar button[aria-pressed="true"] { border-color: var(--ed-ink); background: #fff; }
+body.standalone #om-workspace .board-toolbar button:disabled { opacity: .4; cursor: default; }
+body.standalone #om-workspace .board-composer { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; }
+body.standalone #om-workspace #board-prompt {
+  flex: 1; min-width: 0; min-height: 32px; height: 32px; padding: 6px 10px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: #fff;
+  font: inherit; font-size: 13.5px; line-height: 1.4; color: var(--ed-ink); resize: none; box-shadow: none;
+}
+body.standalone #om-workspace #board-prompt:focus-visible { outline: 0; border-color: var(--ed-ink); }
+body.standalone #om-workspace .board-viewport { border: 1px solid var(--ed-line); border-radius: 8px; background-color: #fff; }
+body.standalone #om-workspace .board-status { font-size: 12px; color: var(--ed-muted); margin: 10px 0 0; min-height: 0; }
+body.standalone #om-workspace .board-empty h2, body.standalone #om-workspace .board-empty strong { font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace .board-selection-tools button { min-height: 32px; height: 32px; padding: 0 12px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; font-size: 13.5px; font-weight: 400; }
+
+/* ═══ Community popup ═══════════════════════════════════════════════════════ */
+body.standalone #om-workspace #dialog:has(.com-launch) { width: min(440px, 92vw); border-radius: 12px; }
+body.standalone #om-workspace .com-launch { font-family: var(--om-font); }
+body.standalone #om-workspace .com-launch h2 { font-size: 22px; font-weight: 350; letter-spacing: -.025em; line-height: 1.2; }
+body.standalone #om-workspace .com-launch p { font-size: 13.5px; line-height: 1.55; color: var(--ed-muted); margin-top: 8px; }
+body.standalone #om-workspace .com-launch-copy { padding: 22px 24px 8px; }
+body.standalone #om-workspace .com-launch-actions { padding: 12px 24px 22px; gap: 8px; }
+body.standalone #om-workspace .com-launch-actions button {
+  min-height: 32px; height: 32px; padding: 0 16px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; color: var(--ed-ink); font-size: 13.5px; font-weight: 400; box-shadow: none;
+}
+body.standalone #om-workspace .com-launch-actions button.primary { background: var(--ed-ink); border-color: var(--ed-ink); color: #fff; }
+body.standalone #om-workspace #dialog button:focus-visible { outline: 1px solid var(--ed-ink); outline-offset: 2px; }
+
+/* Modules heading carries the add button */
+body.standalone #om-workspace .sidebar-section > p.module-heading { display: flex; align-items: center; justify-content: space-between; }
+body.standalone #om-workspace .module-add {
+  width: 20px; height: 20px; padding: 0; margin: 0 -4px 0 0; display: inline-grid; place-items: center; border: 0; border-radius: 4px; background: transparent;
+  color: var(--ed-muted); font: 400 16px/1 var(--om-font); cursor: pointer; box-shadow: none; min-height: 0; text-transform: none; letter-spacing: 0;
+}
+body.standalone #om-workspace .module-add:hover { color: var(--ed-ink); background: rgba(25,25,25,.06); }
+body.standalone #om-workspace .module-add:focus-visible { outline: 1px solid var(--ed-ink); outline-offset: 1px; }
+body.standalone #om-workspace #nav .module-heading > span { font-size: inherit; letter-spacing: inherit; }
+body.standalone #om-workspace #nav button.module-add {
+  width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0 -4px 0 0; display: inline-grid; place-items: center; border: 0; border-radius: 4px;
+  background: transparent; color: var(--ed-muted); font: 400 16px/1 var(--om-font); letter-spacing: 0; text-transform: none; box-shadow: none;
+}
+body.standalone #om-workspace #nav button.module-add:hover { color: var(--ed-ink); background: rgba(25,25,25,.06); }
