@@ -172,6 +172,7 @@ let sampleDraft = null;       // {region}
 let sampleSuggest = { refId: '', items: [], loading: false };
 let recorder = null;          // {media, chunks, started, text, recognition}
 let sampleTarget = null;      // {row, w} a trait being marked on the image
+let samplesOnImage = false;   // the image view that shows every marked area as a labelled box
 let pickingFor = '';          // ref id while picking a colour from the image
 const maskShare = new Map();  // `${refId}:${hex}` -> share of the image in that colour
 
@@ -306,9 +307,56 @@ function detailMedia(ref, preview) {
       ${shownColour ? `<canvas class="sample-mask" data-mask="${escape(shownColour.c)}" aria-hidden="true"></canvas>` : ''}
       ${picking ? '<span class="pick-loupe" aria-hidden="true" hidden><i></i><b></b></span>' : ''}
       ${sampling ? sugg.map((s, i) => box(s, 'is-suggested', s.row + ' · use', `data-sample="accept" data-value="${i}" role="button" tabindex="0" aria-label="Use the suggested ${s.row} sample"`)).join('') : ''}
+      ${sampling && samplesOnImage ? markedAreas(ref).map(a => box(a.t.region, 'is-marked', a.t.w, `data-area="${escape(a.key)}" role="button" tabindex="0" aria-label="Open ${escape(a.t.w)}"`)).join('') : ''}
       ${sampling && sampleDraft ? box(sampleDraft.region, 'is-draft', 'New sample') : ''}
     </div>
     ${sampling ? sampleBar(ref) : picking ? `<div class="sample-help"><span>Click the image to pick a colour.</span><span class="row"><button type="button" data-colour="pick-done">Done</button></span></div>` : ''}`;
+}
+
+/** Every marked area on the image: traits with a box. */
+function markedAreas(ref) {
+  ensureTraits(ref);
+  return traitRows.flatMap(row => (ref.traits[row] || []).filter(t => t.region && !ref.hidden?.includes(traitKey(row, t.w))).map(t => ({ key: `${ref.id}|${row}|${t.w}`, row, t })));
+}
+
+/** Small thumbnails of the marked areas, under the image. Each opens a dialog about just that area. */
+function samplesStrip(ref) {
+  const areas = markedAreas(ref);
+  return `<section class="samples-strip" aria-labelledby="samples-title"><header><h2 id="samples-title">Samples</h2><span class="muted">${areas.length ? 'Tap one to see just that area' : 'Mark a part of the image to sample it'}</span></header>
+    <div class="samples-thumbs">${areas.map(a => `<button type="button" class="sample-thumb" data-area="${escape(a.key)}" title="${escape(a.row)}: ${escape(a.t.w)}"><span class="part-crop" style="${regionArt(ref, a.t.region)}"></span><small>${escape(a.t.w)}</small></button>`).join('')}
+      <button type="button" class="sample-thumb is-add" data-area-view="samples" aria-label="Mark a new sample"><span class="part-crop">+</span><small>Mark</small></button></div></section>`;
+}
+
+const areaRows = ['Colour', 'Texture', 'Composition', 'Mood'];
+/** A dialog about one marked area: its crop, its own colours, and its own words. */
+async function openAreaDialog(key) {
+  const [refId, row, w] = key.split('|');
+  const ref = db.refs.find(r => r.id === refId);
+  const t = ref?.traits?.[row]?.find(x => x.w === w && x.region);
+  if (!t) return;
+  const area = t.area || {};
+  const words = r => (area[r] || []).join(', ');
+  dialog(`<div class="stack area-dialog"><h2>${escape(w)}</h2><p class="muted">${escape(row)} · ${escape(ref.title)}</p>
+    <div class="area-crop" style="${regionArt(ref, t.region)};aspect-ratio:${(t.region.w / t.region.h * (photoSizes.get(ref.photo)?.[0] / photoSizes.get(ref.photo)?.[1] || 1)).toFixed(3)}"></div>
+    <div class="area-colours"><span class="area-label">Colours in this area</span><span class="area-swatches" id="area-swatches"><span class="muted">Reading…</span></span></div>
+    ${areaRows.filter(r => r !== 'Colour').map(r => `<label class="area-words"><span class="area-label">${r === 'Composition' ? 'Layout / shape' : r}</span><input name="${r}" value="${escape(words(r) || (r === row ? w : ''))}" placeholder="${r === 'Texture' ? 'e.g. shearling, glossy' : r === 'Composition' ? 'e.g. crescent, centred' : 'e.g. soft, cosy'}" autocomplete="off"></label>`).join('')}
+    <div class="row area-actions"><button type="button" data-area-act="show">Show on image</button><button type="button" data-area-act="inspo">Use as inspo</button><button type="button" class="danger" data-area-act="delete">Delete sample</button></div>
+    ${dialogButtons('Save')}</div>`, data => {
+    t.area = Object.fromEntries(areaRows.filter(r => r !== 'Colour').map(r => [r, String(data.get(r) || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean)]));
+    if (t.areaColours) t.area.Colour = t.areaColours;
+    save(); render();
+    return true;
+  });
+  const form = $('form');
+  form.querySelector('[data-area-act=show]').onclick = () => { $('dialog').close(); samplingFor = ''; samplesOnImage = false; detailShow = { row, w }; render(); };
+  form.querySelector('[data-area-act=inspo]').onclick = () => { $('dialog').close(); useSampleAsInspo(key); };
+  form.querySelector('[data-area-act=delete]').onclick = () => { $('dialog').close(); delete t.region; delete t.area; noteLook(ref, { note: `Removed the ${w} sample` }); save(); render(); };
+  try {
+    const colours = await paletteOf(ref, t.region);
+    t.areaColours = colours.slice(0, 5);
+    const box = document.getElementById('area-swatches');
+    if (box) box.innerHTML = t.areaColours.map(c => `<span class="area-swatch"><i style="background:${escape(c)}"></i><small>${escape(nameColour(c))}<br>${escape(c.toUpperCase())}</small></span>`).join('');
+  } catch { const box = document.getElementById('area-swatches'); if (box) box.innerHTML = '<span class="muted">This image can’t be read for colours.</span>'; }
 }
 
 /** Colours sit under the image: tap one to see where it is, pick more from the image, or type a name or hex. */
@@ -353,9 +401,9 @@ function organizeDetail(ref) {
   return `<div class="organize-detail detail-page reference-detail">
     <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>${organizeButton('Edit reference', 'edit-reference')}</div>
     <div class="detail-grid reference-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
-      <div class="detail-media">${detailMedia(ref, preview)}
+      <div class="detail-media">${ref.photo && ref.kind !== 'Writing' ? `<div class="image-views" role="group" aria-label="Image view"><button type="button" data-area-view="image" aria-pressed="${!(samplesOnImage && samplingFor === ref.id)}">Image</button><button type="button" data-area-view="samples" aria-pressed="${samplesOnImage && samplingFor === ref.id}">Samples on image</button></div>` : ''}${detailMedia(ref, preview)}
         ${samplingFor === ref.id || pickingFor === ref.id ? '' : `<small class="organize-preview-credit">${preview ? `Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}` : escape(ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')}</small>`}
-        ${ref.photo && ref.kind !== 'Writing' ? colourBlock(ref) : ''}</div>
+        ${ref.photo && ref.kind !== 'Writing' ? samplesStrip(ref) + colourBlock(ref) : ''}</div>
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
         ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
@@ -367,13 +415,18 @@ function organizeDetail(ref) {
           ${traitsBlock(ref)}</section>
         ${showing ? `<dl class="detail-facts"><div><dt>This part</dt><dd class="style-line"><span>${showing.c ? escape(showing.c.toUpperCase()) + ' · ' : ''}${escape(showing.w)}${styles.length ? ` <span class="muted">· in ${escape(styles[0].name)}</span>` : ''}</span>
           <span class="style-line-actions"><button type="button" class="small-button" data-sample-inspo="${escape(ref.id + '|' + detailShow.row + '|' + showing.w)}">Use as inspo</button></span></dd></div></dl>` : ''}
+        <h2 class="detail-group">Your notes</h2>
+        <dl class="detail-facts">${noteRow(ref)}</dl>
+        <h2 class="detail-group">Where it goes</h2>
         <dl class="detail-facts">
-          ${noteRow(ref)}
           ${styleRow(ref)}
+          ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : row('Used in', '<span class="muted">No project yet</span>')}
+        </dl>
+        <h2 class="detail-group">About</h2>
+        <dl class="detail-facts">
           ${culturalRow(ref)}
           ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(referenceWebUrl(ref)))}
           ${row('Tags', `<div class="detail-tags">${referenceParts(ref).map((part, i) => `<button type="button" class="detail-tag" data-organize="part" data-value="${i}" title="${escape(part.note || 'Edit tag')}">${escape(part.kind)}</button>`).join('')}<button type="button" class="trait-plus" data-organize="part" data-value="" aria-label="Add tag">+</button></div>`)}
-          ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : ''}
         </dl>
         ${ref.text && ref.kind !== 'Writing' ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName, 'collect-download', ref.id) : ''}
       </aside>
@@ -413,6 +466,15 @@ async function addTrait(ref, row, raw, region) {
 }
 
 document.addEventListener('click', async event => {
+  const view = event.target.closest('[data-area-view]');
+  if (view && document.querySelector('.reference-detail')?.contains(view)) {
+    const ref = openRef(); if (!ref) return;
+    if (view.dataset.areaView === 'samples') { samplingFor = ref.id; samplesOnImage = true; sampleTarget = null; sampleDraft = null; pickingFor = ''; detailShow = null; }
+    else { samplingFor = ''; samplesOnImage = false; sampleDraft = null; sampleTarget = null; }
+    return render();
+  }
+  const area = event.target.closest('[data-area]');
+  if (area && document.querySelector('.reference-detail')?.contains(area)) return openAreaDialog(area.dataset.area);
   const el = event.target.closest('[data-trait],[data-look],[data-sample],[data-voice],[data-colour]');
   if (!el || !document.querySelector('.reference-detail')?.contains(el)) return;
   const ref = openRef();
@@ -432,8 +494,8 @@ document.addEventListener('click', async event => {
     return render();
   }
   const sample = el.dataset.sample;
-  if (sample === 'start') { samplingFor = ref.id; sampleDraft = null; sampleTarget = null; pickingFor = ''; detailShow = null; render(); return document.querySelector('.sample-help button')?.focus(); }
-  if (sample === 'done') { samplingFor = ''; sampleDraft = null; sampleTarget = null; sampleSuggest = { refId: '', items: [], loading: false }; return render(); }
+  if (sample === 'start') { samplingFor = ref.id; samplesOnImage = true; sampleDraft = null; sampleTarget = null; pickingFor = ''; detailShow = null; render(); return document.querySelector('.sample-help button')?.focus(); }
+  if (sample === 'done') { samplingFor = ''; samplesOnImage = false; sampleDraft = null; sampleTarget = null; sampleSuggest = { refId: '', items: [], loading: false }; return render(); }
   if (sample === 'cancel') { sampleDraft = null; return render(); }
   if (sample === 'suggest') {
     sampleSuggest = { refId: ref.id, items: [], loading: true }; render();
@@ -489,9 +551,9 @@ document.addEventListener('submit', async event => {
   if (style) bumpStyle(style, `Sampled ${word} from ${ref.title}`);
   save();
   sampleDraft = null;
-  samplingFor = '';
+  if (!samplesOnImage) samplingFor = '';
   sampleSuggest = { refId: '', items: [], loading: false };
-  detailShow = { row, w: word.toLowerCase() };
+  if (!samplesOnImage) detailShow = { row, w: word.toLowerCase() };
   show(`Sampled “${word}”${style ? ' into ' + style.name : ''}.`);
   render();
 }, true);
@@ -513,7 +575,7 @@ document.addEventListener('change', async event => {
 // Drag on the image to mark a part.
 document.addEventListener('pointerdown', event => {
   const stage = event.target.closest('[data-sample-stage]');
-  if (!stage || event.target.closest('[data-sample]') || event.button !== 0) return;
+  if (!stage || event.target.closest('[data-sample],[data-area]') || event.button !== 0) return;
   event.preventDefault();
   const rect = stage.getBoundingClientRect();
   const pos = e => ({ x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)), y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)) });
@@ -590,7 +652,7 @@ let lastDetailRef = '';
 window.addEventListener('outermind:rendered', () => {
   if (organizeReferenceId !== lastDetailRef) {
     lastDetailRef = organizeReferenceId;
-    detailLook = -1; detailShow = null; detailAdding = ''; samplingFor = ''; sampleDraft = null; sampleTarget = null; pickingFor = '';
+    detailLook = -1; detailShow = null; detailAdding = ''; samplingFor = ''; sampleDraft = null; sampleTarget = null; pickingFor = ''; samplesOnImage = false;
     if (recorder) recorder.media.stop();
   }
   const ref = openRef();
