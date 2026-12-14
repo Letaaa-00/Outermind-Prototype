@@ -211,3 +211,16 @@ body.standalone #om-workspace .cvs-board-card small { font-size: 12px; }
 body.standalone #om-workspace .cvs-quiet, body.standalone #om-workspace #cvs-search,
 body.standalone #om-workspace .cvs-toolbar button, body.standalone #om-workspace .cvs-zoom button,
 body.standalone #om-workspace .cvs-add, body.standalone #om-workspace .cvs-add span { font-size: 13.5px; }
+body.standalone #om-workspace .cvs-index { margin-top: 0; }
+body.standalone #om-workspace .cvs-grid { margin-top: 20px; }
+
+/* Pinterest-style cover: one large image left, two stacked right */
+body.standalone #om-workspace .cvs-cover { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; border: 0; border-radius: 14px; background: #fff; }
+body.standalone #om-workspace .cvs-cover > span:first-child { grid-row: span 2; }
+body.standalone #om-workspace .cvs-cover > span { background: #ececef; }
+body.standalone #om-workspace .cvs-board-card:hover .cvs-cover { box-shadow: 0 0 0 1px var(--ed-ink); }
+body.standalone #om-workspace .cvs-board-card small em { font-style: normal; margin-left: 8px; opacity: .65; }
+body.standalone #om-workspace .cvs-cover.cvs-cover-new { display: grid; grid-template: 1fr / 1fr; place-items: center; border: 1px dashed var(--ed-line-2); background: transparent; }
+
+/* Toolbar icons: larger, still hairline (viewBox 16 scaled to 20) */
+body.standalone #om-workspace .cvs-toolbar svg, body.standalone #om-workspace .cvs-zoom svg { width: 20px; height: 20px; stroke-width: 1; }

@@ -154,16 +154,16 @@ function cvsAgo(time) {
 function cvsIndex() {
   const boards = cvsBoardList();
   const cards = boards.map(({key, title, nodes, board, updated}) => {
-    const covers = nodes.filter(node => node.refId).slice(0, 4).map(node => db.refs.find(ref => ref.id === node.refId)).filter(Boolean);
+    const covers = nodes.filter(node => node.refId).slice(0, 3).map(node => db.refs.find(ref => ref.id === node.refId)).filter(Boolean);
     const count = nodes.filter(node => node.refId).length;
-    const links = (board.links || []).length;
+    const slots = [0, 1, 2].map(i => `<span>${covers[i] ? organizeArt(covers[i]) : ''}</span>`).join('');
     return `<button type="button" class="cvs-board-card" data-cvsnav="open" data-key="${escape(key)}">
-      <span class="cvs-cover cvs-cover-${Math.max(1, Math.min(4, covers.length))}">${covers.length ? covers.map(ref => `<span>${organizeArt(ref)}</span>`).join('') : '<em>Empty board</em>'}</span>
+      <span class="cvs-cover">${slots}</span>
       <strong>${escape(title)}</strong>
-      <small>${count} ${count === 1 ? 'reference' : 'references'}${links ? ` · ${links} ${links === 1 ? 'link' : 'links'}` : ''}${updated ? ` · ${cvsAgo(updated)}` : ''}</small></button>`;
+      <small>${count} ${count === 1 ? 'reference' : 'references'}${updated ? `<em>${cvsAgo(updated)}</em>` : ''}</small></button>`;
   }).join('');
   return `<section class="cvs-index" aria-label="Boards">
-    <p class="cvs-intro">A board is a space to lay out references and link them together. Make one for a project, a theme or an idea.</p>
+    
     <div class="cvs-grid">${cards}<button type="button" class="cvs-board-card cvs-new" data-cvsnav="new"><span class="cvs-cover cvs-cover-new" aria-hidden="true">${cvsIcon('<path d="M8 3.5v9M3.5 8h9"/>')}</span><strong>New board</strong><small>Start from a blank canvas</small></button></div>
   </section>`;
 }
