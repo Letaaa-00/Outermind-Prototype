@@ -37,7 +37,7 @@
     ['28', 'Banana seller with hanging bunches', 'Photography'],
     ['29', 'Woman in red dress beside a green door', 'Photography'],
     ['30', 'La Casa de los Dulces painted facade', 'Type'],
-    ['32', 'Private Views', 'Photography', 'Barbara Crane'],
+    ['32', 'Private Views', 'Photography', 'Barbara Crane', '1980\u201384'],
     ['33', 'Printer\'s border specimens, 12 point', 'Type']
   ].map(([n, title, kind, source = '', year = '']) => ({
     id: 'ref-' + n, title, kind, source, year, photo: 'library-assets/refs/' + n + '.jpg',
@@ -56,10 +56,10 @@
   mine.push(...writings);
 
   // Everything keeps its original order; these two are slotted in near the top
-  // (2nd and 3rd, top of the first column) instead of at the end.
-  [['ref-32', 1], ['ref-25', 2]].forEach(([id, at]) => {
+  // (first and second) instead of at the end.
+  [['ref-25', 0], ['ref-32', 1]].forEach(([id, at]) => {
     const i = mine.findIndex(ref => ref.id === id);
-    if (i > at) mine.splice(at, 0, ...mine.splice(i, 1));
+    if (i !== at) mine.splice(at, 0, ...mine.splice(i, 1));
   });
 
   starterReferences.splice(0, starterReferences.length, ...mine);
