@@ -255,12 +255,11 @@ function organizeDetail(ref) {
     ${uses.length ? `<section class="detail-section"><h2>Used in</h2>${uses.map(project => organizeButton(project.title,'project',project.id)).join('')}</section>` : ''}
     ${ref.moves?.length ? `<section class="detail-section"><h2>Design moves</h2><div class="row">${ref.moves.map(name => organizeButton(name,'move-from-ref',name)).join('')}</div></section>` : ''}`;
   return `<div class="organize-detail detail-page ${organizeMeaning ? 'meaning-view' : ''}">
-    <div class="detail-bar">${`<button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5H1.5M4.5 2 1.5 5l3 3"/></svg><span>Library</span></button>`}${organizeButton('Edit reference','edit-reference')}</div>
+    <div class="detail-bar">${`<button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>`}${organizeButton('Edit reference','edit-reference')}</div>
     <div class="detail-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
       <div class="detail-media">${media}
         ${preview ? `<small class="organize-preview-credit">Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}</small>` : ''}</div>
       <aside class="detail-side">
-        <span class="detail-module">${escape(moduleName)}</span>
         <h1>${escape(ref.subject || ref.title)}</h1>
         ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
         <div class="detail-actions">${organizeButton('Add to project','add-project','','primary')}${organizeButton('Open in canvas','reference-canvas')}
@@ -359,7 +358,7 @@ function organizeLibrary(refs, heading, query, design = false) {
   return `${heading}<div class="organize-heading-row library-tools"><div class="row">${options}
     ${organizeAudience !== 'My view' ? `<small>Read as ${escape(organizeAudience)}</small>` : ''}</div>
     <div class="row">${button('+ Add','manual-reference')}</div></div>
-    ${organizeSection ? `<div class="organize-section-header">${`<button type="button" class="back-link" data-organize="clear-group" data-value=""><svg class="back-arrow" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5H1.5M4.5 2 1.5 5l3 3"/></svg><span>All groups</span></button>`}<h2>${escape(organizeSection)}</h2></div>` : ''}
+    ${organizeSection ? `<div class="organize-section-header">${`<button type="button" class="back-link" data-organize="clear-group" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>All groups</span></button>`}<h2>${escape(organizeSection)}</h2></div>` : ''}
     ${items.length || view === 'By module' ? organizeSection ? organizeCards(items,organizeAudience,view === 'By part' ? organizeSection : '') : organizeLibraryGroups(items,view,design && view === 'By part') : '<p class="muted">No saved references here yet.</p>'}`;
 }
 
@@ -450,7 +449,7 @@ function openOrganizeProject(id, canvas = false) {
 
 function openOrganizeReference(id) {
   if (!db.refs.some(ref => ref.id === id)) return;
-  if (!organizeReferenceId) organizeOrigin = {page, module:activeModule, project:projectId, tab, view:moduleView, query:$('search').value};
+  if (!organizeReferenceId) organizeOrigin = {page, module:activeModule, project:projectId, tab, view:moduleView, query:$('search').value, scroll:window.scrollY};
   organizeReferenceId = id;
   organizeMeaning = false;
   $('search').value = '';
@@ -573,7 +572,13 @@ document.addEventListener('click', event => {
         const node = currentCanvas().nodes.find(item => item.refId === ref?.id);
         if (node) focusCanvasNode(node.id);
       } else {
-        [...$('main').querySelectorAll('[data-organize=open], [data-action=inspect]')].find(item => item.dataset.value === ref?.id)?.focus();
+        [...$('main').querySelectorAll('[data-organize=open], [data-action=inspect]')].find(item => item.dataset.value === ref?.id)?.focus({preventScroll:true});
+        // Come back to the same place in the list, after the layout has settled.
+        const top = origin.scroll || 0;
+        const restore = () => window.scrollTo({top, behavior:'instant'});
+        restore();
+        requestAnimationFrame(() => { restore(); requestAnimationFrame(restore); });
+        setTimeout(restore, 150);
       }
       return;
     }

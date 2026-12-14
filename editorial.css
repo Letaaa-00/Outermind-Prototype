@@ -679,3 +679,32 @@ body.standalone #om-workspace .detail-module { display: block; font-family: var(
 body.standalone #om-workspace .back-link { display: inline-flex; align-items: center; gap: 8px; }
 body.standalone #om-workspace .back-link .back-arrow { flex: none; transition: transform .18s ease-out; }
 body.standalone #om-workspace .back-link:hover .back-arrow { transform: translateX(-2px); }
+
+
+/* ═══ Edit / Add reference form ═══════════════════════════════════════════ */
+body.standalone #om-workspace #dialog [hidden] { display: none !important; }
+body.standalone #om-workspace #dialog .form-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+body.standalone #om-workspace #dialog select {
+  appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none' stroke='%23666' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;
+}
+body.standalone #om-workspace #dialog textarea[name=reason] { min-height: 56px; }
+body.standalone #om-workspace #dialog .form-label { font-size: 12px; color: var(--ed-muted); }
+body.standalone #om-workspace #dialog .form-image { display: grid; gap: 6px; }
+body.standalone #om-workspace #dialog .file-row { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+body.standalone #om-workspace #dialog label.file-button {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent;
+  color: var(--ed-ink); font-size: 13.5px; cursor: pointer; flex: none;
+}
+body.standalone #om-workspace #dialog label.file-button:hover { border-color: var(--ed-ink); background: #fff; }
+body.standalone #om-workspace #dialog .file-name { font-size: 13px; color: var(--ed-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.standalone #om-workspace #dialog .file-row .check { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
+body.standalone #om-workspace #dialog .form-more { order: 0; }
+body.standalone #om-workspace #dialog .record-details { border-top: 1px solid var(--ed-line); padding-top: 12px; font-size: 12px; color: var(--ed-muted); }
+body.standalone #om-workspace #dialog:focus, body.standalone #om-workspace #dialog form:focus, body.standalone #om-workspace #dialog:focus-visible { outline: 0; box-shadow: none; }
+body.standalone #om-workspace #dialog select {
+  background-color: #fff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none' stroke='%23666' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 12px center !important;
+}
+body.standalone #om-workspace #dialog :is(.stack, form):focus, body.standalone #om-workspace #dialog :is(.stack, form):focus-visible { outline: 0 !important; }

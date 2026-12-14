@@ -179,7 +179,7 @@ function addImportSource() {
 function moduleField(current, automatic = false) {
   const ids = workspaceSetup().modules;
   if (current && Object.hasOwn(workspaceModules, current) && !ids.includes(current)) ids.push(current);
-  return ids.length ? '<label>Destination folder<select name="moduleId">' + (automatic ? '<option value="auto">Automatic</option>' : '<option value="">Uncategorized</option>') +
+  return ids.length ? '<label>Module<select name="moduleId">' + (automatic ? '<option value="auto">Automatic</option>' : '<option value="">Uncategorized</option>') +
     ids.map(id => '<option value="' + id + '"' + (id === current ? ' selected' : '') + '>' + escape(workspaceModules[id][0]) + '</option>').join('') +
     '</select></label>' : '';
 }
@@ -318,7 +318,7 @@ function render() {
     <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
     <button type="button" data-community-launch aria-haspopup="dialog"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
     </div>
-    <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p class="module-heading"><span>Modules</span><button type="button" class="module-add" data-action="add-module" aria-label="Add module" title="Add module"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button></p>${moduleFolders ? `<div class="workspace-folder-tree">${moduleFolders}</div>` : '<p class="sidebar-empty">No modules selected</p>'}</div>
+    <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p class="module-heading"><span>Modules</span><button type="button" class="module-add" data-action="add-module" aria-label="Add module" title="Add module"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M4.5 .5v8M.5 4.5h8"/></svg></button></p>${moduleFolders ? `<div class="workspace-folder-tree">${moduleFolders}</div>` : '<p class="sidebar-empty">No modules selected</p>'}</div>
     ${db.refs.some(ref => !ref.starter) ? `<div class="workspace-nav-group sidebar-section"><p>Recent</p>${renderRecentReferences()}</div>` : ''}`;
   // No top-bar label: it repeated the page title (and called Import "Collect"). The sidebar shows location.
   let content;
@@ -354,7 +354,12 @@ function dialog(html, submit) {
 }
 const dialogButtons = label => '<div class="row right"><button type="button" data-close>Cancel</button><button class="primary">'+label+'</button></div>';
 function edit(ref = {}) {
-  const recordDetails = ref.capture ? '<div class="record-details"><p><strong>' + escape(ref.capture) + '</strong>' +
+  $('form').onchange = event => {
+    const field = event.target;
+    if (field.name === 'kind') { const text = $('form').querySelector('.form-text'); if (text) text.hidden = field.value !== 'Writing' && !text.querySelector('textarea').value; }
+    if (field.name === 'image') { const name = $('form').querySelector('.file-name'); if (name) name.textContent = field.files[0]?.name || 'No image'; }
+  };
+  const recordDetails = ref.capture && ref.capture !== 'Saved reference' ? '<div class="record-details"><p><strong>' + escape(ref.capture) + '</strong>' +
     (ref.projectId ? ' · ' + escape(db.projects.find(item => item.id === ref.projectId)?.title || 'Project') : '') +
     '</p>' + (ref.credit ? '<small>Credit · ' + escape(ref.credit) + '</small>' : '') +
     (collectSourceLink(ref.source)) +
@@ -362,7 +367,16 @@ function edit(ref = {}) {
     (ref.text ? '<pre>' + escape(ref.text) + '</pre>' : '') +
     (ref.linked?.length ? '<p>Linked references · ' + escape(ref.linked.map(id => db.refs.find(item => item.id === id)?.title).filter(Boolean).join(', ')) + '</p>' : '') +
     (ref.fileName ? button('Download ' + ref.fileName, 'collect-download', ref.id) : '') + '</div>' : '';
-  dialog('<div class="stack"><h2>'+ (ref.id?'Edit reference':'Add a reference')+'</h2><label>Name<input name="title" required maxlength="120" value="'+escape(ref.title)+'"></label><div class="form-pair"><label>Credit or source URL<input name="source" value="'+escape(ref.source)+'" placeholder="Artist, publication or link"></label><label>Year<input name="year" maxlength="12" value="'+escape(ref.year)+'" placeholder="1984"></label></div><label>Note<textarea placeholder="Why you saved it" name="reason">'+escape(ref.reason)+'</textarea></label><details class="form-more"><summary>Organize</summary><label>Why group<input name="why" value="'+escape(ref.why)+'" placeholder="e.g. Clarify the next step"></label><label>Use group<input name="use" value="'+escape(ref.use)+'" placeholder="e.g. Prototype"></label></details>'+'<label>Kind'+select('kind',ref.kind || 'Layout',kinds)+'</label>'+moduleField(ref.moduleId, !ref.id)+'<label>Text or excerpt<textarea name="text" rows="5" placeholder="For writing, paste the passage">'+escape(ref.text)+'</textarea></label>'+'<label>Image<input type="file" name="image" accept="image/*"></label>'+(ref.photo?'<label class="check"><input type="checkbox" name="remove"> Remove current image</label>':'')+recordDetails+'<small id="formError" role="alert"></small>'+dialogButtons(ref.id?'Save changes':'Add reference')+'</div>', async form=>{
+  const isWriting = (ref.kind === 'Writing') || !!ref.text;
+  dialog('<div class="stack"><h2>'+ (ref.id?'Edit reference':'Add a reference')+'</h2>'+
+    '<label>Name<input name="title" required maxlength="120" value="'+escape(ref.title)+'"></label>'+
+    '<div class="form-pair"><label>Credit or source URL<input name="source" value="'+escape(ref.source)+'" placeholder="Artist, publication or link"></label><label>Year<input name="year" maxlength="12" value="'+escape(ref.year)+'" placeholder="1984"></label></div>'+
+    '<div class="form-duo"><label>Kind'+select('kind',ref.kind || 'Layout',kinds)+'</label>'+moduleField(ref.moduleId, !ref.id)+'</div>'+
+    '<label>Note<textarea placeholder="Why you saved it" name="reason" rows="2">'+escape(ref.reason)+'</textarea></label>'+
+    '<label class="form-text" '+(isWriting?'':'hidden')+'>Passage<textarea name="text" rows="6" placeholder="Paste the text">'+escape(ref.text)+'</textarea></label>'+
+    '<div class="form-image"><span class="form-label">Image</span><div class="file-row"><label class="file-button">'+(ref.photo?'Replace image':'Choose image')+'<input type="file" name="image" accept="image/*" hidden></label><span class="file-name">'+(ref.photo?'Current image kept':'No image')+'</span>'+(ref.photo?'<label class="check"><input type="checkbox" name="remove"> Remove</label>':'')+'</div></div>'+
+    '<details class="form-more"><summary>Organize</summary><label>Why you saved it, as a group<input name="why" value="'+escape(ref.why)+'" placeholder="e.g. Clarify the next step"></label><label>Where you will use it<input name="use" value="'+escape(ref.use)+'" placeholder="e.g. Prototype"></label></details>'+
+    recordDetails+'<small id="formError" role="alert"></small>'+dialogButtons(ref.id?'Save changes':'Add reference')+'</div>', async form=>{
     const title = form.get('title').trim();
     if (!title) { $('formError').textContent='Enter a name.'; return false; }
     const file = form.get('image');
