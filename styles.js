@@ -96,7 +96,7 @@ function newStyle(refIds = []) {
   });
 }
 
-const swatchRow = (palette, big = false) => `<span class="style-swatches ${big ? 'big' : ''}">${palette.map(p => `<i style="background:${escape(p.c)}" title="${escape(p.w)} ${escape(p.c)}"></i>`).join('')}</span>`;
+const swatchRow = (palette, big = false) => `<span class="style-swatches ${big ? 'big' : ''}">${palette.map(p => `<i style="background:${escape(p.c)}" data-tip="${escape(p.w)} ${escape(p.c.toUpperCase())}" tabindex="0" aria-label="${escape(p.w)} ${escape(p.c.toUpperCase())}"></i>`).join('')}</span>`;
 
 function stylesView() {
   const open = styleOpenId && db.styles.find(s => s.id === styleOpenId);

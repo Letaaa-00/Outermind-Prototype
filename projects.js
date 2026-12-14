@@ -182,11 +182,11 @@ function projectsView() {
   const cards = db.omProjects.map(p => {
     const { refs, samples } = projectContents(p);
     const covers = [...samples.map(s => sampleCrop(s)), ...refs.map(r => organizeArt(r))].slice(0, 3);
-    const style = projectStyle(p);
+    const updated = db.canvases?.[p.boardKey]?.updatedAt || Date.parse(p.created) || 0;
     return `<button type="button" class="project-card" data-proj="open" data-id="${escape(p.id)}">
       <span class="project-cover">${[0, 1, 2].map(i => `<span>${covers[i] || ''}</span>`).join('')}</span>
-      ${projectStatus(p) === 'Active' ? '' : `<span class="project-status">${escape(projectStatus(p))}</span>`}<strong>${escape(p.title)}</strong>
-      <small>${refs.length} ${refs.length === 1 ? 'reference' : 'references'} · ${samples.length} ${samples.length === 1 ? 'sample' : 'samples'}${style ? ' · ' + escape(style.name) : ''}</small></button>`;
+      <strong>${escape(p.title)}</strong>
+      <small>${refs.length} ${refs.length === 1 ? 'reference' : 'references'}${updated ? `<em>${cvsAgo(updated)}</em>` : ''}</small></button>`;
   }).join('');
   return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Boards</h1></div><button type="button" class="header-add" data-proj="new">+ New board</button></div>
     <div class="project-grid">${cards || ''}<button type="button" class="project-card is-new" data-proj="new"><span class="project-cover is-new" aria-hidden="true">+</span><strong>New board</strong><small>A brief and a blank canvas</small></button></div>`;
