@@ -57,6 +57,12 @@ const starterTraitHistory = {
   }
 };
 
+// Parts already marked on the image (samples), so the worked example can be used on a board.
+const starterRegions = {
+  'ref-26': { 'Colour:turquoise': { x: 0, y: 0.02, w: 0.36, h: 0.3 }, 'Composition:doorway frame': { x: 0.3, y: 0.16, w: 0.6, h: 0.5 }, 'Texture:chalky plaster': { x: 0.02, y: 0.55, w: 0.22, h: 0.3 } },
+  'ref-30': { 'Subject:hand-painted type': { x: 0.12, y: 0.25, w: 0.7, h: 0.3 } }
+};
+
 const starterStyles = [
   { id: 'style-market-colour', name: 'Market colour', refs: ['ref-26', 'ref-29', 'ref-30', 'ref-12'], keep: [], avoid: [], created: '2026-03-20', versions: [
     { v: 'v1', date: '2026-03-20', change: 'Made from the flower seller' },

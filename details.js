@@ -109,6 +109,8 @@ function ensureTraits(ref) {
   const traits = Object.fromEntries(traitRows.map(row => [row, []]));
   if (starter) {
     for (const row of traitRows) traits[row] = (starter[row] || []).map(t => Array.isArray(t) ? { w: t[0], c: t[1] } : { w: t });
+    const marked = typeof starterRegions !== 'undefined' ? starterRegions[ref.id] || {} : {};
+    for (const row of traitRows) for (const t of traits[row]) if (marked[traitKey(row, t.w)]) t.region = marked[traitKey(row, t.w)];
     const history = starterTraitHistory?.[ref.id];
     ref.crossed = history?.crossed || [];
     ref.hidden = history?.hidden || [];
@@ -318,7 +320,7 @@ function colourBlock(ref) {
   const shown = detailShow?.row === 'Colour' && traits.Colour.find(t => t.w === detailShow.w);
   const share = shown?.c && maskShare.get(`${ref.id}:${shown.c}`);
   return `<section class="colour-block" aria-labelledby="colour-title"><header><h2 id="colour-title">Colour</h2>
-      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}”` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : 'Tap a colour to see where it is'}</span></header>
+      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : 'Tap a colour to see where it is'}</span></header>
     <div class="trait-tags">${tags}
       ${adding ? `<form class="trait-add-form" data-trait-form="Colour"><label class="visually-hidden" for="trait-add">Add a colour</label><input id="trait-add" name="w" maxlength="40" autocomplete="off" placeholder="a name or #hex"></form>`
         : `<button type="button" class="trait-plus" data-trait="add" data-row="Colour" aria-label="Type a colour name or hex">+</button>`}
@@ -340,7 +342,8 @@ function sampleBar(ref) {
 function organizeDetail(ref) {
   ensureTraits(ref);
   const preview = referencePreview(ref);
-  const uses = referenceProjects(ref);
+  // Projects whose canvas holds this reference or one of its samples (projects.js).
+  const uses = (db.omProjects || []).filter(p => (db.canvases?.[p.boardKey]?.nodes || []).some(n => n.refId === ref.id));
   const cite = [ref.kind, ref.source === 'OuterMind starter' ? '' : ref.source, ref.year].filter(Boolean).join(' · ');
   const origin = ref.sourceContext || ref.credit || '';
   const row = (label, value) => value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : '';
@@ -356,21 +359,21 @@ function organizeDetail(ref) {
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
         ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
-        <div class="detail-actions">${organizeButton('Add to project', 'add-project', '', 'primary')}${organizeButton('Open in canvas', 'reference-canvas')}
+        <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to project</button>
           ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
         <section class="detail-section trait-section"><header class="organize-heading-row"><h2>How it reads to you</h2>
           <small>${showing ? `Showing “${escape(showing.w)}” on the image` : 'Cross out what’s wrong, add what’s missing'}</small></header>
           ${traitsBlock(ref)}</section>
-        ${showing ? `<dl class="detail-facts"><div><dt>This part</dt><dd class="style-line"><span>${showing.c ? escape(showing.c.toUpperCase()) + ' · ' : ''}${escape(showing.w)}</span>
-          ${styles.length ? `<span class="muted">In ${escape(styles[0].name)}</span>` : ''}</dd></div></dl>` : ''}
+        ${showing ? `<dl class="detail-facts"><div><dt>This part</dt><dd class="style-line"><span>${showing.c ? escape(showing.c.toUpperCase()) + ' · ' : ''}${escape(showing.w)}${styles.length ? ` <span class="muted">· in ${escape(styles[0].name)}</span>` : ''}</span>
+          <span class="style-line-actions"><button type="button" class="small-button" data-sample-inspo="${escape(ref.id + '|' + detailShow.row + '|' + showing.w)}">Use as inspo</button></span></dd></div></dl>` : ''}
         <dl class="detail-facts">
           ${noteRow(ref)}
           ${styleRow(ref)}
           ${culturalRow(ref)}
           ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(referenceWebUrl(ref)))}
           ${row('Tags', `<div class="detail-tags">${referenceParts(ref).map((part, i) => `<button type="button" class="detail-tag" data-organize="part" data-value="${i}" title="${escape(part.note || 'Edit tag')}">${escape(part.kind)}</button>`).join('')}<button type="button" class="trait-plus" data-organize="part" data-value="" aria-label="Add tag">+</button></div>`)}
-          ${uses.length ? row('Used in', uses.map(project => organizeButton(project.title, 'project', project.id)).join(' ')) : ''}
+          ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : ''}
         </dl>
         ${ref.text && ref.kind !== 'Writing' ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName, 'collect-download', ref.id) : ''}
       </aside>

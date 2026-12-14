@@ -319,8 +319,10 @@ function renderModuleFolders(selected) {
     return `<button data-action="module" data-value="${id}" title="${escape(workspaceModules[id][0])}" ${activeModule === id && page === 'Modules' ? 'aria-current="page"' : ''}>
       <span class="workspace-module-icon" aria-hidden="true"></span><span class="sidebar-label">${escape(workspaceModules[id][0])}</span><small>${count}</small></button>`;
   });
-  // Styles (styles.js) sits with the collections, before the empty ones.
-  if (typeof stylesView === 'function') rows.splice(ordered.filter(id => counts.get(id)).length, 0, `<button type="button" data-action="nav" data-value="Styles" title="What your work should look like, built from your references" ${page === 'Styles' && !organizeReferenceId ? 'aria-current="page"' : ''}>
+  // Samples (projects.js) and Styles (styles.js) sit with the collections, before the empty ones.
+  if (typeof samplesView === 'function') rows.splice(ordered.filter(id => counts.get(id)).length, 0, `<button type="button" data-action="nav" data-value="Samples" title="Parts you marked on your references" ${page === 'Samples' && !organizeReferenceId ? 'aria-current="page"' : ''}>
+      <span class="workspace-module-icon" aria-hidden="true"></span><span class="sidebar-label">Samples</span><small>${allSamples().length}</small></button>`);
+  if (typeof stylesView === 'function') rows.splice(ordered.filter(id => counts.get(id)).length + 1, 0, `<button type="button" data-action="nav" data-value="Styles" title="What your work should look like, built from your references" ${page === 'Styles' && !organizeReferenceId ? 'aria-current="page"' : ''}>
       <span class="workspace-module-icon" aria-hidden="true"></span><span class="sidebar-label">Styles</span><small>${(db.styles || []).length}</small></button>`);
   return rows.join('');
 }
@@ -342,7 +344,7 @@ function render() {
   $('nav').innerHTML = `<div class="workspace-nav-group">
     <button type="button" id="sidebar-import" data-import-shortcut="sources" ${page === 'Collect' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m8 11 4 4 4-4" /> <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4" /></svg></span>Import</button>
     <button data-action="nav" data-value="Modules" ${page === 'Modules' && !activeModule && moduleView !== 'Canvas' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></span>Library</button>
-    <button type="button" data-action="boards" ${page === 'Modules' && moduleView === 'Canvas' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /> <circle cx="8.5" cy="9.5" r="1.5" /> <circle cx="15.5" cy="14.5" r="1.5" /> <path d="M9.6 10.6l4.8 2.8" /></svg></span>Boards</button>
+    <button type="button" data-action="nav" data-value="Projects" ${page === 'Projects' && !organizeReferenceId ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /> <circle cx="8.5" cy="9.5" r="1.5" /> <circle cx="15.5" cy="14.5" r="1.5" /> <path d="M9.6 10.6l4.8 2.8" /></svg></span>Projects</button>
     
     <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
     <button type="button" data-action="nav" data-value="Community" ${page === 'Community' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
@@ -358,7 +360,8 @@ function render() {
   else if (page==='Maintain') content = maintain.view();
   else if (page==='Community') content = communityView();
   else if (page==='Styles' && typeof stylesView === 'function') content = stylesView();
-  else if (page==='Projects') content = projects();
+  else if (page==='Projects') content = typeof projectsView === 'function' ? projectsView() : projects();
+  else if (page==='Samples' && typeof samplesView === 'function') content = samplesView();
   else if (page==='Recipes') content = '<div class="heading"><h1>Recipes</h1></div><div class="stack">'+(db.recipes.map((item,i)=>'<article class="panel"><h2>'+escape(item.title)+'</h2><pre>'+escape(item.text)+'</pre>'+button('Copy recipe','copyrecipe',i)+'</article>').join('')||'<p class="panel muted">Save a prompt as a recipe from Gates.</p>')+'</div>';
   else content = '<div class="heading"><h1>Connections</h1></div><section class="panel stack"><h2>Connected tools</h2>' + connectedTools(setup) + '</section>';
   $('main').innerHTML = content;
@@ -511,6 +514,7 @@ document.addEventListener('click',event=>{
       if (value === 'Community') communityModuleId = '';
       if(value==='Maintain') maintain.reset();
       if (value === 'Collect') collectMode = null;
+      if (value === 'Projects' && typeof projectOpenId !== 'undefined') projectOpenId = '';
       if (value === 'Modules') { resetOrganizeBrowse(); moduleView = 'Module'; }
       return go(value, value === 'Collect' ? activeModule : '');
     case 'add-module': {
@@ -533,7 +537,8 @@ document.addEventListener('click',event=>{
         return true;
       });
     }
-    case 'boards': resetOrganizeBrowse(); moduleView = 'Canvas'; showCanvasIndex(); return go('Modules');
+    // Boards live inside Projects now (projects.js): each project has a canvas.
+    case 'boards': if (typeof projectOpenId !== 'undefined') projectOpenId = ''; return go('Projects');
     case 'module': resetOrganizeBrowse(); moduleView = 'Module'; return go('Modules', value);
     case 'module-view':
       if (value === 'Canvas' && moduleView !== 'Canvas') showCanvasIndex();

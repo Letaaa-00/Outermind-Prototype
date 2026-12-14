@@ -215,3 +215,44 @@ body.standalone #om-workspace .pick-button:hover, body.standalone #om-workspace 
 .pick-loupe i { width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
 .pick-loupe[hidden] { display: none; }
 body.standalone #om-workspace .trait:not(.is-crossed) .trait-word:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Samples as things you can use ──────────────────────────────────────── */
+.sample-art { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; background-repeat: no-repeat; background-color: var(--ed-matte); }
+.sample-art.is-board { border-radius: 6px; }
+.project-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 16px; margin-top: 6px; }
+.project-samples.is-library { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 32px 24px; margin-top: 8px; }
+body.standalone #om-workspace .sample-tile { display: grid; gap: 4px; padding: 0; border: 0; background: none; text-align: left; height: auto; font: inherit; color: inherit; box-shadow: none; cursor: pointer; }
+.sample-tile .sample-art { margin-bottom: 6px; }
+.sample-tile strong { font-size: 13.5px; font-weight: 400; }
+.sample-tile small { font-size: 12px; color: var(--ed-muted); }
+.sample-item .text-link { font-size: 12px; margin-top: 6px; }
+body.standalone #om-workspace .cvs-sample .cvs-caption .sample-row { font-family: var(--om-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); }
+body.standalone #om-workspace .cvs-sample .cvs-caption strong { font-size: 14px; }
+.cvs-panel-tabs { display: flex; gap: 14px; }
+body.standalone #om-workspace .cvs .cvs-panel-tabs button { border: 0; background: none; padding: 0 0 4px; height: auto; font-size: 13.5px; color: var(--ed-muted); border-bottom: 1px solid transparent; border-radius: 0; cursor: pointer; }
+body.standalone #om-workspace .cvs .cvs-panel-tabs button[aria-pressed="true"] { color: var(--ed-ink); border-bottom-color: var(--ed-ink); }
+body.standalone #om-workspace .cvs .cvs-item small { display: block; font-size: 11.5px; color: var(--ed-muted); margin-top: 2px; }
+body.standalone #om-workspace .cvs .cvs-thumb .sample-art { aspect-ratio: 1; border-radius: 4px; }
+
+/* ── Projects ───────────────────────────────────────────────────────────── */
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 36px 24px; margin-top: 8px; }
+body.standalone #om-workspace .project-card { display: grid; gap: 6px; padding: 0; border: 0; background: none; text-align: left; height: auto; font: inherit; color: inherit; box-shadow: none; cursor: pointer; }
+.project-cover { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; aspect-ratio: 1.3; border-radius: 12px; overflow: hidden; background: var(--ed-matte); margin-bottom: 8px; }
+.project-cover > span { overflow: hidden; background: var(--ed-matte); display: block; }
+.project-cover > span:first-child { grid-row: 1 / 3; }
+.project-cover > span > * { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: cover; }
+body.standalone #om-workspace .project-cover .organize-art, body.standalone #om-workspace .project-cover .organize-art img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.project-cover.is-new { display: grid; place-items: center; grid-template-columns: 1fr; font-size: 22px; color: var(--ed-muted); border: 1px dashed var(--ed-line-2); background: none; }
+.project-status { font-family: var(--om-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); }
+.project-card strong { font-size: 13.5px; font-weight: 400; }
+.project-card small { font-size: 12px; color: var(--ed-muted); }
+.project-head { margin: 0 0 24px; }
+.project-tabs { display: flex; gap: 22px; margin-top: 22px; border-bottom: 1px solid var(--ed-line); }
+body.standalone #om-workspace .project-tabs button { border: 0; background: none; padding: 0 0 10px; margin-bottom: -1px; height: auto; font: inherit; font-size: 13.5px; color: var(--ed-muted); border-bottom: 1px solid transparent; border-radius: 0; box-shadow: none; cursor: pointer; }
+body.standalone #om-workspace .project-tabs button[aria-pressed="true"] { color: var(--ed-ink); border-bottom-color: var(--ed-ink); }
+body.standalone #om-workspace .project-overview .detail-facts > div { grid-template-columns: 110px minmax(0, 1fr); align-items: center; }
+body.standalone #om-workspace .project-overview .style-line select { max-width: 200px; }
+body.standalone #om-workspace .project-overview .detail-section p { margin: 0 0 6px; font-size: 13.5px; }
+body.standalone #om-workspace.project-canvas .cvs { height: calc(100dvh - 250px); }
+/* Text cards on a board size to their words (the board's world has no width to wrap against). */
+body.standalone #om-workspace .cvs-text { width: max-content; }
