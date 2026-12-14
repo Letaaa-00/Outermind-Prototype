@@ -21,8 +21,25 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+@font-face {
+  font-family: "Aspekta Fallback";
+  src: local("Arial");
+  size-adjust: 99%;
+  ascent-override: 98%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/dm-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 body.standalone {
-  --om-font: "Aspekta", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --om-font: "Aspekta", "Aspekta Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --om-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   background: #f7f5fa;
 }
@@ -69,9 +86,9 @@ body.standalone #library-mode-switch button[aria-pressed="true"] { background: #
 
 /* Type: one light grotesque (Aspekta). Size and gray carry the hierarchy, not weight. */
 body.standalone #om-workspace { font-size: 13.5px; letter-spacing: -.003em; }
-body.standalone #om-workspace #main h1 { font-size: clamp(34px, 4.2vw, 52px); font-weight: 300; letter-spacing: -.035em; line-height: 1.05; color: var(--ed-ink); }
+body.standalone #om-workspace #main h1 { font-size: clamp(30px, 3.2vw, 40px); font-weight: 300; letter-spacing: -.035em; line-height: 1.05; color: var(--ed-ink); }
 body.standalone #om-workspace #main .muted, body.standalone #om-workspace #main .heading p { color: var(--ed-muted); }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { font-size: 16px; font-weight: 400; letter-spacing: -.015em; color: var(--ed-ink); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { color: var(--ed-ink); }
 body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header :is(small, button) { color: var(--ed-muted); }
 body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header button:hover { color: var(--ed-ink); }
 
@@ -90,8 +107,8 @@ body.standalone #om-workspace .organize-card .tile-meta { display: block; margin
 /* Primary action and quiet controls */
 body.standalone #om-workspace .library-tools [data-action="manual-reference"] { background: var(--ed-ink); font-weight: 400; border-radius: 999px; padding: 0 18px; }
 body.standalone #om-workspace .library-tools [data-action="manual-reference"]:hover { background: var(--ed-ink-2); }
-body.standalone #om-workspace .library-tools .organize-view-options summary { color: var(--ed-muted); }
-body.standalone #om-workspace .library-tools .organize-view-options summary:hover { color: var(--ed-ink); }
+body.standalone #om-workspace .organize-view-options summary { color: var(--ed-muted); }
+body.standalone #om-workspace .organize-view-options summary:hover { color: var(--ed-ink); }
 
 
 /* ── Studio structure: hairline above each shelf, index-style header ───── */
@@ -100,7 +117,6 @@ body.standalone #om-workspace :is(.module-shelf, .organize-section.design-shelf)
 }
 body.standalone #om-workspace .module-shelf + .module-shelf { border-top: 1px solid var(--ed-line); padding-top: 16px; }
 body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header { justify-content: space-between; align-items: baseline; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { font-size: 15px; font-weight: 400; }
 body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 small { margin-left: 10px; font-family: var(--om-mono); font-size: 11px; letter-spacing: .02em; }
 body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header button { font-size: 12.5px; }
 
@@ -174,7 +190,6 @@ body.standalone #om-workspace :is(.module-shelf, .design-shelf) .preview-photo i
    Collapse control sits bottom-right, level with the profile. ──────────── */
 body.standalone #om-workspace .workspace-toolbar { display: none; }
 body.standalone #om-workspace #main { padding-top: 44px; }
-body.standalone #om-workspace .workspace-sidebar { position: relative; }
 body.standalone #om-workspace .workspace-sidebar .workspace-search.search {
   display: flex; align-items: center; gap: 8px; margin: 14px 6px 4px 6px; padding: 0 0 7px 0; height: auto;
   border: 0; border-bottom: 1px solid var(--ed-line-2); border-radius: 0; background: transparent; box-shadow: none;
@@ -230,11 +245,178 @@ body.standalone #om-workspace .library-tools [data-action="manual-reference"] {
 }
 body.standalone #om-workspace .library-tools [data-action="manual-reference"]:hover { background: #fff; border-color: var(--ed-ink); }
 
-body.standalone #om-workspace .library-tools .organize-view-options summary { list-style: none; font-size: 13.5px; padding: 0; }
-body.standalone #om-workspace .library-tools .organize-view-options summary::-webkit-details-marker { display: none; }
-body.standalone #om-workspace .library-tools .organize-view-options summary::marker { content: ""; }
-body.standalone #om-workspace .library-tools .organize-view-options summary::after { content: " +"; font-family: var(--om-mono); font-size: 12px; }
-body.standalone #om-workspace .library-tools .organize-view-options[open] summary::after { content: " –"; }
+body.standalone #om-workspace .organize-view-options summary { list-style: none; font-size: 13.5px; padding: 0; }
+body.standalone #om-workspace .organize-view-options summary::-webkit-details-marker { display: none; }
+body.standalone #om-workspace .organize-view-options summary::marker { content: ""; }
+body.standalone #om-workspace .organize-view-options summary::after { content: " +"; font-family: var(--om-mono); font-size: 12px; }
+body.standalone #om-workspace .organize-view-options[open] summary::after { content: " –"; }
 body.standalone #om-workspace .organize-view-options select {
   background: transparent; border: 1px solid var(--ed-line-2); border-radius: 6px; font-size: 13px; color: var(--ed-ink); height: 30px; padding: 0 8px;
+}
+
+/* ── Canvas view: same hierarchy and controls as the Module view ────────── */
+body.standalone #om-workspace .logic-links > header h2 { font-size: 22px; font-weight: 350; letter-spacing: -.025em; line-height: 1.15; }
+body.standalone #om-workspace .logic-links > header { margin-bottom: 14px; }
+body.standalone #om-workspace .library-board { border: 1px solid var(--ed-line); border-radius: 12px; background: #fff; }
+body.standalone #om-workspace .board-toolbar { border-bottom: 1px solid var(--ed-line); background: transparent; }
+body.standalone #om-workspace :is(.board-toolbar, .logic-links) button {
+  font-size: 13.5px; font-weight: 400; color: var(--ed-ink); background: transparent;
+  border: 1px solid var(--ed-line-2); border-radius: 6px; height: 32px; padding: 0 12px; box-shadow: none;
+}
+body.standalone #om-workspace :is(.board-toolbar, .logic-links) button:hover:not(:disabled) { background: #fff; border-color: var(--ed-ink); }
+body.standalone #om-workspace :is(.board-toolbar, .logic-links) button:disabled { color: var(--ed-muted); opacity: .6; }
+body.standalone #om-workspace .board-tool-modes button { width: 32px; padding: 0; }
+body.standalone #om-workspace .board-tool-modes button[aria-pressed="true"] { background: transparent; color: var(--ed-ink); border-color: var(--ed-ink); }
+body.standalone #om-workspace .board-composer { background: var(--ed-matte); border: 0; border-radius: 8px; }
+body.standalone #om-workspace .board-composer textarea { font-size: 13.5px; background: transparent; }
+body.standalone #om-workspace .board-empty { border: 0; box-shadow: none; background: transparent; }
+body.standalone #om-workspace .board-empty h2 { font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace .board-empty p { font-size: 13.5px; color: var(--ed-muted); }
+/* One quiet focus ring (keyboard only) instead of the heavy double outline. */
+body.standalone #om-workspace :is(button, select, textarea, input):focus { outline: 0; }
+body.standalone #om-workspace :is(button, select, textarea, input):focus-visible { outline: 1px solid var(--ed-ink); outline-offset: 3px; }
+body.standalone #library-mode-switch button:focus-visible { outline-offset: 2px; border-radius: 2px; }
+/* One frame around the canvas, not two; the current tab is shown by its underline, not a box. */
+body.standalone #om-workspace .library-board { border: 0; border-radius: 0; background: transparent; }
+body.standalone #om-workspace .library-board .board-toolbar { border: 1px solid var(--ed-line); border-bottom: 0; border-radius: 12px 12px 0 0; background: #fff; }
+body.standalone #library-mode-switch button:focus-visible { outline: 0; }
+body.standalone #library-mode-switch button[aria-pressed="true"]:focus-visible { border-bottom-color: var(--ed-ink); }
+
+/* Opened module ("View more"): same tile size as the Library shelves. */
+body.standalone #om-workspace .design-shelf .organize-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 36px 24px; }
+
+/* The "N saved references" line repeats the counts in the sidebar and shelf headers. */
+body.standalone #om-workspace .library-heading p { display: none; }
+/* Library "All saves" is the grid only: no rule above it. */
+body.standalone #om-workspace .design-shelf.all-saves { border-top: 0; padding-top: 0; }
+/* Library shelves list everything in each module, so "View more" has nothing left to add
+   (the module is one click away in the sidebar). */
+body.standalone #om-workspace .module-shelf > header button[data-action="module"] { display: none; }
+
+/* ── Masonry: images at their own proportions, in columns (as on Pinterest).
+   No fixed tile ratio, so nothing is cropped and there are no side bars. ─── */
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid {
+  display: block; column-count: 4; column-gap: 24px; grid-template-columns: none;
+}
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card {
+  display: block; width: 100%; break-inside: avoid; margin: 0 0 36px; text-align: left;
+}
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img,
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) {
+  display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: cover; margin-bottom: 10px;
+}
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) img { width: 100%; height: auto; max-height: none; object-fit: cover; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img { background: var(--ed-matte); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > strong { display: block; }
+@media (max-width: 1100px) { body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid { column-count: 3; } }
+@media (max-width: 760px) { body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid { column-count: 2; } }
+
+/* Caption spacing: room between image, title and tag row. */
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > :is(img, .art, .organize-art) { margin-bottom: 14px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > strong { line-height: 1.35; margin-bottom: 9px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card .tile-meta { margin-top: 0; }
+
+/* The content panel runs flush to the top, right and bottom of the window: only its left edge
+   (beside the sidebar) keeps a hairline. Title starts level with the sidebar's first row. */
+body.standalone #om-workspace .workspace-center { border-top: 0; border-right: 0; border-bottom: 0; }
+body.standalone #om-workspace #main { padding-top: 30px; }
+
+/* ── Flush to the window: nothing may show above, beside or below the panel. ── */
+html:has(body.standalone) { background: var(--ed-ground, #fdfcfe); margin: 0; }
+body.standalone { margin: 0; background: #fdfcfe; }
+body.standalone #om-workspace { padding: 0 !important; margin: 0 !important; min-height: 100vh; }
+body.standalone #om-workspace .workspace-shell { min-height: 100vh; margin: 0; border: 0; border-radius: 0; }
+body.standalone #om-workspace .workspace-center { border-left: 1px solid var(--ed-line); }
+
+/* ── Keyboard focus the measurements found missing ── */
+body.standalone #library-mode-switch button:focus-visible { color: var(--ed-ink); border-bottom-color: var(--ed-ink); }
+body.standalone #om-workspace .organize-view-options summary:focus-visible { outline: 1px solid var(--ed-ink); outline-offset: 3px; }
+
+/* ── Kind filters, status line, dimmed empty modules ───────────────────── */
+body.standalone #om-workspace .kind-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+body.standalone #om-workspace .kind-chip {
+  font-family: var(--om-mono); font-size: 10.5px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
+  padding: 7px 10px 6px; min-height: 26px; border: 1px solid var(--ed-line-2); border-radius: 4px; background: transparent; color: var(--ed-muted); cursor: pointer;
+}
+body.standalone #om-workspace .kind-chip:hover { color: var(--ed-ink); border-color: var(--ed-ink); }
+body.standalone #om-workspace .kind-chip[aria-pressed="true"] { color: var(--ed-ink); border-color: var(--ed-ink); background: #fff; }
+body.standalone #om-workspace .organize-card .tile-tag { cursor: pointer; }
+body.standalone #om-workspace .organize-card .tile-tag:hover { border-color: var(--ed-ink); color: var(--ed-ink); }
+body.standalone #om-workspace #nav button.is-empty { opacity: .5; }
+body.standalone #om-workspace #nav button.is-empty:hover { opacity: 1; }
+body.standalone #om-workspace [hidden] { display: none !important; }
+
+/* Quieter, clearer small controls */
+body.standalone #om-workspace .organize-view-options summary::after { content: " ⌄"; font-family: inherit; }
+body.standalone #om-workspace .organize-view-options[open] summary::after { content: " ⌃"; }
+body.standalone #om-workspace .organize-view-options summary { min-height: 32px; display: inline-flex; align-items: center; }
+body.standalone #om-workspace .workspace-search input { min-height: 28px; }
+body.standalone #om-workspace .workspace-profile { cursor: pointer; }
+body.standalone #om-workspace .organize-card > :is(img, .art, .organize-art) { transition: opacity .15s ease; }
+body.standalone #om-workspace .organize-card:hover > :is(img, .art, .organize-art) { opacity: .88; }
+body.standalone #om-workspace .organize-card > strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.standalone #om-workspace .organize-view-options summary::after { margin-left: 6px; }
+
+
+/* ── Type pass: one mono label size, no half-steps, balanced wraps ──────────
+   Roles: 52 title · 22 shelf title · 13.5 body/nav/controls · 12 credit · 11 mono labels. */
+body.standalone #om-workspace .profile-name { font-size: 13.5px; }
+body.standalone #om-workspace :is(.tile-tag, .kind-chip, #nav .workspace-nav-group > p) { font-size: 11px; }
+body.standalone #om-workspace .workspace-folder-tree small { font-size: 11px; }
+body.standalone #om-workspace :is(h1, h2, .board-empty h2) { text-wrap: balance; }
+body.standalone #om-workspace .organize-card > strong { text-wrap: pretty; }
+
+/* Glyph stand-ins replaced by drawn icons (one stroke weight, currentColor). */
+body.standalone #om-workspace .organize-view-options summary::after {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 7px; vertical-align: -1px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.standalone #om-workspace .organize-view-options[open] summary::after { content: ""; transform: rotate(180deg); }
+body.standalone #om-workspace .workspace-profile::after {
+  content: ""; width: 14px; height: 14px; margin-left: auto; background: var(--ed-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='black'%3E%3Ccircle cx='3' cy='7' r='1.1'/%3E%3Ccircle cx='7' cy='7' r='1.1'/%3E%3Ccircle cx='11' cy='7' r='1.1'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='black'%3E%3Ccircle cx='3' cy='7' r='1.1'/%3E%3Ccircle cx='7' cy='7' r='1.1'/%3E%3Ccircle cx='11' cy='7' r='1.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+
+/* ── Sticky sidebar: full window height, stays put while the page scrolls, so the
+   search stays at the top and the profile row stays at the bottom. The gradient
+   stays on the page frame and scrolls with it, as before. ──────── */
+body.standalone #om-workspace .workspace-sidebar {
+  position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; overflow-y: auto; overflow-x: hidden;
+}
+body.standalone #om-workspace #workspace-sidebar-content:not([hidden]) { min-height: 100%; }
+
+/* Window background behind the page: lilac over the sidebar column, near-white over
+   the content column, so no browser can expose a white band above or below the sidebar. */
+html:has(body.standalone) {
+  background: linear-gradient(90deg, #f5f2fb 0, #f5f2fb clamp(172px, 21vw, 248px), #fdfcfe clamp(172px, 21vw, 248px));
+  overscroll-behavior-y: none;
+}
+
+
+/* ── Top controls: one corner radius (6px), one underline, consistent heights ── */
+body.standalone #library-mode-switch button,
+body.standalone #library-mode-switch button[aria-pressed="true"] { border-radius: 0; }
+body.standalone #library-mode-switch button { min-height: 32px; display: inline-flex; align-items: center; padding: 0; }
+body.standalone #om-workspace .kind-chip { border-radius: 6px; min-height: 28px; padding: 0 11px; display: inline-flex; align-items: center; }
+body.standalone #om-workspace .library-tools [data-action="manual-reference"],
+body.standalone #om-workspace .organize-view-options summary { min-height: 32px; }
+
+
+/* ── Header layout: title + tabs + Add on one row; filters + View options on the next ── */
+body.standalone #om-workspace .library-heading { justify-content: flex-start; gap: 28px; }
+body.standalone #om-workspace .library-heading > div:first-child { margin-right: auto; }
+body.standalone #om-workspace .library-heading .header-add { flex: none; }
+body.standalone #om-workspace .library-tools.is-folded { display: none; }
+body.standalone #om-workspace .kind-filters { align-items: center; }
+body.standalone #om-workspace .kind-filters .filters-options { margin-left: auto; position: relative; }
+body.standalone #om-workspace .kind-filters .filters-options summary { min-height: 28px; }
+
+body.standalone #om-workspace .kind-filters .filters-options { flex: none; white-space: nowrap; }
+body.standalone #om-workspace .kind-filters .filters-options[open] > div {
+  position: absolute; left: auto; right: 0; top: calc(100% + 6px); z-index: 3; width: 240px; min-width: 0; box-sizing: border-box;
+  background: #fff; border: 1px solid var(--ed-line-2); border-radius: 6px; padding: 14px; box-shadow: 0 8px 24px #3c2d5a14;
 }

@@ -14,7 +14,7 @@ colors:
 typography:
   display:
     fontFamily: "Aspekta, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif"
-    fontSize: "52px"
+    fontSize: "40px"
     fontWeight: 300
     lineHeight: 1.05
     letterSpacing: "-0.04em"
@@ -29,7 +29,7 @@ typography:
     fontWeight: 400
   tag:
     fontFamily: "DM Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
-    fontSize: "10.5px"
+    fontSize: "11px"
     fontWeight: 400
     letterSpacing: "0.06em"
   body:
@@ -37,6 +37,11 @@ typography:
     fontSize: "13.5px"
     fontWeight: 400
     lineHeight: 1.5
+  label:
+    fontFamily: "DM Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontSize: "11px"
+    fontWeight: 400
+    letterSpacing: "0.06em"
   caption:
     fontFamily: "Aspekta, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif"
     fontSize: "12px"
@@ -79,20 +84,20 @@ This is an Operate surface (a tool people work in). The direction contributes ty
 
 ## Typography
 
-One family: Aspekta (free, OFL-1.1, self-hosted in `assets/fonts/`), the exact face used on the Daybreak reference. Tags use DM Mono, a free stand-in for the commercial ABC Diatype Mono on the read.cv design-log reference. Hierarchy from size and gray, not weight: page title 52px at 300, shelf titles 22px at 350, navigation and body 13.5px, captions 12px, mono tags 10.5px uppercase. Navigation is body-sized and a step darker than muted gray, so the sidebar can be scanned. Nothing above 500 except where a control needs a selected state.
+One family: Aspekta (with a size-matched Arial fallback, "Aspekta Fallback", so text does not shift while it loads) (free, OFL-1.1, self-hosted in `assets/fonts/`), the exact face used on the Daybreak reference. Tags use DM Mono, a free stand-in for the commercial ABC Diatype Mono on the read.cv design-log reference. The page title is fluid (clamp, 30px to 40px) so it fits narrower desktop windows. Hierarchy from size and gray, not weight: page title 40px at 300, shelf titles 22px at 350, navigation and body 13.5px, captions 12px, mono labels (tags, filter chips, section labels, counts) 11px, uppercase except counts. Navigation is body-sized and a step darker than muted gray, so the sidebar can be scanned. Nothing above 500 except where a control needs a selected state.
 
 ## Layout
 
-Image-led grid, about 250px tiles with 24px gutters, 64px between shelves, generous page padding (44px top, 52px sides). A hairline opens each shelf; whitespace does the rest. The profile (avatar and name) sits at the bottom left of the sidebar. There is no wordmark at the top.
+Image-led grid, about 250px tiles with 24px gutters, 64px between shelves, generous page padding (44px top, 40px sides). A hairline opens each shelf; whitespace does the rest. The profile (avatar and name) sits at the bottom left of the sidebar. There is no wordmark at the top.
 
 ## Shapes
 
-Images have 12px soft corners and no frame. Controls use 10px; the primary button is a pill. The selected sidebar item is a white pill with a hairline shadow.
+Images have 12px soft corners and no frame. Controls use 10px; the primary button is a pill. The sidebar is plain type with no icons; the current item is darker with a small ▸ marker. Controls are text tabs and hairline outlines.
 
 ## Do's and Don'ts
 
 - Do let images sit directly on the page with a caption under them.
-- Do use one filled button per view; everything else is text.
+- Do keep controls quiet: text tabs and hairline outlines. The only filled shape is a primary call to action, and only when a view needs one.
 - Don't add borders, fills or shadows around content to make it look finished.
 - Don't warm the palette (no cream or tan) or add an accent color, a second typeface or bold headings.
 - Don't write metadata in anything but muted gray at 12px; tags are the one mono, uppercase exception.

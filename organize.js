@@ -158,7 +158,7 @@ function organizeCards(refs, audience = 'My view', part = '') {
       `<span class="organize-flag">${reading.flag ? '⚑ ' : ''}${escape(reading.text)}<small>${escape(reading.credit)}${reading.reviewed ? '' : ' · Unreviewed'}</small></span>` :
       '<small>No reading for this audience</small>';
     const credit = referencePreview(ref)?.[2];
-    const source = credit ? credit.split(' · ').pop() : (ref.source === 'OuterMind starter' ? '' : ref.source);
+    const source = [credit ? credit.split(' · ').pop() : (ref.source === 'OuterMind starter' ? '' : ref.source), ref.year].filter(Boolean).join(', ');
     const meta = ref.kind || source ? `<span class="tile-meta">${ref.kind ? `<span class="tile-tag">${escape(ref.kind)}</span>` : ''}${source ? `<span>${escape(source)}</span>` : ''}</span>` : '';
     return `<button type="button" class="organize-card ${reading?.flag ? 'has-flag' : ''}" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref,part)}<strong>${escape(ref.title)}</strong>${meta}${lens}</button>`;
   }).join('')}</div>`;
@@ -192,13 +192,13 @@ function organizeModuleShelves(refs) {
   return [...groups].map(([id,entries]) => `<section class="organize-section module-shelf" data-module-shelf="${escape(id)}">
     <header><h2>${escape(workspaceModules[id]?.[0] || 'Other references')} <small>${entries.length}</small></h2>
     ${id ? `<button type="button" data-action="module" data-value="${id}" aria-label="View more in ${escape(workspaceModules[id][0])}">View more</button>` : ''}</header>
-    ${entries.length ? organizeCards(id ? shelfHighlights(entries) : entries,organizeAudience) : '<p class="muted">No references yet</p>'}</section>`).join('');
+    ${entries.length ? organizeCards(entries,organizeAudience) : '<p class="muted">No references yet</p>'}</section>`).join('');
 }
 
 function organizeLibraryGroups(refs, mode, shelves = false) {
   if (mode === 'By module') return organizeModuleShelves(refs);
   if (mode === 'By move') return organizeMoveView(refs);
-  if (mode === 'All saves') return organizeCards(refs,organizeAudience);
+  if (mode === 'All saves') return `<section class="design-shelf all-saves">${organizeCards(refs,organizeAudience)}</section>`;
   const groups = new Map();
   for (const ref of refs) {
     const keys = mode === 'By part' ? [...new Set(referenceParts(ref).map(part => galleryPart(part.kind)))] :
