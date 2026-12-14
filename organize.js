@@ -573,12 +573,16 @@ document.addEventListener('click', event => {
         if (node) focusCanvasNode(node.id);
       } else {
         [...$('main').querySelectorAll('[data-organize=open], [data-action=inspect]')].find(item => item.dataset.value === ref?.id)?.focus({preventScroll:true});
-        // Come back to the same place in the list, after the layout has settled.
+        // Come back to the same place in the list. The list adds its filter bar a moment
+        // after it renders, so switch off scroll anchoring (it would nudge the page) and
+        // restore once the page has settled, before it is painted.
         const top = origin.scroll || 0;
+        const page = document.documentElement;
         const restore = () => window.scrollTo({top, behavior:'instant'});
+        page.style.overflowAnchor = 'none';
         restore();
-        requestAnimationFrame(() => { restore(); requestAnimationFrame(restore); });
-        setTimeout(restore, 150);
+        queueMicrotask(restore);
+        requestAnimationFrame(() => { restore(); page.style.overflowAnchor = ''; });
       }
       return;
     }
