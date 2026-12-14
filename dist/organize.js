@@ -157,7 +157,9 @@ function organizeCards(refs, audience = 'My view', part = '') {
     const lens = audience === 'My view' ? '' : reading ?
       `<span class="organize-flag">${reading.flag ? '⚑ ' : ''}${escape(reading.text)}<small>${escape(reading.credit)}${reading.reviewed ? '' : ' · Unreviewed'}</small></span>` :
       '<small>No reading for this audience</small>';
-    return `<button type="button" class="organize-card ${reading?.flag ? 'has-flag' : ''}" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref,part)}<strong>${escape(ref.title)}</strong>${lens}</button>`;
+    const card = `<button type="button" class="organize-card ${reading?.flag ? 'has-flag' : ''}" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref,part)}<strong>${escape(ref.title)}</strong>${lens}</button>`;
+    const source = ref.phoneEntry && referenceWebUrl(ref);
+    return source ? `<div class="phone-library-card">${card}<a href="${escape(source)}" target="_blank" rel="noopener noreferrer" aria-label="Open source for ${escape(ref.title)}">${escape(new URL(source).hostname.replace(/^www\./,''))} ↗</a></div>` : card;
   }).join('')}</div>`;
 }
 
@@ -237,7 +239,7 @@ function organizeDetail(ref) {
       <header><h1>${escape(ref.subject || ref.title)}</h1><p class="muted">${escape([ref.kind,ref.source].filter(Boolean).join(' · '))}</p></header>
       ${ref.prototypeId && maintain.get(ref.prototypeId)?'<div class="row"><button type="button" class="primary" data-preview-project="'+escape(ref.prototypeId)+'">Open prototype</button></div>':''}
       <div class="organize-note"><small>Your note</small><p>${escape(ref.reason || 'No note yet.')}</p></div>
-      <div class="organize-note origin"><small>Where it’s from</small><p>${escape(ref.sourceContext || ref.credit || ref.source || 'No source recorded.')}</p>${collectSourceLink(ref.sourceUrl || ref.source)}</div>
+      <div class="organize-note origin"><small>Where it’s from</small><p>${escape(ref.sourceContext || ref.credit || ref.source || 'No source recorded.')}</p>${collectSourceLink(referenceWebUrl(ref))}</div>
       ${ref.text ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName,'collect-download',ref.id) : ''}
       <section class="stack"><header class="organize-heading-row"><h2>Design moves</h2>${organizeButton('+ Link a move','assign-move')}</header>
         ${ref.moves?.length ? `<div class="row">${ref.moves.map(name => organizeButton(name,'move-from-ref',name)).join('')}</div>` : '<p class="muted">No design moves linked.</p>'}</section>
@@ -333,7 +335,7 @@ function organizeLibrary(refs, heading, query, design = false) {
     <label>Read as${select('organize-audience',organizeAudience,organizeAudiences)}</label></div></details>`;
   return `${heading}<div class="organize-heading-row library-tools"><div class="row">${options}
     ${organizeAudience !== 'My view' ? `<small>Read as ${escape(organizeAudience)}</small>` : ''}</div>
-    <div class="row">${organizeButton('Organize tutorial','tutorial')}${button('+ Add','manual-reference')}</div></div>
+    <div class="row"><button type="button" data-collect-ui="refresh-phone">Refresh phone inbox</button>${organizeButton('Organize tutorial','tutorial')}${button('+ Add','manual-reference')}</div></div>
     ${organizeSection ? `<div class="organize-section-header">${organizeButton('← All groups','clear-group')}<h2>${escape(organizeSection)}</h2></div>` : ''}
     ${items.length || view === 'By module' ? organizeSection ? organizeCards(items,organizeAudience,view === 'By part' ? organizeSection : '') : organizeLibraryGroups(items,view,design && view === 'By part') : '<p class="muted">No saved references here yet.</p>'}`;
 }
