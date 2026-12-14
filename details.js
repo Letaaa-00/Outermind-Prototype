@@ -427,7 +427,6 @@ function organizeDetail(ref) {
           <span class="style-line-actions"><button type="button" class="small-button" data-sample-inspo="${escape(ref.id + '|' + detailShow.row + '|' + showing.w)}">Use as inspo</button></span></dd></div></dl>` : ''}
         <dl class="detail-facts">
           ${noteRow(ref)}
-          ${styleRow(ref)}
           ${culturalRow(ref)}
           ${row('Tags', `<div class="detail-tags">${referenceParts(ref).map((part, i) => `<button type="button" class="detail-tag" data-organize="part" data-value="${i}" title="${escape(part.note || 'Edit tag')}">${escape(part.kind)}</button>`).join('')}<button type="button" class="trait-plus" data-organize="part" data-value="" aria-label="Add tag">+</button></div>`)}
           ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : ''}
