@@ -32,7 +32,7 @@ function communityView() {
   if (sample) {
     const refs = communityRefs(sample);
     return `<div class="detail-top"><button type="button" class="back-link" data-community="back">${cvsBackArrow}<span>Community</span></button></div>
-      <div class="heading library-heading"><div><h1 id="library-title">${escape(sample.title)}</h1><p class="com-by">Shared by ${escape(sample.by)} · ${refs.length} references</p></div><span class="com-actions"><button type="button" class="header-add" data-agent="community">Send to agent</button>${sample.mine ? '<button type="button" class="header-add" data-community="unshare">Stop sharing</button>' : ''}</span></div>
+      <div class="heading library-heading"><div><h1 id="library-title">${escape(sample.title)}</h1><p class="com-by">Shared by ${escape(sample.by)} · ${refs.length} references</p></div><span class="com-actions"><button type="button" class="header-add" data-agent="community">Send to agent<svg class="send-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5M6.8 1.3 9.5 4 6.8 6.7"/></svg></button>${sample.mine ? '<button type="button" class="header-add" data-community="unshare">Stop sharing</button>' : ''}</span></div>
       <section class="design-shelf all-saves">${organizeCards(refs)}</section>`;
   }
   return `<div class="heading library-heading"><div><h1 id="library-title">Community</h1></div><button type="button" class="header-add" data-community="share">+ Share a collection</button></div>

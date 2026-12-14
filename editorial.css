@@ -766,3 +766,10 @@ body.standalone #om-workspace .import-options button { display: grid; grid-templ
 body.standalone #om-workspace .import-options button > span:first-child { grid-row: span 2; display: grid; place-items: center; width: 28px; }
 body.standalone #om-workspace .com-actions { display: flex; gap: 10px; align-self: center; }
 body.standalone #om-workspace .library-heading .com-actions .header-add { align-self: center; }
+
+/* Send to agent: after + Add, with a right arrow */
+body.standalone #om-workspace .library-heading .header-add[data-agent] { display: inline-flex; align-items: center; gap: 8px; order: 5; }
+body.standalone #om-workspace .library-heading .header-add:not([data-agent]) { order: 4; }
+body.standalone #om-workspace .library-heading .filters-options, body.standalone #om-workspace .library-heading .organize-view-options { order: 3; }
+body.standalone #om-workspace .library-heading .header-add[data-agent] .send-arrow { flex: none; transition: transform .18s ease-out; }
+body.standalone #om-workspace .library-heading .header-add[data-agent]:hover .send-arrow { transform: translateX(2px); }

@@ -275,7 +275,7 @@ function library(query) {
   const scope = db.refs.filter(ref => !activeModule || ref.moduleId === activeModule);
   const refs = scope.filter(ref => terms.every(term => [ref.title,ref.kind,ref.source,ref.reason,ref.text,ref.credit,ref.capture,workspaceModules[ref.moduleId]?.[0]].join(' ').toLowerCase().includes(term)));
   const title = query ? 'Search results' : workspaceModules[activeModule]?.[0] || 'Library';
-  const modes = !query && activeModule && refs.length ? '<button type="button" class="header-add" data-agent="collection">Send to agent</button>' : '';
+  const modes = !query && activeModule && refs.length ? '<button type="button" class="header-add" data-agent="collection">Send to agent<svg class="send-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5M6.8 1.3 9.5 4 6.8 6.7"/></svg></button>' : '';
   const heading = `<div class="heading library-heading"><div><h1 id="library-title">${escape(title)}</h1>
     <p class="muted">${refs.length} saved ${refs.length === 1 ? 'reference' : 'references'}</p></div>${modes}</div>`;
   if (page === 'Modules' && moduleView === 'Canvas' && !query) {
