@@ -88,20 +88,20 @@ body.standalone #library-mode-switch button[aria-pressed="true"] { background: #
 body.standalone #om-workspace { font-size: 13.5px; letter-spacing: -.003em; }
 body.standalone #om-workspace #main h1 { font-size: clamp(30px, 3.2vw, 40px); font-weight: 300; letter-spacing: -.035em; line-height: 1.05; color: var(--ed-ink); }
 body.standalone #om-workspace #main .muted, body.standalone #om-workspace #main .heading p { color: var(--ed-muted); }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { color: var(--ed-ink); }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header :is(small, button) { color: var(--ed-muted); }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header button:hover { color: var(--ed-ink); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header h2 { color: var(--ed-ink); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header :is(small, button) { color: var(--ed-muted); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header button:hover { color: var(--ed-ink); }
 
 /* Air: more room between shelves and tiles. */
 body.standalone #om-workspace #main { padding: 44px 52px 80px; }
 body.standalone #om-workspace :is(.module-shelf, .organize-section.design-shelf) { margin-bottom: 64px; gap: 18px; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid { gap: 36px 24px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-grid { gap: 36px 24px; }
 
 /* Tiles: soft-cornered image on a pale matte, caption, quiet metadata line. */
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art),
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img { border-radius: 12px; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) { background: var(--ed-matte); }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > strong { font-size: 13.5px; font-weight: 400; color: var(--ed-ink); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card :is(.art, .organize-art),
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > img { border-radius: 12px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card :is(.art, .organize-art) { background: var(--ed-matte); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > strong { font-size: 13.5px; font-weight: 400; color: var(--ed-ink); }
 body.standalone #om-workspace .organize-card .tile-meta { display: block; margin-top: -4px; font-size: 12px; line-height: 1.4; color: var(--ed-muted); }
 
 /* Primary action and quiet controls */
@@ -116,9 +116,9 @@ body.standalone #om-workspace :is(.module-shelf, .organize-section.design-shelf)
   border-top: 1px solid var(--ed-line); padding-top: 16px; margin-bottom: 56px;
 }
 body.standalone #om-workspace .module-shelf + .module-shelf { border-top: 1px solid var(--ed-line); padding-top: 16px; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header { justify-content: space-between; align-items: baseline; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 small { margin-left: 10px; font-family: var(--om-mono); font-size: 11px; letter-spacing: .02em; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header button { font-size: 12.5px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header { justify-content: space-between; align-items: baseline; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header h2 small { margin-left: 10px; font-family: var(--om-mono); font-size: 11px; letter-spacing: .02em; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header button { font-size: 12.5px; }
 
 /* ── Quiet tags: small outlined mono label, then the source ───────────── */
 body.standalone #om-workspace .organize-card .tile-meta { display: flex; align-items: center; gap: 8px; margin-top: -2px; font-size: 12px; color: var(--ed-muted); }
@@ -172,18 +172,18 @@ body.standalone #om-workspace .workspace-nav-group button[aria-current="page"],
 body.standalone #om-workspace .workspace-nav-group button[aria-current="true"] { color: var(--ed-ink); }
 body.standalone #om-workspace .workspace-nav-group .sidebar-label { font-size: 13.5px; }
 body.standalone #om-workspace .workspace-nav-group button { padding-block: 7px; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { font-size: 22px; font-weight: 350; letter-spacing: -.025em; line-height: 1.15; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 small { font-size: 11px; vertical-align: .55em; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header h2 { font-size: 22px; font-weight: 350; letter-spacing: -.025em; line-height: 1.15; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header h2 small { font-size: 11px; vertical-align: .55em; }
 /* workspace.css sets "#om-workspace #nav button { font-size: 12px }"; match its specificity. */
 body.standalone #om-workspace #nav button { font-size: 13.5px; padding-block: 7px; }
 
 /* ── Reference images are shown whole (never cropped) on a matte ground;
    empty modules stay out of the page until they hold something. ─────────── */
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art, .art + img) { object-fit: contain; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) img { object-fit: contain; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card :is(.art, .organize-art, .art + img) { object-fit: contain; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card :is(.art, .organize-art) img { object-fit: contain; }
 body.standalone #om-workspace .module-shelf:has(> p.muted) { display: none; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img,
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .preview-photo img { object-fit: contain; background: var(--ed-matte); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > img,
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .preview-photo img { object-fit: contain; background: var(--ed-matte); }
 
 
 /* ── Search lives at the top of the sidebar; the old top bar is gone.
@@ -295,26 +295,26 @@ body.standalone #om-workspace .module-shelf > header button[data-action="module"
 
 /* ── Masonry: images at their own proportions, in columns (as on Pinterest).
    No fixed tile ratio, so nothing is cropped and there are no side bars. ─── */
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid {
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-grid {
   display: block; column-count: 4; column-gap: 24px; grid-template-columns: none;
 }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card {
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card {
   display: block; width: 100%; break-inside: avoid; margin: 0 0 36px; text-align: left;
 }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img,
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) {
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > img,
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card :is(.art, .organize-art) {
   display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: cover; margin-bottom: 10px;
 }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) img { width: 100%; height: auto; max-height: none; object-fit: cover; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img { background: var(--ed-matte); }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > strong { display: block; }
-@media (max-width: 1100px) { body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid { column-count: 3; } }
-@media (max-width: 760px) { body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid { column-count: 2; } }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card :is(.art, .organize-art) img { width: 100%; height: auto; max-height: none; object-fit: cover; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > img { background: var(--ed-matte); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > strong { display: block; }
+@media (max-width: 1100px) { body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-grid { column-count: 3; } }
+@media (max-width: 760px) { body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-grid { column-count: 2; } }
 
 /* Caption spacing: room between image, title and tag row. */
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > :is(img, .art, .organize-art) { margin-bottom: 14px; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > strong { line-height: 1.35; margin-bottom: 9px; }
-body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card .tile-meta { margin-top: 0; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > :is(img, .art, .organize-art) { margin-bottom: 14px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card > strong { line-height: 1.35; margin-bottom: 9px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) .organize-card .tile-meta { margin-top: 0; }
 
 /* The content panel runs flush to the top, right and bottom of the window: only its left edge
    (beside the sidebar) keeps a hairline. Title starts level with the sidebar's first row. */
@@ -496,3 +496,107 @@ body.standalone #om-workspace .organize-detail-main > .organize-art.preview-writ
 body.standalone #om-workspace .library-heading .filters-options { flex: none; margin-right: -8px; }
 body.standalone #om-workspace .library-heading .filters-options > summary { min-height: 32px; }
 body.standalone #om-workspace .library-heading .filters-options[open] > div { right: auto; left: auto; transform: none; }
+
+
+/* ═══ Reference detail ═══════════════════════════════════════════════════════
+   One quiet column of facts beside the work itself. Same tabs, tags, buttons
+   and section labels as the rest of the app. */
+body.standalone #om-workspace .detail-bar { display: flex; justify-content: space-between; align-items: center; margin: 0 0 28px; }
+body.standalone #om-workspace .detail-bar > button:first-child {
+  border: 0; background: none; padding: 0; height: 32px; color: var(--ed-muted); font-size: 13.5px; box-shadow: none;
+}
+body.standalone #om-workspace .detail-bar > button:first-child:hover { color: var(--ed-ink); }
+body.standalone #om-workspace .detail-bar > button:last-child,
+body.standalone #om-workspace .detail-actions > button {
+  height: 32px; padding: 0 14px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent;
+  color: var(--ed-ink); font-size: 13.5px; font-weight: 400; box-shadow: none;
+}
+body.standalone #om-workspace .detail-bar > button:last-child:hover,
+body.standalone #om-workspace .detail-actions > button:hover { background: #fff; border-color: var(--ed-ink); }
+body.standalone #om-workspace .detail-actions > button.primary { background: var(--ed-ink); border-color: var(--ed-ink); color: #fff; }
+body.standalone #om-workspace .detail-actions > button.primary:hover { background: var(--ed-ink-2); border-color: var(--ed-ink-2); }
+
+body.standalone #om-workspace .detail-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 64px; align-items: start; }
+body.standalone #om-workspace .detail-grid.is-writing { grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); }
+body.standalone #om-workspace .detail-media img,
+body.standalone #om-workspace .detail-media .organize-art { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 8px; background: var(--ed-matte); }
+body.standalone #om-workspace .detail-media .organize-art img { width: 100%; height: auto; max-height: none; }
+body.standalone #om-workspace .detail-side { position: sticky; top: 28px; display: block; min-width: 0; }
+body.standalone #om-workspace .detail-side h1 { margin: 14px 0 6px; text-wrap: balance; }
+body.standalone #om-workspace .detail-cite { margin: 0; font-size: 13.5px; color: var(--ed-muted); }
+body.standalone #om-workspace .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 32px; }
+
+body.standalone #om-workspace .detail-tabs { display: flex; gap: 22px; padding: 0; margin: 0 0 20px; background: none; border: 0; border-bottom: 1px solid var(--ed-line); border-radius: 0; box-shadow: none; }
+body.standalone #om-workspace .detail-tabs button {
+  background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0; box-shadow: none; margin-bottom: -1px;
+  padding: 0 0 10px; min-width: 0; height: auto; font-size: 13.5px; font-weight: 400; color: var(--ed-muted);
+}
+body.standalone #om-workspace .detail-tabs button:hover { color: var(--ed-ink); background: none; }
+body.standalone #om-workspace .detail-tabs button[aria-pressed="true"] { color: var(--ed-ink); border-bottom-color: var(--ed-ink); background: none; box-shadow: none; }
+
+body.standalone #om-workspace .detail-facts { margin: 0 0 8px; }
+body.standalone #om-workspace .detail-facts > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--ed-line); }
+body.standalone #om-workspace .detail-facts dt { font-family: var(--om-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); padding-top: 2px; }
+body.standalone #om-workspace .detail-facts dd { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ed-ink); }
+body.standalone #om-workspace .detail-section { margin-top: 28px; }
+body.standalone #om-workspace .detail-section h2 { margin: 0 0 10px; font-family: var(--om-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); }
+body.standalone #om-workspace .detail-section .organize-heading-row { display: flex; justify-content: space-between; align-items: baseline; }
+body.standalone #om-workspace .detail-section .organize-heading-row button,
+body.standalone #om-workspace .detail-section .organize-part button,
+body.standalone #om-workspace .detail-section .row button { border: 0; background: none; padding: 0; height: auto; color: var(--ed-muted); font-size: 13.5px; box-shadow: none; text-decoration: none; }
+body.standalone #om-workspace .detail-section button:hover { color: var(--ed-ink); background: none; }
+body.standalone #om-workspace .detail-section .organize-part { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--ed-line); background: none; border-radius: 0; }
+body.standalone #om-workspace .detail-section .organize-part strong { font-size: 13.5px; font-weight: 400; }
+body.standalone #om-workspace .detail-section .row { gap: 16px; }
+body.standalone #om-workspace .detail-section p.muted { margin: 0; font-size: 13.5px; color: var(--ed-muted); }
+body.standalone #om-workspace .detail-side .organize-reading { padding: 12px 0; border-top: 1px solid var(--ed-line); background: none; border-radius: 0; }
+body.standalone #om-workspace .detail-side pre { white-space: pre-wrap; font-family: var(--om-font); font-size: 13.5px; line-height: 1.6; background: none; border: 0; padding: 0; color: var(--ed-ink); }
+body.standalone #om-workspace .detail-similar { margin-top: 80px; padding-top: 28px; border-top: 1px solid var(--ed-line); }
+body.standalone #om-workspace .detail-similar h2 { margin: 0 0 24px; font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace .detail-similar .organize-grid { column-count: 4; }
+body.standalone #om-workspace .organize-detail .organize-preview-credit { display: block; margin-top: 10px; color: var(--ed-muted); font-size: 12px; }
+body.standalone #om-workspace .organize-detail .reading-text { max-width: 60ch; padding-top: 4px; }
+
+/* ── Empty modules read like every other page: left-aligned, quiet ─────── */
+body.standalone #om-workspace .import-start.module-empty-state { justify-items: start; text-align: left; margin: 40px 0; max-width: 460px; gap: 10px; }
+body.standalone #om-workspace .import-start.module-empty-state h2 { font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace .import-start.module-empty-state p { margin: 0; font-size: 13.5px; color: var(--ed-muted); }
+
+/* ── Search results use the same tiles as the Library ──────────────────── */
+body.standalone #om-workspace #main > .organize-grid { display: block; column-count: 4; column-gap: 24px; margin-top: 8px; }
+body.standalone #om-workspace #main > .organize-grid .organize-card { display: block; width: 100%; break-inside: avoid; margin: 0 0 36px; text-align: left; }
+body.standalone #om-workspace #main > .organize-grid .organize-card > img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: cover; margin-bottom: 10px; background: var(--ed-matte); }
+body.standalone #om-workspace #main > .organize-grid .organize-card > strong { display: block; }
+
+body.standalone #om-workspace .detail-side { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+body.standalone #om-workspace .detail-side > * { background: none; }
+
+/* ═══ Dialogs: the Add / Edit form ═══════════════════════════════════════════ */
+body.standalone #om-workspace #dialog {
+  width: min(520px, 92vw); max-height: 88vh; padding: 0; border: 0; border-radius: 12px; background: #fff; color: var(--ed-ink);
+  box-shadow: 0 24px 64px #2a1f4a2e, 0 0 0 1px var(--ed-line); overflow: hidden;
+}
+body.standalone #om-workspace #dialog::backdrop { background: #2a1f4a38; backdrop-filter: blur(2px); }
+body.standalone #om-workspace #dialog form { display: flex; flex-direction: column; max-height: 88vh; }
+body.standalone #om-workspace #dialog .stack { display: flex; flex-direction: column; gap: 16px; padding: 28px 28px 0; overflow-y: auto; }
+body.standalone #om-workspace #dialog h2 { margin: 0 0 4px; font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace #dialog label { display: grid; gap: 6px; font-size: 12px; color: var(--ed-muted); font-weight: 400; }
+body.standalone #om-workspace #dialog label small { font-size: 12px; font-weight: 400; }
+body.standalone #om-workspace #dialog :is(input:not([type=checkbox]):not([type=file]), select, textarea) {
+  width: 100%; box-sizing: border-box; min-height: 34px; padding: 7px 10px; border: 1px solid var(--ed-line-2); border-radius: 6px;
+  background: #fff; color: var(--ed-ink); font: inherit; font-size: 13.5px; box-shadow: none;
+}
+body.standalone #om-workspace #dialog textarea { min-height: 64px; resize: vertical; line-height: 1.5; }
+body.standalone #om-workspace #dialog :is(input, select, textarea):focus-visible { outline: 0; border-color: var(--ed-ink); }
+body.standalone #om-workspace #dialog input[type=file] { font-size: 13px; color: var(--ed-muted); }
+body.standalone #om-workspace #dialog .form-pair { display: grid; grid-template-columns: 1fr 110px; gap: 12px; }
+body.standalone #om-workspace #dialog .form-more { border-top: 1px solid var(--ed-line); padding-top: 12px; display: grid; gap: 12px; }
+body.standalone #om-workspace #dialog .form-more summary { cursor: pointer; font-family: var(--om-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); }
+body.standalone #om-workspace #dialog .row.right {
+  position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 16px 28px; margin: 8px -28px 0; background: #fff; border-top: 1px solid var(--ed-line);
+}
+body.standalone #om-workspace #dialog .row.right button { height: 32px; padding: 0 16px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; color: var(--ed-ink); font-size: 13.5px; font-weight: 400; box-shadow: none; }
+body.standalone #om-workspace #dialog .row.right button.primary { background: var(--ed-ink); border-color: var(--ed-ink); color: #fff; }
+body.standalone #om-workspace #dialog #formError { color: #a33; font-size: 12px; min-height: 0; }
+body.standalone #om-workspace #main .organize-card { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+body.standalone #om-workspace #dialog, body.standalone #om-workspace #dialog:focus-visible { outline: 0; }
