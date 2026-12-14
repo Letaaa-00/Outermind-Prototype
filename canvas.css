@@ -201,3 +201,5 @@ body.standalone #om-workspace .cvs-crumb:hover { color: var(--ed-ink); }
 body.standalone #om-workspace .cvs-sep { flex: none; font-size: 22px; font-weight: 300; color: var(--ed-line-2); }
 body.standalone #om-workspace .cvs-head .cvs-title { margin: 0 0 0 -8px; }
 body.standalone #om-workspace .cvs-head .cvs-quiet { margin-left: auto; }
+body.standalone #om-workspace .cvs-item { align-items: center; }
+body.standalone #om-workspace .cvs-item-text strong { -webkit-line-clamp: 3; }

@@ -470,8 +470,8 @@ function cvsRenderPanel() {
   const matches = db.refs.filter(ref => !term || [ref.title, ref.source, ref.kind, ref.year].join(' ').toLowerCase().includes(term));
   list.innerHTML = matches.map(ref => {
     const placed = onBoard.has(ref.id);
-    return `<button type="button" class="cvs-item${placed ? ' is-placed' : ''}" data-cvs="place" data-ref-id="${escape(ref.id)}" draggable="${!placed}" title="${escape(ref.title)}">
-      <span class="cvs-thumb">${organizeArt(ref)}</span><span class="cvs-item-text"><strong>${escape(ref.title)}</strong><small>${placed ? 'On the board' : escape(ref.kind || 'Reference')}</small></span></button>`;
+    return `<button type="button" class="cvs-item${placed ? ' is-placed' : ''}" data-cvs="place" data-ref-id="${escape(ref.id)}" draggable="${!placed}" title="${escape(placed ? ref.title + ' (already on this board)' : ref.title)}">
+      <span class="cvs-thumb">${organizeArt(ref)}</span><span class="cvs-item-text"><strong>${escape(ref.title)}</strong></span></button>`;
   }).join('') || '<p class="cvs-none">No matching references.</p>';
 }
 
