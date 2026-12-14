@@ -246,10 +246,8 @@ function organizeDetail(ref) {
     : preview?.[3] === 'video' ? '<video class="reference-recording" controls playsinline preload="none" poster="library-assets/video-timeline.jpg" aria-label="Library walkthrough recording" src="library-assets/mobbin-screen-recording.mp4"></video>' : organizeArt(ref);
   const details = `<dl class="detail-facts">
       <div><dt>Note</dt><dd><textarea class="detail-note" data-note-for="${escape(ref.id)}" rows="1" placeholder="Add a note" aria-label="Note">${escape(ref.reason || '')}</textarea></dd></div>
-      ${row('Kind', escape(ref.kind || ''))}
       ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(ref.sourceUrl || ref.source))}
       ${row('Year', escape(ref.year || ''))}
-      ${row('Module', escape(moduleName))}
     </dl>
     ${ref.text && ref.kind !== 'Writing' ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName,'collect-download',ref.id) : ''}
     <section class="detail-section"><header class="organize-heading-row"><h2>Tags</h2>${organizeButton('+ Add tag','part')}</header>
@@ -257,12 +255,12 @@ function organizeDetail(ref) {
     ${uses.length ? `<section class="detail-section"><h2>Used in</h2>${uses.map(project => organizeButton(project.title,'project',project.id)).join('')}</section>` : ''}
     ${ref.moves?.length ? `<section class="detail-section"><h2>Design moves</h2><div class="row">${ref.moves.map(name => organizeButton(name,'move-from-ref',name)).join('')}</div></section>` : ''}`;
   return `<div class="organize-detail detail-page ${organizeMeaning ? 'meaning-view' : ''}">
-    <div class="detail-bar">${organizeButton('← Library','back')}${organizeButton('Edit reference','edit-reference')}</div>
+    <div class="detail-bar">${`<button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5H1.5M4.5 2 1.5 5l3 3"/></svg><span>Library</span></button>`}${organizeButton('Edit reference','edit-reference')}</div>
     <div class="detail-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
       <div class="detail-media">${media}
         ${preview ? `<small class="organize-preview-credit">Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}</small>` : ''}</div>
       <aside class="detail-side">
-        <span class="tile-tag">${escape(ref.kind || 'Reference')}</span>
+        <span class="detail-module">${escape(moduleName)}</span>
         <h1>${escape(ref.subject || ref.title)}</h1>
         ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
         <div class="detail-actions">${organizeButton('Add to project','add-project','','primary')}${organizeButton('Open in canvas','reference-canvas')}
@@ -361,7 +359,7 @@ function organizeLibrary(refs, heading, query, design = false) {
   return `${heading}<div class="organize-heading-row library-tools"><div class="row">${options}
     ${organizeAudience !== 'My view' ? `<small>Read as ${escape(organizeAudience)}</small>` : ''}</div>
     <div class="row">${button('+ Add','manual-reference')}</div></div>
-    ${organizeSection ? `<div class="organize-section-header">${organizeButton('← All groups','clear-group')}<h2>${escape(organizeSection)}</h2></div>` : ''}
+    ${organizeSection ? `<div class="organize-section-header">${`<button type="button" class="back-link" data-organize="clear-group" data-value=""><svg class="back-arrow" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5H1.5M4.5 2 1.5 5l3 3"/></svg><span>All groups</span></button>`}<h2>${escape(organizeSection)}</h2></div>` : ''}
     ${items.length || view === 'By module' ? organizeSection ? organizeCards(items,organizeAudience,view === 'By part' ? organizeSection : '') : organizeLibraryGroups(items,view,design && view === 'By part') : '<p class="muted">No saved references here yet.</p>'}`;
 }
 

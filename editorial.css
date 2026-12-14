@@ -673,3 +673,9 @@ body.standalone #om-workspace #nav button.module-add {
   background: transparent; color: var(--ed-muted); font: 400 16px/1 var(--om-font); letter-spacing: 0; text-transform: none; box-shadow: none;
 }
 body.standalone #om-workspace #nav button.module-add:hover { color: var(--ed-ink); background: rgba(25,25,25,.06); }
+
+body.standalone #om-workspace .detail-module { display: block; font-family: var(--om-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); line-height: 1.2; }
+
+body.standalone #om-workspace .back-link { display: inline-flex; align-items: center; gap: 8px; }
+body.standalone #om-workspace .back-link .back-arrow { flex: none; transition: transform .18s ease-out; }
+body.standalone #om-workspace .back-link:hover .back-arrow { transform: translateX(-2px); }
