@@ -120,12 +120,14 @@ function seedExampleProject() {
     { id: 'fm-s1', x: 40, y: 20, refId: 'ref-26', sample: { row: 'Colour', w: 'turquoise' }, w: 220 },
     { id: 'fm-s2', x: 40, y: 300, refId: 'ref-26', sample: { row: 'Composition', w: 'doorway frame' }, w: 220 },
     ...(has('ref-30') ? [{ id: 'fm-r1', x: 40, y: 580, refId: 'ref-30', w: 220 }] : []),
-    ...(has('ref-29') ? [{ id: 'fm-r2', x: 960, y: 40, refId: 'ref-29', w: 240 }] : [])
+    ...(has('ref-12') ? [{ id: 'fm-r3', x: 960, y: 420, refId: 'ref-12', role: 'colours', w: 240 }] : []),
+    ...(has('ref-29') ? [{ id: 'fm-r2', x: 960, y: 40, refId: 'ref-29', role: 'mood', w: 240 }] : [])
   ];
   const links = [
     { id: 'fm-l1', from: 'fm-s1', to: 'fm-brief', label: 'colour' },
     { id: 'fm-l2', from: 'fm-s2', to: 'fm-brief', label: 'layout' },
-    ...(has('ref-30') ? [{ id: 'fm-l3', from: 'fm-r1', to: 'fm-brief', label: 'type' }] : [])
+    ...(has('ref-30') ? [{ id: 'fm-l3', from: 'fm-r1', to: 'fm-brief', label: 'type' }] : []),
+    ...(has('ref-29') ? [{ id: 'fm-l4', from: 'fm-r2', to: 'fm-brief', label: 'mood' }] : [])
   ];
   db.canvases = { ...(db.canvases || {}), [key]: { v: 3, title: 'Flower market landing page', nodes, links, createdAt: Date.parse('2026-12-03'), updatedAt: Date.parse('2026-12-14') } };
   const p = { id: 'proj-flower-market', title: 'Flower market landing page', brief: 'A landing page for a neighbourhood flower market. Warm and handmade, easy to read on a phone.',
@@ -200,8 +202,17 @@ function projectPage(p) {
       <p class="detail-cite">${escape(status)}${style ? ' · ' + escape(style.name) : ''}</p>
       <div class="project-tabs" role="group" aria-label="View">${tabs}</div></div>`;
   if (projectTab === 'Canvas') return head + cvsBoard();
-  const { refs, samples, notes } = projectContents(p);
+  const { notes } = projectContents(p);
   const record = maintainRecord(p);
+  const boardNodes = visibleCanvasNodes(cvsUpgrade(projectBoard(p) || { nodes: [], links: [] })).filter(n => n.refId);
+  const summary = roleSummaryLine(boardNodes);
+  const cards = boardNodes.map(n => {
+    const ref = db.refs.find(r => r.id === n.refId); if (!ref) return null;
+    const role = nodeRole(n);
+    const region = n.sample ? findSample(sampleKey(n.refId, n.sample.row, n.sample.w))?.t.region : role === 'texture' ? n.crop : null;
+    return { role, title: n.sample ? n.sample.w : ref.title, sub: n.sample ? `${n.sample.row} · ${ref.title}` : (role === 'whole' ? ref.kind || '' : roleWords(ref, { layout: 'Composition', colours: 'Colour', mood: 'Mood', texture: 'Texture' }[role]) || ''),
+      art: ref.photo ? (region ? regionArt(ref, region) : `background-image:url('${escape(ref.photo)}');background-size:cover;background-position:center`) : '' };
+  }).filter(Boolean);
   const access = record ? (maintain.activeTicket(record) ? `Read only, this project. Ends when you close it.` : 'Ended') : 'Not sent to an agent yet';
   return head + `<div class="detail-grid style-detail-grid project-overview"><div>
       <dl class="detail-facts">
@@ -211,10 +222,10 @@ function projectPage(p) {
           <span class="style-line-actions"><label class="visually-hidden" for="project-style">Style</label><select id="project-style" data-proj-field="styleId"><option value="">No style</option>${(db.styles || []).map(s => `<option value="${escape(s.id)}" ${s.id === p.styleId ? 'selected' : ''}>${escape(s.name)}</option>`).join('')}</select></span></dd></div>
         <div><dt>Agent access</dt><dd>${escape(access)}</dd></div>
       </dl>
-      <section class="detail-section"><header class="organize-heading-row"><h2>Samples on the canvas</h2><button type="button" data-proj="tab" data-value="Canvas">Open canvas</button></header>
-        ${samples.length ? `<div class="project-samples">${samples.map(s => `<button type="button" class="sample-tile" data-sample-open="${escape(s.key)}">${sampleCrop(s)}<strong>${escape(s.w)}</strong><small>${escape(s.row)} · ${escape(s.ref.title)}</small></button>`).join('')}</div>` : '<p class="muted">Open a reference, tap a trait and choose “Use as inspo”.</p>'}</section>
-      <section class="detail-section"><h2>References on the canvas</h2>
-        ${refs.length ? `<div class="organize-grid style-refs">${refs.map(r => `<button type="button" class="organize-card" data-organize="open" data-value="${escape(r.id)}">${organizeArt(r)}<strong>${escape(r.title)}</strong></button>`).join('')}</div>` : '<p class="muted">Add references from a details page, or from the canvas.</p>'}</section>
+      <section class="detail-section"><header class="organize-heading-row"><h2>On the canvas</h2><button type="button" data-proj="tab" data-value="Canvas">Open canvas</button></header>
+        ${summary ? `<p class="take-line">${escape(summary)}</p>` : ''}
+        ${cards.length ? `<ul class="sample-list is-compact">${cards.map(c => `<li><span class="part-crop" style="${c.art}"></span><span><strong>${escape(c.title)}</strong><small>${escape(c.sub)}</small></span>${roleTag(c.role)}</li>`).join('')}</ul>`
+          : '<p class="muted">Open the canvas and drag in a layout from one reference, colours from another.</p>'}</section>
       ${notes.length ? `<section class="detail-section"><h2>Notes on the canvas</h2>${notes.map(n => `<p>${escape(n.note)}</p>`).join('')}</section>` : ''}
     </div>
     <div class="style-md"><div class="style-md-head"><span>What your agent gets</span></div><pre>${escape(projectHandoff(p))}</pre></div></div>`;
@@ -222,9 +233,10 @@ function projectPage(p) {
 
 function samplesView() {
   const items = allSamples();
-  return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Samples</h1></div></div>
-    ${items.length ? `<div class="project-samples is-library">${items.map(s => `<div class="sample-item"><button type="button" class="sample-tile" data-sample-open="${escape(s.key)}">${sampleCrop(s)}<strong>${escape(s.w)}</strong><small>${escape(s.row)} · ${escape(s.ref.title)}</small></button>
-        <button type="button" class="text-link muted" data-sample-inspo="${escape(s.key)}">Use as inspo</button></div>`).join('')}</div>`
+  return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Samples</h1><p class="muted">Parts you marked on your references. Drag them onto a project canvas, or use one as inspo.</p></div></div>
+    ${items.length ? `<ul class="sample-list">${items.map(s => `<li><button type="button" class="sample-line" data-sample-open="${escape(s.key)}"><span class="part-crop is-big" style="${regionArt(s.ref, s.t.region)}"></span>
+        <span><strong>${escape(s.w)}</strong><small>${escape(s.row)} · ${escape(s.ref.title)}</small></span></button>
+        <button type="button" class="small-button" data-sample-inspo="${escape(s.key)}">Use as inspo</button></li>`).join('')}</ul>`
       : '<section class="import-start module-empty-state"><h2>No samples yet</h2><p class="muted">Open a reference, tap a trait and mark where it is on the image.</p></section>'}`;
 }
 
@@ -363,3 +375,122 @@ document.addEventListener('click', event => {
   const ref = db.refs.find(r => r.id === organizeReferenceId);
   if (ref) addRefToProject(ref);
 });
+
+// ---------- roles: what you take from each card on a canvas ----------
+// A reference card can stand for the whole image, or just its layout, colours, texture or mood.
+// Layout from one image, colours from another, texture from a third: three cards, three roles.
+
+const ROLES = { whole: 'Whole', layout: 'Layout', colours: 'Colours', texture: 'Texture', mood: 'Mood' };
+const rowRole = { Colour: 'colours', Composition: 'layout', Texture: 'texture', Mood: 'mood', Light: 'mood', Subject: 'whole' };
+const nodeRole = node => node.sample ? rowRole[node.sample.row] || 'whole' : node.role || 'whole';
+const roleTag = role => `<span class="role-tag is-${role}">${ROLES[role] || 'Whole'}</span>`;
+const roleWords = (ref, row) => liveTraits(ref, row).map(t => t.w).slice(0, 3).join(', ');
+
+function roleCardHtml(node) {
+  const ref = db.refs.find(r => r.id === node.refId);
+  if (!ref) return '';
+  ensureTraits(ref);
+  const role = node.role, credit = `<span>From ${escape(ref.title)}</span>`;
+  if (role === 'colours') {
+    const colours = liveTraits(ref, 'Colour').filter(t => t.c);
+    return `${roleTag(role)}<div class="role-swatches">${colours.map(t => `<span><i style="background:${escape(t.c)}"></i><small>${escape(t.w)}</small></span>`).join('') || '<small>No colours yet</small>'}</div>
+      <div class="cvs-caption role-caption">${ref.photo ? `<span class="role-mini" style="background-image:url('${escape(ref.photo)}')"></span>` : ''}${credit}</div>`;
+  }
+  if (role === 'texture') {
+    const crop = node.crop || { x: .3, y: .3, w: .4, h: .4 };
+    return `${roleTag(role)}<div class="cvs-art"><span class="sample-art is-board" style="${regionArt(ref, crop)}"></span></div>
+      <div class="cvs-caption"><strong>${escape(roleWords(ref, 'Texture') || 'Texture')}</strong>${credit}</div>`;
+  }
+  const words = roleWords(ref, role === 'layout' ? 'Composition' : 'Mood');
+  return `${roleTag(role)}<div class="cvs-art">${organizeArt(ref)}</div><div class="cvs-caption"><strong>${escape(words || ROLES[role])}</strong>${credit}</div>`;
+}
+
+function roleContextHtml(node) {
+  const role = nodeRole(node);
+  return `<span class="role-pick" role="group" aria-label="Take from this card">${Object.entries(ROLES).map(([key, label]) => `<button type="button" data-cvs="role:${key}" aria-pressed="${role === key}">${label}</button>`).join('')}</span><button type="button" data-cvs="take-another">Take another</button>`;
+}
+
+async function textureCrop(ref) {
+  ensureTraits(ref);
+  const marked = (ref.traits.Texture || []).find(t => t.region && !isCrossed(ref, 'Texture', t.w));
+  if (marked) return marked.region;
+  try { const s = (await suggestSamples(ref)).find(x => x.row === 'Texture'); if (s) return { x: s.x, y: s.y, w: s.w, h: s.h }; } catch {}
+  return { x: .3, y: .3, w: .4, h: .4 };
+}
+
+async function setNodeRole(id, role) {
+  const node = cvsNode(id);
+  if (!node || node.sample) return;
+  const ref = db.refs.find(r => r.id === node.refId);
+  const extra = role === 'texture' && !node.crop && ref ? { crop: await textureCrop(ref) } : {};
+  cvsPersist({ ...cvs.board, nodes: cvs.board.nodes.map(n => n.id === id ? { ...n, role, ...extra } : n),
+    links: cvs.board.links.map(l => l.from === id && (!l.label || Object.values(ROLES).some(r => r.toLowerCase() === l.label)) ? { ...l, label: role === 'whole' ? '' : role } : l) });
+  cvsRenderAll();
+  cvs.sel = new Set([id]); cvsPaintSelection(); cvsPlaceContext();
+}
+
+function takeAnother(id) {
+  const node = cvsNode(id);
+  if (!node) return;
+  const used = new Set(cvs.board.nodes.filter(n => n.refId === node.refId && !n.sample).map(nodeRole));
+  const role = ['colours', 'texture', 'layout', 'mood'].find(r => !used.has(r)) || 'colours';
+  const fresh = { id: uid(), refId: node.refId, role, w: node.w || CVS_CARD_W, x: node.x + (node.w || CVS_CARD_W) + 48, y: node.y };
+  cvsPersist({ ...cvs.board, nodes: [...cvs.board.nodes, fresh] });
+  cvsRenderAll();
+  if (role === 'texture') setNodeRole(fresh.id, 'texture');
+  cvs.sel = new Set([fresh.id]); cvsPaintSelection(); cvsPlaceContext();
+}
+
+async function addPartToCanvas(part, position = null) {
+  const [refId, role] = part.split('|');
+  const ref = db.refs.find(r => r.id === refId);
+  if (!ref || !cvs?.root?.isConnected) return;
+  const fresh = { id: uid(), refId, role, w: role === 'colours' ? 240 : CVS_CARD_W, ...(role === 'texture' ? { crop: await textureCrop(ref) } : {}) };
+  const spot = position || cvsFreeSpot(cvs.board, cvsViewCenter(), fresh.w, cvsEstimateHeight(fresh));
+  cvsPersist({ ...cvs.board, nodes: [...cvs.board.nodes, { ...fresh, x: Math.round(spot.x), y: Math.round(spot.y) }] });
+  cvsRenderAll();
+  cvs.sel = new Set([fresh.id]); cvsPaintSelection();
+}
+
+function roleLinkLabel(node) {
+  if (!node) return '';
+  const role = nodeRole(node);
+  return role === 'whole' ? '' : role;
+}
+
+function roleSummaryLine(nodes) {
+  const parts = nodes.filter(n => n.refId).map(n => {
+    const ref = db.refs.find(r => r.id === n.refId); if (!ref) return null;
+    const role = nodeRole(n);
+    if (role === 'whole') return null;
+    const what = n.sample ? `${n.sample.w}` : '';
+    return `the ${role} from "${ref.title}"${what ? ` (${what})` : ''}`;
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  return 'Take ' + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]) + '. Take nothing else from those images.';
+}
+
+function roleTakeLine(node) {
+  const role = nodeRole(node), ref = db.refs.find(r => r.id === node.refId);
+  if (!ref || role === 'whole') return '';
+  if (role === 'colours') return 'Take: colours only. ' + liveTraits(ref, 'Colour').filter(t => t.c).map(t => `${t.c.toUpperCase()} ${t.w}`).join(', ');
+  if (role === 'texture') { const c = node.crop || {}; return `Take: texture only (${roleWords(ref, 'Texture') || 'see crop'}). Crop x=${c.x} y=${c.y} w=${c.w} h=${c.h}.`; }
+  return `Take: ${role} only (${roleWords(ref, role === 'layout' ? 'Composition' : 'Mood') || 'see image'}).`;
+}
+
+// The canvas side panel: a small image list. Each row is one reference; its chips are the parts you can take.
+function partsPanelHtml(board, term) {
+  const placed = new Set(board.nodes.filter(n => n.refId).map(n => n.refId + '|' + nodeRole(n)));
+  const refs = db.refs.filter(ref => !term || [ref.title, ref.source, ref.kind, ref.year].join(' ').toLowerCase().includes(term));
+  return refs.map(ref => {
+    ensureTraits(ref);
+    const sw = liveTraits(ref, 'Colour').filter(t => t.c).slice(0, 4).map(t => `<i style="background:${escape(t.c)}"></i>`).join('');
+    const chip = (role, inner) => `<button type="button" class="part-chip${placed.has(ref.id + '|' + role) ? ' is-placed' : ''}" data-cvs="place-part" data-part="${escape(ref.id + '|' + role)}" draggable="true" title="${ROLES[role]} from ${escape(ref.title)}">${inner}</button>`;
+    const marked = ref.photo ? traitRows.flatMap(row => (ref.traits[row] || []).filter(t => t.region && !isCrossed(ref, row, t.w)).map(t => ({ row, t }))) : [];
+    return `<div class="part-row"><button type="button" class="part-thumb" data-cvs="place" data-ref-id="${escape(ref.id)}" draggable="true" title="Whole image">${organizeArt(ref)}</button>
+      <div class="part-body"><strong>${escape(ref.title)}</strong><div class="part-chips">
+        ${ref.photo ? chip('layout', 'Layout') + chip('colours', `<span class="part-sw">${sw}</span>Colours`) + chip('texture', 'Texture') + chip('mood', 'Mood') : ''}
+        ${marked.map(({ row, t }) => `<button type="button" class="part-chip is-sample" data-cvs="place-sample" data-sample-key="${escape(sampleKey(ref.id, row, t.w))}" draggable="true" title="${escape(row)}: ${escape(t.w)}"><span class="part-crop" style="${regionArt(ref, t.region)}"></span>${escape(t.w)}</button>`).join('')}
+      </div></div></div>`;
+  }).join('') || '<p class="cvs-none">No matching references.</p>';
+}
