@@ -597,3 +597,8 @@
   font: 500 12px/1.4 var(--om-font);
 }
 #om-onboarding .om-sample-fill:hover { background: #eaeaea; }
+
+/* Opening OuterMind from the desktop (desktop-launch.js): the icon grows into the window. */
+.om-launch-zoom { position: fixed; z-index: 9999; border-radius: 12px; background: #fdfcfe; box-shadow: 0 30px 80px rgba(20, 10, 40, .35); transition: all .4s cubic-bezier(.2, .7, .2, 1); }
+.om-launch-zoom.is-open { left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .om-launch-zoom { transition: none; } }
