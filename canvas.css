@@ -1,0 +1,146 @@
+/* Canvas: a freeform board for laying out and linking references. */
+body.standalone #om-workspace .cvs {
+  --cv-accent: #6a55e0; --cv-edge: #5f5a76;
+  position: relative; height: calc(100dvh - 190px); min-height: 520px; margin-top: 18px; overflow: hidden;
+  border: 1px solid var(--ed-line); border-radius: 10px; background: #fcfcfe; outline: 0; font-family: var(--om-font);
+  -webkit-user-select: none; user-select: none;
+}
+body.standalone #om-workspace .cvs [hidden] { display: none !important; }
+body.standalone #om-workspace .cvs button { font-family: inherit; box-shadow: none; }
+
+body.standalone #om-workspace .cvs-stage {
+  position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: default;
+  background-image: radial-gradient(circle, #cfcade 1px, transparent 1.3px); background-size: var(--dot, 24px) var(--dot, 24px);
+}
+body.standalone #om-workspace .cvs[data-tool=hand] .cvs-stage { cursor: grab; }
+body.standalone #om-workspace .cvs.is-panning .cvs-stage { cursor: grabbing; }
+body.standalone #om-workspace .cvs[data-tool=arrow] .cvs-stage, body.standalone #om-workspace .cvs[data-tool=arrow] .cvs-node { cursor: crosshair; }
+body.standalone #om-workspace .cvs[data-tool=text] .cvs-stage { cursor: text; }
+body.standalone #om-workspace .cvs-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+
+/* Arrows */
+body.standalone #om-workspace .cvs-edges { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+body.standalone #om-workspace .cvs-edge-line { fill: none; stroke: var(--cv-edge); stroke-width: 1.4; marker-end: url(#cvs-arrow); }
+body.standalone #om-workspace .cvs-edge-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+body.standalone #om-workspace .cvs-edge.is-selected .cvs-edge-line { stroke: var(--cv-accent); stroke-width: 2; marker-end: url(#cvs-arrow-on); }
+body.standalone #om-workspace .cvs-temp { fill: none; stroke: var(--cv-accent); stroke-width: 1.6; stroke-dasharray: 5 4; marker-end: url(#cvs-arrow-on); }
+body.standalone #om-workspace .cvs-edge-label, body.standalone #om-workspace .cvs-label-input {
+  position: absolute; transform: translate(-50%, -50%); font-size: 12px; line-height: 1.3; color: var(--ed-ink); background: #fff;
+  border: 1px solid var(--ed-line-2); border-radius: 999px; padding: 2px 9px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+body.standalone #om-workspace .cvs-edge-label.is-selected { border-color: var(--cv-accent); }
+body.standalone #om-workspace .cvs-label-input { width: 150px; text-align: center; outline: 0; border-color: var(--cv-accent); cursor: text; -webkit-user-select: text; user-select: text; }
+
+/* Items */
+body.standalone #om-workspace .cvs-node { position: absolute; cursor: grab; }
+body.standalone #om-workspace .cvs-node:active { cursor: grabbing; }
+body.standalone #om-workspace .cvs-ref {
+  background: #fff; border: 1px solid #e7e4ef; border-radius: 8px; box-shadow: 0 1px 2px rgba(30, 20, 60, .06), 0 6px 18px rgba(30, 20, 60, .06);
+}
+body.standalone #om-workspace .cvs-art { border-radius: 7px 7px 0 0; overflow: hidden; background: var(--ed-matte); pointer-events: none; }
+body.standalone #om-workspace .cvs-art img { display: block; width: 100%; height: auto; }
+body.standalone #om-workspace .cvs-art .organize-art, body.standalone #om-workspace .cvs-art .art { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
+body.standalone #om-workspace .cvs-caption { padding: 8px 10px 9px; display: grid; gap: 1px; pointer-events: none; }
+body.standalone #om-workspace .cvs-caption strong { font-size: 12.5px; font-weight: 450; line-height: 1.3; color: var(--ed-ink); overflow-wrap: anywhere; }
+body.standalone #om-workspace .cvs-caption span { font-size: 11px; color: var(--ed-muted); line-height: 1.3; }
+body.standalone #om-workspace .cvs-text-body {
+  min-width: 28px; max-width: 380px; padding: 4px 7px; font-size: 16px; line-height: 1.35; color: var(--ed-ink); white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 4px;
+}
+body.standalone #om-workspace .cvs-text.is-editing .cvs-text-body { outline: 0; background: #fff; cursor: text; -webkit-user-select: text; user-select: text; box-shadow: 0 0 0 1px var(--cv-accent); }
+body.standalone #om-workspace .cvs-node.is-selected.cvs-ref { box-shadow: 0 0 0 2px var(--cv-accent), 0 6px 18px rgba(30, 20, 60, .08); }
+body.standalone #om-workspace .cvs-node.is-selected.cvs-text .cvs-text-body { box-shadow: 0 0 0 1px var(--cv-accent); }
+body.standalone #om-workspace .cvs-node.is-target { box-shadow: 0 0 0 2px var(--cv-accent), 0 0 0 7px rgba(106, 85, 224, .16); }
+
+/* Link handles on the four sides, and the resize corner */
+body.standalone #om-workspace .cvs-handle {
+  position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 1.5px solid var(--cv-accent);
+  opacity: 0; transform: translate(-50%, -50%); cursor: crosshair; transition: opacity .12s;
+}
+body.standalone #om-workspace .cvs-handle[data-side=t] { left: 50%; top: -9px; }
+body.standalone #om-workspace .cvs-handle[data-side=b] { left: 50%; top: calc(100% + 9px); }
+body.standalone #om-workspace .cvs-handle[data-side=l] { left: -9px; top: 50%; }
+body.standalone #om-workspace .cvs-handle[data-side=r] { left: calc(100% + 9px); top: 50%; }
+body.standalone #om-workspace .cvs-node:hover .cvs-handle, body.standalone #om-workspace .cvs-node.is-selected .cvs-handle { opacity: 1; }
+body.standalone #om-workspace .cvs-node.is-editing .cvs-handle { opacity: 0; }
+body.standalone #om-workspace .cvs-handle:hover { background: var(--cv-accent); }
+body.standalone #om-workspace .cvs-resize {
+  position: absolute; right: -5px; bottom: -5px; width: 10px; height: 10px; background: #fff; border: 1.5px solid var(--cv-accent); border-radius: 2px;
+  cursor: nwse-resize; opacity: 0;
+}
+body.standalone #om-workspace .cvs-node.is-selected .cvs-resize { opacity: 1; }
+
+body.standalone #om-workspace .cvs-marquee { position: absolute; border: 1px solid var(--cv-accent); background: rgba(106, 85, 224, .07); pointer-events: none; }
+
+/* Bar above the selection */
+body.standalone #om-workspace .cvs-context {
+  position: absolute; transform: translate(-50%, -100%); display: flex; gap: 2px; padding: 3px; background: #fff; border: 1px solid var(--ed-line-2);
+  border-radius: 8px; box-shadow: 0 4px 16px rgba(30, 20, 60, .12); z-index: 3; white-space: nowrap;
+}
+body.standalone #om-workspace .cvs-context button {
+  height: 26px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--ed-ink); font-size: 12.5px; cursor: pointer; min-height: 0; line-height: 1;
+}
+body.standalone #om-workspace .cvs-context button:hover { background: #f1eef8; }
+
+/* Floating toolbar (bottom centre) and zoom (bottom right) */
+body.standalone #om-workspace .cvs-toolbar, body.standalone #om-workspace .cvs-zoom {
+  position: absolute; z-index: 4; display: flex; align-items: center; gap: 2px; padding: 4px; background: #fff; border: 1px solid var(--ed-line-2);
+  border-radius: 12px; box-shadow: 0 4px 18px rgba(30, 20, 60, .1);
+}
+body.standalone #om-workspace .cvs-toolbar { left: 50%; bottom: 16px; transform: translateX(-50%); }
+body.standalone #om-workspace .cvs-zoom { right: 16px; bottom: 16px; padding: 3px; border-radius: 10px; }
+body.standalone #om-workspace .cvs :is(.cvs-toolbar, .cvs-zoom) button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 34px; height: 34px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ed-ink); font-size: 13px; font-weight: 400; cursor: pointer; line-height: 1; min-height: 0;
+}
+body.standalone #om-workspace .cvs-zoom button { min-width: 30px; height: 30px; border-radius: 7px; }
+body.standalone #om-workspace .cvs :is(.cvs-toolbar, .cvs-zoom) button:hover:not(:disabled) { background: #f3f0f9; }
+body.standalone #om-workspace .cvs :is(.cvs-toolbar, .cvs-zoom) button[aria-pressed="true"], body.standalone #om-workspace .cvs .cvs-toolbar button.is-on { background: #ebe6f7; }
+body.standalone #om-workspace .cvs .cvs-toolbar button:disabled { opacity: .35; cursor: default; }
+body.standalone #om-workspace .cvs .cvs-toolbar button:focus-visible, body.standalone #om-workspace .cvs .cvs-zoom button:focus-visible { outline: 1px solid var(--cv-accent); outline-offset: 1px; }
+body.standalone #om-workspace .cvs-divider { width: 1px; height: 20px; background: var(--ed-line-2); margin: 0 4px; }
+body.standalone #om-workspace .cvs-zoom #cvs-zoom-label { font-family: var(--om-mono); font-size: 11px; min-width: 46px; }
+body.standalone #om-workspace .cvs-hint {
+  position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--ed-ink); color: #fff; font-size: 12px; z-index: 4; pointer-events: none;
+}
+
+/* Library panel */
+body.standalone #om-workspace .cvs-panel {
+  position: absolute; z-index: 5; left: 12px; top: 12px; bottom: 12px; width: 264px; display: flex; flex-direction: column; background: #fff;
+  border: 1px solid var(--ed-line-2); border-radius: 10px; box-shadow: 0 8px 28px rgba(30, 20, 60, .14); overflow: hidden;
+}
+body.standalone #om-workspace .cvs-panel header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 14px; }
+body.standalone #om-workspace .cvs-panel header strong { font-size: 13.5px; font-weight: 450; }
+body.standalone #om-workspace .cvs-panel header button { width: 26px; height: 26px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--ed-muted); cursor: pointer; }
+body.standalone #om-workspace .cvs-panel header button:hover { background: #f3f0f9; color: var(--ed-ink); }
+body.standalone #om-workspace .cvs-panel input[type=search] {
+  margin: 0 12px 8px; height: 32px; padding: 0 10px; border: 1px solid var(--ed-line-2); border-radius: 6px; font: inherit; font-size: 13px; background: #fff; -webkit-user-select: text; user-select: text; box-shadow: none;
+}
+body.standalone #om-workspace .cvs-panel input[type=search]:focus-visible { outline: 0; border-color: var(--ed-ink); }
+body.standalone #om-workspace .cvs-panel-list { flex: 1; overflow-y: auto; padding: 0 6px 8px; }
+body.standalone #om-workspace .cvs-item {
+  display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; width: 100%; padding: 6px; border: 0; border-radius: 7px; background: transparent; text-align: left; cursor: grab; min-height: 0; color: var(--ed-ink);
+}
+body.standalone #om-workspace .cvs-item:hover { background: #f5f3fa; }
+body.standalone #om-workspace .cvs-item.is-placed { cursor: pointer; opacity: .5; }
+body.standalone #om-workspace .cvs-thumb { width: 44px; height: 44px; border-radius: 6px; overflow: hidden; background: var(--ed-matte); display: block; pointer-events: none; }
+body.standalone #om-workspace .cvs-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.standalone #om-workspace .cvs-thumb > * { width: 100%; height: 100%; overflow: hidden; font-size: 3px; }
+body.standalone #om-workspace .cvs-item-text { display: grid; gap: 2px; min-width: 0; pointer-events: none; }
+body.standalone #om-workspace .cvs-item-text strong { font-size: 12.5px; font-weight: 450; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+body.standalone #om-workspace .cvs-item-text small { font-size: 11px; color: var(--ed-muted); font-family: var(--om-mono); letter-spacing: .02em; }
+body.standalone #om-workspace .cvs-none { margin: 12px; font-size: 13px; color: var(--ed-muted); }
+
+/* Empty board */
+body.standalone #om-workspace .cvs-empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; padding: 0 40px 70px; }
+body.standalone #om-workspace .cvs.has-panel .cvs-empty { padding-left: 300px; }
+body.standalone #om-workspace .cvs-empty h2 { margin: 0 0 6px; font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace .cvs-empty p { margin: 0 auto; max-width: 340px; font-size: 13.5px; line-height: 1.55; color: var(--ed-muted); }
+
+body.standalone #om-workspace .cvs-panel header { margin: 0; min-height: 0; }
+body.standalone #om-workspace .cvs-toolbar .cvs-add { padding: 0 11px 0 9px; }
+body.standalone #om-workspace .cvs .cvs-toolbar #board-add { width: auto; min-width: 34px; height: 34px; border-radius: 8px; background: transparent; font-size: 13px; padding: 0 11px 0 9px; }
+body.standalone #om-workspace .cvs .cvs-toolbar #board-add.is-on { background: #ebe6f7; }
+body.standalone #om-workspace .cvs .cvs-toolbar #board-add:hover { background: #f3f0f9; }
+body.standalone #om-workspace .cvs .cvs-toolbar #board-add.is-on:hover { background: #e4def4; }
+body.standalone #om-workspace .cvs .cvs-panel { padding: 0; gap: 0; }
+body.standalone #om-workspace .cvs .cvs-panel > header { padding: 10px 10px 6px 14px; margin: 0; border: 0; background: none; position: static; height: auto; }
