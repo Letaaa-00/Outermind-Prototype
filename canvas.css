@@ -89,7 +89,7 @@ body.standalone #om-workspace .cvs-toolbar { left: 50%; bottom: 20px; transform:
 body.standalone #om-workspace .cvs-zoom { right: 20px; bottom: 20px; padding: 4px; border-radius: 12px; }
 body.standalone #om-workspace .cvs :is(.cvs-toolbar, .cvs-zoom) button {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 42px; height: 42px; padding: 0 10px; border: 0; border-radius: 10px;
-  background: transparent; color: var(--ed-ink); font-size: 14px; font-weight: 400; cursor: pointer; line-height: 1; min-height: 0;
+  background: transparent; color: var(--ed-ink); font-size: 13.5px; font-weight: 400; cursor: pointer; line-height: 1; min-height: 0;
 }
 body.standalone #om-workspace .cvs-zoom button { min-width: 36px; height: 36px; border-radius: 8px; }
 body.standalone #om-workspace .cvs :is(.cvs-toolbar, .cvs-zoom) button:hover:not(:disabled) { background: #f3f3f5; }
@@ -137,7 +137,7 @@ body.standalone #om-workspace .cvs-empty p { margin: 0 auto; max-width: 380px; f
 
 body.standalone #om-workspace .cvs-panel header { margin: 0; min-height: 0; }
 body.standalone #om-workspace .cvs-toolbar .cvs-add { padding: 0 11px 0 9px; }
-body.standalone #om-workspace .cvs .cvs-toolbar #board-add { width: auto; min-width: 42px; height: 42px; border-radius: 10px; background: transparent; font-size: 14px; padding: 0 14px 0 11px; }
+body.standalone #om-workspace .cvs .cvs-toolbar #board-add { width: auto; min-width: 42px; height: 42px; border-radius: 10px; background: transparent; font-size: 13.5px; padding: 0 14px 0 11px; }
 body.standalone #om-workspace .cvs .cvs-toolbar #board-add.is-on { background: #ececef; }
 body.standalone #om-workspace .cvs .cvs-toolbar #board-add:hover { background: #f3f3f5; }
 body.standalone #om-workspace .cvs .cvs-toolbar #board-add.is-on:hover { background: #e4e4e8; }
@@ -186,7 +186,7 @@ body.standalone #om-workspace .cvs-new:hover .cvs-cover-new { color: var(--ed-in
 body.standalone #om-workspace .cvs-pick { display: grid; gap: 6px; max-height: 50vh; overflow-y: auto; }
 body.standalone #om-workspace .cvs-pick button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 0; padding: 11px 14px; border: 1px solid var(--ed-line-2); border-radius: 8px; background: transparent; text-align: left; cursor: pointer; color: var(--ed-ink); }
 body.standalone #om-workspace .cvs-pick button:hover { border-color: var(--ed-ink); background: #fff; }
-body.standalone #om-workspace .cvs-pick strong { font-size: 14px; font-weight: 450; }
+body.standalone #om-workspace .cvs-pick strong { font-size: 13.5px; font-weight: 450; }
 body.standalone #om-workspace .cvs-pick small { font-size: 12px; color: var(--ed-muted); }
 body.standalone #om-workspace .cvs-pick-new { justify-content: flex-start !important; align-items: center !important; border-style: dashed !important; }
 body.standalone #om-workspace .cvs-confirm { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ed-muted); }
@@ -203,3 +203,11 @@ body.standalone #om-workspace .cvs-head .cvs-title { margin: 0 0 0 -8px; }
 body.standalone #om-workspace .cvs-head .cvs-quiet { margin-left: auto; }
 body.standalone #om-workspace .cvs-item { align-items: center; }
 body.standalone #om-workspace .cvs-item-text strong { -webkit-line-clamp: 3; }
+
+/* Type ramp */
+body.standalone #om-workspace .cvs-intro { font-size: 13.5px; }
+body.standalone #om-workspace .cvs-board-card strong { font-size: 13.5px; }
+body.standalone #om-workspace .cvs-board-card small { font-size: 12px; }
+body.standalone #om-workspace .cvs-quiet, body.standalone #om-workspace #cvs-search,
+body.standalone #om-workspace .cvs-toolbar button, body.standalone #om-workspace .cvs-zoom button,
+body.standalone #om-workspace .cvs-add, body.standalone #om-workspace .cvs-add span { font-size: 13.5px; }

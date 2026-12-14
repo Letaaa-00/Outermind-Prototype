@@ -674,7 +674,7 @@ body.standalone #om-workspace #dialog label.file-button {
   color: var(--ed-ink); font-size: 13.5px; cursor: pointer; flex: none;
 }
 body.standalone #om-workspace #dialog label.file-button:hover { border-color: var(--ed-ink); background: #fff; }
-body.standalone #om-workspace #dialog .file-name { font-size: 13px; color: var(--ed-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.standalone #om-workspace #dialog .file-name { font-size: 13.5px; color: var(--ed-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.standalone #om-workspace #dialog .file-row .check { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; }
 body.standalone #om-workspace #dialog .form-more { order: 0; }
 body.standalone #om-workspace #dialog .record-details { border-top: 1px solid var(--ed-line); padding-top: 12px; font-size: 12px; color: var(--ed-muted); }
@@ -685,3 +685,21 @@ body.standalone #om-workspace #dialog select {
   background-repeat: no-repeat !important; background-position: right 12px center !important;
 }
 body.standalone #om-workspace #dialog :is(.stack, form):focus, body.standalone #om-workspace #dialog :is(.stack, form):focus-visible { outline: 0 !important; }
+
+/* Type ramp pass: snap stragglers to DESIGN.md (13.5 body/titles, 12 captions, nothing above 500) */
+body.standalone #om-workspace .source-copy strong,
+body.standalone #om-workspace .source-copy + * { font-size: 13.5px; font-weight: 450; }
+body.standalone #om-workspace button > strong { font-size: 13.5px; font-weight: 450; }
+body.standalone #om-workspace button > small { font-size: 12px; }
+body.standalone #om-workspace .source-mark { font-size: 13.5px; }
+body.standalone #om-workspace .mt-project-card, body.standalone #om-workspace .mt-project-card strong { font-size: 13.5px; }
+body.standalone #om-workspace .mt-project-card strong { font-weight: 450; }
+body.standalone #om-workspace .mt-project-card > b { font-size: 14px; font-weight: 400; color: var(--ed-muted); }
+body.standalone #om-workspace .cvs-intro { font-size: 13.5px; }
+body.standalone #om-workspace .cvs-board-card strong { font-size: 13.5px; }
+body.standalone #om-workspace .cvs-board-card small { font-size: 12px; }
+body.standalone #om-workspace .cvs-quiet, body.standalone #om-workspace #cvs-search,
+body.standalone #om-workspace .library-heading select, body.standalone #om-workspace .file-name { font-size: 13.5px; }
+body.standalone #om-workspace .cvs-toolbar button, body.standalone #om-workspace .cvs-zoom button { font-size: 13.5px; }
+body.standalone #dialog, body.standalone #community-popup { font-size: 13.5px; }
+body.standalone #om-workspace .file-row .file-name { font-size: 13.5px; }
