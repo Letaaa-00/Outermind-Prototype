@@ -450,15 +450,17 @@ function go(next, module = '') {
 }
 window.addEventListener('outermind:library-updated',()=>render());
 $('home').onclick = () => { resetOrganizeBrowse(); moduleView = 'Module'; go('Modules'); };
-$('sidebar-toggle').onclick = () => {
-  const collapsed = $('workspace-sidebar-content').hidden = !$('workspace-sidebar-content').hidden;
+function setSidebar(collapsed) {
+  $('workspace-sidebar-content').hidden = collapsed;
   $('om-workspace').classList.toggle('sidebar-collapsed', collapsed);
-  const toggle = $('sidebar-toggle');
-  toggle.setAttribute('aria-expanded', String(!collapsed));
-  toggle.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
-  toggle.setAttribute('aria-label', toggle.title);
+  document.querySelector('.sidebar-expand').hidden = !collapsed;
+  document.querySelector('.sidebar-collapse').setAttribute('aria-expanded', String(!collapsed));
+  try { localStorage.setItem('outermind-sidebar', collapsed ? 'closed' : 'open'); } catch {}
   renderImportTutorial();
-};
+}
+document.querySelectorAll('[data-sidebar-toggle]').forEach(button => button.onclick = () => setSidebar(!$('workspace-sidebar-content').hidden));
+try { if (localStorage.getItem('outermind-sidebar') === 'closed') setSidebar(true); } catch {}
+$('sidebar-toggle').onclick = () => setSidebar(!$('workspace-sidebar-content').hidden);
 $('search').oninput=()=>{organizeReferenceId='';render();};
 document.addEventListener('keydown',event=>{
   if ($('om-workspace').hidden) return;

@@ -259,12 +259,6 @@ function cvsBoard() {
       <button type="button" data-cvs="tidy" title="Arrange in a grid (selected items, or everything)">${cvsIcon('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8"/>')}<span>Tidy up</span></button>
       <button type="button" data-cvs="undo" id="cvs-undo" aria-label="Undo (⌘Z)" title="Undo (⌘Z)">${cvsIcon('<path d="M5.5 3.5 2.5 6.5l3 3M2.8 6.5H10a3.2 3.2 0 0 1 0 6.4H7"/>')}</button>
     </div>
-    <div class="cvs-zoom" role="group" aria-label="Zoom">
-      <button type="button" data-cvs="zoom-out" aria-label="Zoom out" title="Zoom out (−)">${cvsIcon('<path d="M3.5 8h9"/>')}</button>
-      <button type="button" data-cvs="zoom-reset" id="cvs-zoom-label" title="Reset to 100%">100%</button>
-      <button type="button" data-cvs="zoom-in" aria-label="Zoom in" title="Zoom in (+)">${cvsIcon('<path d="M8 3.5v9M3.5 8h9"/>')}</button>
-      <button type="button" data-cvs="fit" aria-label="Fit everything on screen" title="Fit to screen (1)">${cvsIcon('<path d="M3 6V3h3M13 6V3h-3M3 10v3h3M13 10v3h-3"/>')}</button>
-    </div>
   </section>`;
 }
 
