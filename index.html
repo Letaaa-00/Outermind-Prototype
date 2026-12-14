@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>OuterMind Studio</title><link rel="icon" href="outermind.png"><link rel="stylesheet" href="style.css"><script defer src="library-data.js"></script><script defer src="collect.js"></script><script defer src="library-previews.js"></script><script defer src="prototype-views.js"></script><script defer src="organize.js"></script><script defer src="library-canvas.js"></script><link rel="stylesheet" href="maintain.css"><script defer src="maintain.js"></script><script defer src="app.js"></script><link rel="stylesheet" href="onboarding.css"><link rel="stylesheet" href="design-system.css"><link rel="stylesheet" href="workspace.css"><script defer src="onboarding.js"></script><script defer src="desktop.js"></script><link rel="stylesheet" href="create-process.css"><script defer src="create-process.js"></script><link rel="stylesheet" href="community.css"><script defer src="community.js"></script></head>
+<body>
+<section id="om-desktop" aria-label="OuterMind desktop">
+  <header class="om-menubar">
+    <div><span aria-hidden="true" class="om-apple"></span><strong id="om-active-app">Finder</strong><span class="om-menu-labels">File　 Edit　 View　 Window　 Help</span></div>
+    <div><span class="om-system-icons" aria-hidden="true">
+      <svg viewBox="0 0 20 16" width="17" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 5a13 13 0 0 1 16 0M5 8a8 8 0 0 1 10 0m-7 3a3 3 0 0 1 4 0"/><circle cx="10" cy="14" r=".8" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 24 14" width="22" height="14" fill="none"><rect x="1" y="2.5" width="19" height="9" rx="2.3" stroke="currentColor"/><rect x="3" y="4.5" width="13.5" height="5" rx="1" fill="currentColor"/><path d="M22 5.5v3" stroke="currentColor" stroke-linecap="round"/></svg>
+    </span><time id="om-clock"></time></div>
+  </header>
+  <div class="om-shortcuts" aria-label="Desktop apps">
+    <button type="button" class="om-launch om-launch-shortcut" aria-label="Open OuterMind from the desktop"><img class="om-app-icon" src="outermind.png" alt=""><span>OuterMind</span></button>
+    <button type="button" data-desktop-app="codex"><span class="om-app-icon om-codex" aria-hidden="true">›_</span><span>Codex</span></button>
+    <button type="button" data-desktop-app="claude"><span class="om-app-icon om-claude" aria-hidden="true">✳</span><span>Claude</span></button>
+    <button type="button" data-desktop-app="chrome"><img class="om-app-icon" src="onboarding-assets/chrome.png" alt=""><span>Chrome</span></button>
+    <button type="button" data-desktop-app="arc"><span class="om-app-icon om-arc" aria-hidden="true">A</span><span>Arc</span></button>
+    <button type="button" data-desktop-app="figma"><span class="om-app-icon om-figma" aria-hidden="true"><i></i></span><span>Figma</span></button>
+    <button type="button" data-desktop-app="projects"><span class="om-app-icon om-folder" aria-hidden="true"></span><span>Projects</span></button>
+    <button type="button" data-desktop-app="references"><span class="om-app-icon om-folder" aria-hidden="true"></span><span>References</span></button>
+    <button type="button" data-desktop-app="downloads"><span class="om-app-icon om-folder" aria-hidden="true"></span><span>Downloads</span></button>
+  </div>
+  <section class="om-desktop-window" aria-labelledby="om-window-title" hidden>
+    <header class="om-window-bar">
+      <button type="button" class="om-window-close" aria-label="Close app window"></button>
+      <span class="om-window-light om-yellow" aria-hidden="true"></span>
+      <button type="button" class="om-window-light om-green" aria-label="Maximize window" title="Maximize window" aria-pressed="false"></button>
+      <strong id="om-window-title"></strong>
+    </header>
+    <div class="om-browser" hidden>
+      <div class="om-browser-tabs" aria-label="Browser tabs">
+        <button type="button" data-site="community">OuterMind Community</button>
+        <button type="button" data-site="pinterest">Pinterest</button>
+        <button type="button" data-site="mobbin">Mobbin</button>
+        <button type="button" data-site="figma">Figma</button>
+      </div>
+      <div class="om-location-bar"><div class="om-address"></div><a class="om-community-tab-link" href="community.html" target="_blank" rel="noopener noreferrer" aria-label="Open Community in a new browser tab" title="Open in a new tab" hidden>↗</a></div>
+    </div>
+    <div id="community-page" class="community-page" role="region" aria-label="OuterMind Community" hidden></div>
+    <div class="om-window-content">
+      <h2></h2><p></p><a target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </section>
+  <nav class="om-dock" aria-label="Dock">
+    <button type="button" data-desktop-app="finder" aria-label="Open Finder" title="Finder"><img class="om-app-icon" src="onboarding-assets/finder.png" alt=""></button>
+    <button type="button" class="om-launch om-launch-dock" aria-label="Open OuterMind from the Dock" title="OuterMind"><img class="om-app-icon" src="outermind.png" alt=""></button>
+    <button type="button" data-desktop-app="codex" aria-label="Open Codex" title="Codex"><span class="om-app-icon om-codex" aria-hidden="true">›_</span></button>
+    <button type="button" data-desktop-app="claude" aria-label="Open Claude" title="Claude"><span class="om-app-icon om-claude" aria-hidden="true">✳</span></button>
+    <button type="button" data-desktop-app="chrome" aria-label="Open Chrome" title="Chrome"><img class="om-app-icon" src="onboarding-assets/chrome.png" alt=""></button>
+    <button type="button" data-desktop-app="arc" aria-label="Open Arc" title="Arc"><span class="om-app-icon om-arc" aria-hidden="true">A</span></button>
+    <button type="button" data-desktop-app="figma" aria-label="Open Figma" title="Figma"><span class="om-app-icon om-figma" aria-hidden="true"><i></i></span></button>
+    <button type="button" data-desktop-app="notes" aria-label="Open Notes" title="Notes"><img class="om-app-icon" src="onboarding-assets/notes.png" alt=""></button>
+    <button type="button" data-desktop-app="terminal" aria-label="Open Terminal" title="Terminal"><img class="om-app-icon" src="onboarding-assets/terminal.png" alt=""></button>
+    <button type="button" data-desktop-app="vscode" aria-label="Open VS Code" title="VS Code"><img class="om-app-icon" src="onboarding-assets/vscode.png" alt=""></button>
+    <button type="button" data-desktop-app="slack" aria-label="Open Slack" title="Slack"><img class="om-app-icon" src="onboarding-assets/slack.png" alt=""></button>
+    <button type="button" id="om-minimized" class="om-launch dock-window" aria-label="Restore minimized OuterMind window" title="Restore OuterMind" hidden><img src="outermind.png" alt=""></button>
+  </nav>
+</section>
+<section id="codex-window" aria-label="Codex" lang="en" hidden></section>
+<div id="om-system-notification" popover="manual" role="status"><div aria-hidden="true">▰</div><section><small>MESSAGES · NOW</small><strong></strong><span></span></section></div>
+<dialog id="om-source-auth" aria-labelledby="om-source-title"></dialog>
+<dialog id="om-onboarding" aria-labelledby="om-title">
+  <div class="om-setup">
+    <div class="om-setup-progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="8"></div>
+    <div class="om-content">
+      <div class="om-setup-scroll">
+        <div class="om-setup-brand"><img src="outermind.png" alt=""> <span>OuterMind</span></div>
+        <h1 id="om-title" tabindex="-1"></h1>
+        <p class="om-description"></p>
+        <div class="om-options"></div>
+      </div>
+      <footer class="om-controls">
+        <button type="button" class="om-back"><img class="om-back-icon" alt=""></button>
+        <button type="button" class="om-next"></button>
+      </footer>
+    </div>
+    <div class="om-setup-visual" aria-hidden="true"></div>
+  </div>
+</dialog>
+<div id="om-workspace" hidden>
+<div class="shell workspace-shell">
+  <aside class="workspace-sidebar">
+    <div class="workspace-window-controls"><div class="mac-lights" role="group" aria-label="OuterMind window">
+      <button type="button" data-window="close" title="Close window" aria-label="Close OuterMind window"></button>
+      <button type="button" data-window="minimize" title="Minimize to Dock" aria-label="Minimize OuterMind to Dock"></button>
+      <button type="button" data-window="zoom" title="Zoom window" aria-label="Zoom OuterMind window" aria-pressed="false"></button></div><button type="button" id="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="workspace-sidebar-content"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M8 4v12"/></svg></button></div>
+    <div id="workspace-sidebar-content">
+    <button class="brand" id="home"><img src="outermind.png" alt=""><strong>OuterMind</strong></button>
+    <nav id="nav" aria-label="Workspace"></nav>
+    <div class="workspace-footer">
+      <p id="workspace-footer-label"><i aria-hidden="true"></i> Local workspace</p>
+      <div class="workspace-footer-actions" role="group" aria-labelledby="workspace-footer-label">
+        <button type="button" id="om-return"><span class="workspace-footer-icon desktop-icon" aria-hidden="true"></span>Desktop</button>
+        <button type="button" id="om-replay"><span class="workspace-footer-icon" aria-hidden="true">↻</span>Replay setup</button>
+        <button type="button" id="restore-preview-imports" data-action="restore-preview-imports" hidden><span class="workspace-footer-icon" aria-hidden="true">↶</span>Restore previous session</button>
+      </div>
+    </div>
+    </div>
+  </aside>
+  <section class="workspace-center" aria-label="Workspace content">
+    <header class="workspace-toolbar"><span id="workspace-crumb"></span><label class="search workspace-search">
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+      <input id="search" type="search" placeholder="Search references…" aria-label="Search references" aria-keyshortcuts="Meta+K Control+K">
+      <kbd aria-hidden="true">⌘ K</kbd>
+    </label></header>
+    <main id="main"></main>
+  </section>
+</div>
+<div id="workspace-tutorial" aria-live="polite" hidden></div>
+<dialog id="dialog"><form id="form"></form></dialog><div role="status" id="status"></div>
+</div>
+<script src="preview-reload.js" defer></script>
+</body></html>
