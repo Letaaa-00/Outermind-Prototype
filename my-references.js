@@ -55,10 +55,11 @@
   ].map(item => ({...item, moduleId: 'references', capture: 'Saved reference', starter: true}));
   mine.push(...writings);
 
-  // Pin: these two lead the library.
-  ['ref-32', 'ref-25'].reverse().forEach(id => {
+  // Everything keeps its original order; these two are slotted in near the top
+  // (2nd and 3rd, top of the first column) instead of at the end.
+  [['ref-32', 1], ['ref-25', 2]].forEach(([id, at]) => {
     const i = mine.findIndex(ref => ref.id === id);
-    if (i > 0) mine.unshift(...mine.splice(i, 1));
+    if (i > at) mine.splice(at, 0, ...mine.splice(i, 1));
   });
 
   starterReferences.splice(0, starterReferences.length, ...mine);
