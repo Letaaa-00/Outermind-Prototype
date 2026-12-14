@@ -728,6 +728,8 @@ body.standalone #om-workspace #main > .library-heading + .organize-section.desig
 
 /* Boards list: same hairline under the title as the other tabs */
 body.standalone #om-workspace .cvs-index { margin-top: 20px; padding-top: 28px; border-top: 1px solid var(--ed-line); }
+body.standalone #om-workspace #main > .library-heading + .style-grid,
+body.standalone #om-workspace #main > .library-heading + .project-grid { margin-top: 20px; padding-top: 28px; border-top: 1px solid var(--ed-line); }
 body.standalone #om-workspace .cvs-index .cvs-grid { margin-top: 0; }
 
 /* Import: same editorial rhythm as the other tabs (title, hairline, shelf-style sections, hairline rows) */
@@ -840,3 +842,5 @@ body.standalone #om-workspace .collect-frame :is(.tile-tag, .kind-chip, em, [cla
   justify-self: start; padding: 2px 6px; border: 1px solid var(--ed-line-2); border-radius: 4px; background: transparent; color: var(--ed-muted);
   font-family: var(--om-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase;
 }
+
+body.standalone #om-workspace #main > .library-heading + .sample-list { max-width: none; margin-top: 0; }
