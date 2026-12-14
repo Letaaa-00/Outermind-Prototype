@@ -23,6 +23,8 @@ const colourNames = [
   ['brick red', '#a8321f'], ['red', '#d23a2c'], ['coral', '#ea7b62'], ['pink', '#eaa6bd'], ['blush', '#ead2cc'], ['burgundy', '#6e1f2c'],
   ['orange', '#e2782c'], ['marigold', '#e0a24a'], ['mustard', '#cfa22a'], ['yellow', '#f1d24a'], ['brown', '#6b4527'], ['tan', '#b88a62'],
   ['olive', '#7a7a3a'], ['moss green', '#5f6b3c'], ['green', '#3f8f4f'], ['mint', '#bfe3cf'], ['sage', '#9cae96'], ['teal', '#2f8584'],
+  ['mauve', '#b8a0ad'], ['dusty pink', '#d8a7b1'], ['lavender', '#c9b8e0'], ['peach', '#f2c2a3'], ['rust', '#a14a2c'], ['sand', '#e2d3b5'], ['ivory', '#f4efe3'],
+  ['denim', '#4f6b8f'], ['forest green', '#2f5a3a'], ['pale blue', '#b7d3ea'],
   ['turquoise', '#7fc7cc'], ['sky blue', '#79aee0'], ['blue', '#2f6fc0'], ['navy', '#1f2e55'], ['lilac', '#b9a6d9'], ['purple', '#6b4396']
 ];
 const nameColour = hex => colourNames.reduce((best, [name, c]) => { const d = deltaE(hex, c); return d < best[1] ? [name, d] : best; }, ['', Infinity])[0];
@@ -167,8 +169,12 @@ let samplingFor = '';         // ref id while choosing a part of the image
 let sampleDraft = null;       // {region}
 let sampleSuggest = { refId: '', items: [], loading: false };
 let recorder = null;          // {media, chunks, started, text, recognition}
+let sampleTarget = null;      // {row, w} a trait being marked on the image
+let pickingFor = '';          // ref id while picking a colour from the image
+const maskShare = new Map();  // `${refId}:${hex}` -> share of the image in that colour
 
 const pct = v => (v * 100).toFixed(2) + '%';
+const eyedropIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>';
 const micIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const fmtDate = iso => new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const lookLabel = (look, i, all) => i === all.length - 1 && look.date === today() ? 'Today' : fmtDate(look.date);
@@ -178,16 +184,17 @@ function traitTag(ref, row, t) {
   const crossed = isCrossed(ref, row, t.w);
   const shown = detailShow && detailShow.row === row && detailShow.w === t.w;
   const dot = t.c ? `<i style="background:${escape(t.c)}" aria-hidden="true"></i>` : '';
-  const word = t.region
-    ? `<button type="button" class="trait-word" data-trait="show" data-row="${escape(row)}" data-w="${escape(t.w)}" aria-pressed="${shown}" title="Show this part on the image">${dot}${escape(t.w)}</button>`
-    : `<span class="trait-word">${dot}${escape(t.w)}</span>`;
+  const findable = t.region || t.c;
+  const word = `<button type="button" class="trait-word" data-trait="show" data-row="${escape(row)}" data-w="${escape(t.w)}" aria-pressed="${shown}"
+    title="${findable ? 'Show it on the image' : 'Mark where it is on the image'}">${dot}${escape(t.w)}</button>`;
   return `<span class="trait ${crossed ? 'is-crossed' : ''} ${shown ? 'is-shown' : ''} ${t.region ? 'has-region' : ''}" data-key="${escape(key)}">${word}
     <button type="button" class="trait-x" data-trait="${crossed ? 'restore' : 'cross'}" data-row="${escape(row)}" data-w="${escape(t.w)}" aria-label="${crossed ? 'Add back' : 'Cross out'} ${escape(t.w)}">${crossed ? '+' : '×'}</button></span>`;
 }
 
 function traitsBlock(ref) {
   const traits = ensureTraits(ref);
-  return `<dl class="detail-facts trait-facts">${traitRows.map(row => {
+  const rows = ref.photo && ref.kind !== 'Writing' ? traitRows.filter(row => row !== 'Colour') : traitRows;
+  return `<dl class="detail-facts trait-facts">${rows.map(row => {
     const tags = traits[row].filter(t => !ref.hidden?.includes(traitKey(row, t.w))).map(t => traitTag(ref, row, t)).join('');
     const adding = detailAdding === row;
     return `<div><dt>${row}</dt><dd><div class="trait-tags">${tags}
@@ -286,18 +293,40 @@ function detailMedia(ref, preview) {
   if (!ref.photo) return organizeArt(ref);
   const sampling = samplingFor === ref.id;
   const box = (r, cls, label, attrs = '') => `<div class="sample-box ${cls}" ${attrs} style="left:${pct(r.x)};top:${pct(r.y)};width:${pct(r.w)};height:${pct(r.h)}">${label ? `<span>${escape(label)}</span>` : ''}</div>`;
-  const shownTrait = detailShow && (ref.traits?.[detailShow.row] || []).find(t => t.w === detailShow.w && t.region);
+  const shown = detailShow && (ref.traits?.[detailShow.row] || []).find(t => t.w === detailShow.w);
+  const shownTrait = shown?.region ? shown : null;
+  const shownColour = !shownTrait && shown?.c ? shown : null;
+  const picking = pickingFor === ref.id;
   const sugg = sampleSuggest.refId === ref.id ? sampleSuggest.items : [];
-  return `<div class="sample-stage ${sampling ? 'is-sampling' : ''} ${shownTrait ? 'is-showing' : ''}" ${sampling ? `data-sample-stage="${escape(ref.id)}"` : ''}>
+  return `<div class="sample-stage ${sampling ? 'is-sampling' : ''} ${picking ? 'is-picking' : ''} ${shownTrait || shownColour ? 'is-showing' : ''}" ${sampling ? `data-sample-stage="${escape(ref.id)}"` : ''} ${picking ? `data-pick-stage="${escape(ref.id)}"` : ''}>
       <img src="${escape(ref.photo)}" alt="${escape(ref.title)}" draggable="false">
       ${shownTrait ? `<div class="sample-shade" aria-hidden="true"></div>${box(shownTrait.region, 'is-shown', '')}` : ''}
+      ${shownColour ? `<canvas class="sample-mask" data-mask="${escape(shownColour.c)}" aria-hidden="true"></canvas>` : ''}
+      ${picking ? '<span class="pick-loupe" aria-hidden="true" hidden><i></i><b></b></span>' : ''}
       ${sampling ? sugg.map((s, i) => box(s, 'is-suggested', s.row + ' · use', `data-sample="accept" data-value="${i}" role="button" tabindex="0" aria-label="Use the suggested ${s.row} sample"`)).join('') : ''}
       ${sampling && sampleDraft ? box(sampleDraft.region, 'is-draft', 'New sample') : ''}
     </div>
-    ${sampling ? sampleBar(ref) : ''}`;
+    ${sampling ? sampleBar(ref) : picking ? `<div class="sample-help"><span>Click the image to pick a colour.</span><span class="row"><button type="button" data-colour="pick-done">Done</button></span></div>` : ''}`;
+}
+
+/** Colours sit under the image: tap one to see where it is, pick more from the image, or type a name or hex. */
+function colourBlock(ref) {
+  const traits = ensureTraits(ref);
+  const tags = traits.Colour.filter(t => !ref.hidden?.includes(traitKey('Colour', t.w))).map(t => traitTag(ref, 'Colour', t)).join('');
+  const adding = detailAdding === 'Colour';
+  const picking = pickingFor === ref.id;
+  const shown = detailShow?.row === 'Colour' && traits.Colour.find(t => t.w === detailShow.w);
+  const share = shown?.c && maskShare.get(`${ref.id}:${shown.c}`);
+  return `<section class="colour-block" aria-labelledby="colour-title"><header><h2 id="colour-title">Colour</h2>
+      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}”` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : 'Tap a colour to see where it is'}</span></header>
+    <div class="trait-tags">${tags}
+      ${adding ? `<form class="trait-add-form" data-trait-form="Colour"><label class="visually-hidden" for="trait-add">Add a colour</label><input id="trait-add" name="w" maxlength="40" autocomplete="off" placeholder="a name or #hex"></form>`
+        : `<button type="button" class="trait-plus" data-trait="add" data-row="Colour" aria-label="Type a colour name or hex">+</button>`}
+      <button type="button" class="pick-button ${picking ? 'is-on' : ''}" data-colour="${picking ? 'pick-done' : 'pick'}" aria-pressed="${picking}">${eyedropIcon}${picking ? 'Picking…' : 'Pick from image'}</button></div></section>`;
 }
 
 function sampleBar(ref) {
+  if (sampleTarget) return `<div class="sample-help"><span>Drag over where “${escape(sampleTarget.w)}” is.</span><span class="row"><button type="button" data-sample="done">Cancel</button></span></div>`;
   if (sampleDraft) {
     return `<form class="sample-pick" data-sample-form><p>This part is about</p>
       <div class="sample-rows" role="radiogroup" aria-label="Which row">${traitRows.map(row => `<label><input type="radio" name="row" value="${row}" ${row === (sampleDraft.row || 'Colour') ? 'checked' : ''}><span>${row}</span></label>`).join('')}</div>
@@ -316,13 +345,14 @@ function organizeDetail(ref) {
   const origin = ref.sourceContext || ref.credit || '';
   const row = (label, value) => value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : '';
   const similar = similarRefs(ref);
-  const showing = detailShow && (ref.traits?.[detailShow.row] || []).find(t => t.w === detailShow.w && t.region);
+  const showing = detailShow && detailShow.row !== 'Colour' && (ref.traits?.[detailShow.row] || []).find(t => t.w === detailShow.w && t.region);
   const styles = (db.styles || []).filter(s => s.refs.includes(ref.id));
   return `<div class="organize-detail detail-page reference-detail">
     <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>${organizeButton('Edit reference', 'edit-reference')}</div>
     <div class="detail-grid reference-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
       <div class="detail-media">${detailMedia(ref, preview)}
-        ${samplingFor === ref.id ? '' : `<small class="organize-preview-credit">${preview ? `Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}` : escape(ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')}</small>`}</div>
+        ${samplingFor === ref.id || pickingFor === ref.id ? '' : `<small class="organize-preview-credit">${preview ? `Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}` : escape(ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')}</small>`}
+        ${ref.photo && ref.kind !== 'Writing' ? colourBlock(ref) : ''}</div>
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
         ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
@@ -380,7 +410,7 @@ async function addTrait(ref, row, raw, region) {
 }
 
 document.addEventListener('click', async event => {
-  const el = event.target.closest('[data-trait],[data-look],[data-sample],[data-voice]');
+  const el = event.target.closest('[data-trait],[data-look],[data-sample],[data-voice],[data-colour]');
   if (!el || !document.querySelector('.reference-detail')?.contains(el)) return;
   const ref = openRef();
   if (!ref) return;
@@ -389,13 +419,18 @@ document.addEventListener('click', async event => {
   if (trait === 'cross' || trait === 'restore') return setTrait(ref, el.dataset.row, el.dataset.w, trait);
   if (trait === 'add') { detailAdding = el.dataset.row; render(); return document.getElementById('trait-add')?.focus(); }
   if (trait === 'show') {
-    const same = detailShow && detailShow.row === el.dataset.row && detailShow.w === el.dataset.w;
-    detailShow = same ? null : { row: el.dataset.row, w: el.dataset.w };
+    const { row, w } = el.dataset;
+    const t = (ref.traits?.[row] || []).find(x => x.w === w);
+    const same = detailShow && detailShow.row === row && detailShow.w === w;
+    if (same) { detailShow = null; return render(); }
+    if (t && (t.region || t.c) || !ref.photo) { detailShow = { row, w }; samplingFor = ''; sampleTarget = null; pickingFor = ''; return render(); }
+    // Not marked yet: drag over it once and it's remembered.
+    detailShow = null; pickingFor = ''; samplingFor = ref.id; sampleTarget = { row, w }; sampleDraft = null;
     return render();
   }
   const sample = el.dataset.sample;
-  if (sample === 'start') { samplingFor = ref.id; sampleDraft = null; detailShow = null; render(); return document.querySelector('.sample-help button')?.focus(); }
-  if (sample === 'done') { samplingFor = ''; sampleDraft = null; sampleSuggest = { refId: '', items: [], loading: false }; return render(); }
+  if (sample === 'start') { samplingFor = ref.id; sampleDraft = null; sampleTarget = null; pickingFor = ''; detailShow = null; render(); return document.querySelector('.sample-help button')?.focus(); }
+  if (sample === 'done') { samplingFor = ''; sampleDraft = null; sampleTarget = null; sampleSuggest = { refId: '', items: [], loading: false }; return render(); }
   if (sample === 'cancel') { sampleDraft = null; return render(); }
   if (sample === 'suggest') {
     sampleSuggest = { refId: ref.id, items: [], loading: true }; render();
@@ -408,6 +443,9 @@ document.addEventListener('click', async event => {
     if (s.row === 'Colour') { try { const c = (await paletteOf(ref, s))[0]; sampleDraft.word = nameColour(c); } catch {} }
     render(); return document.querySelector('.sample-word input')?.focus();
   }
+  const colour = el.dataset.colour;
+  if (colour === 'pick') { pickingFor = ref.id; samplingFor = ''; sampleTarget = null; detailShow = null; return render(); }
+  if (colour === 'pick-done') { pickingFor = ''; return render(); }
   const voice = el.dataset.voice;
   if (voice === 'record') return startRecording(ref);
   if (voice === 'stop') return recorder?.media.stop();
@@ -486,6 +524,16 @@ document.addEventListener('pointerdown', event => {
     ghost.remove();
     if (!r || r.w < 0.04 || r.h < 0.04) return;
     const region = { x: +r.x.toFixed(4), y: +r.y.toFixed(4), w: +r.w.toFixed(4), h: +r.h.toFixed(4) };
+    if (sampleTarget) {
+      const ref = openRef(), { row, w } = sampleTarget;
+      const t = ref.traits[row].find(x => x.w === w);
+      if (t) t.region = region;
+      noteLook(ref, { sampled: `Marked ${w} on the image` });
+      ref.looks.at(-1).sampledRegion = region;
+      save();
+      sampleTarget = null; samplingFor = ''; detailShow = { row, w };
+      return render();
+    }
     sampleDraft = { region, row: 'Colour' };
     try { sampleDraft.word = nameColour((await paletteOf(openRef(), region))[0]); } catch {}
     render();
@@ -539,9 +587,102 @@ let lastDetailRef = '';
 window.addEventListener('outermind:rendered', () => {
   if (organizeReferenceId !== lastDetailRef) {
     lastDetailRef = organizeReferenceId;
-    detailLook = -1; detailShow = null; detailAdding = ''; samplingFor = ''; sampleDraft = null;
+    detailLook = -1; detailShow = null; detailAdding = ''; samplingFor = ''; sampleDraft = null; sampleTarget = null; pickingFor = '';
     if (recorder) recorder.media.stop();
   }
   const ref = openRef();
   if (ref?.photo && ref.traits && !ref.traits.Colour.length && !ref.palette) readColours(ref);
+  const mask = document.querySelector('.reference-detail .sample-mask');
+  if (ref && mask) paintMask(mask, ref, mask.dataset.mask);
+});
+
+// ---------- colour: where it is, and picking from the image ----------
+
+const maskCache = new Map();
+const pickCanvases = new Map();
+
+async function imagePixels(ref, width) {
+  const key = ref.id + ':' + width;
+  if (!pickCanvases.has(key)) {
+    const img = await loadPixels(pixelSrc(ref));
+    const w = Math.min(width, img.naturalWidth), h = Math.round(w * img.naturalHeight / img.naturalWidth);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    pickCanvases.set(key, { ctx, w, h, data: ctx.getImageData(0, 0, w, h).data });
+  }
+  return pickCanvases.get(key);
+}
+
+/** Veils everything except the pixels close to the colour, so the colour shows where it is. */
+async function paintMask(canvas, ref, hex) {
+  const key = `${ref.id}:${hex}`;
+  try {
+    if (!maskCache.has(key)) {
+      const { w, h, data } = await imagePixels(ref, 220);
+      const target = toLab(hexToRgb(hex));
+      const out = new ImageData(w, h);
+      let hit = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const L = toLab([data[i], data[i + 1], data[i + 2]]);
+        const close = Math.hypot(L[0] - target[0], L[1] - target[1], L[2] - target[2]) < 16;
+        if (close) hit++;
+        out.data[i] = 253; out.data[i + 1] = 252; out.data[i + 2] = 254; out.data[i + 3] = close ? 0 : 205;
+      }
+      maskCache.set(key, out);
+      const before = maskShare.get(key);
+      maskShare.set(key, hit / (w * h));
+      if (before === undefined) { setTimeout(render, 0); return; }
+    }
+    const out = maskCache.get(key);
+    canvas.width = out.width; canvas.height = out.height;
+    canvas.getContext('2d').putImageData(out, 0, 0);
+  } catch { maskShare.set(key, 0); }
+}
+
+async function colourAt(ref, stage, event) {
+  const rect = stage.getBoundingClientRect();
+  const { ctx, w, h } = await imagePixels(ref, 640);
+  const x = Math.round((event.clientX - rect.left) / rect.width * (w - 1)), y = Math.round((event.clientY - rect.top) / rect.height * (h - 1));
+  const d = ctx.getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data, sum = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; }
+  const n = d.length / 4;
+  return rgbToHex(sum.map(v => v / n));
+}
+
+document.addEventListener('pointermove', async event => {
+  const stage = event.target.closest?.('[data-pick-stage]');
+  const loupe = document.querySelector('.pick-loupe');
+  if (!loupe) return;
+  if (!stage) { loupe.hidden = true; return; }
+  const ref = openRef();
+  try {
+    const hex = await colourAt(ref, stage, event);
+    const rect = stage.getBoundingClientRect();
+    loupe.hidden = false;
+    loupe.style.left = (event.clientX - rect.left + 14) + 'px';
+    loupe.style.top = (event.clientY - rect.top + 14) + 'px';
+    loupe.querySelector('i').style.background = hex;
+    loupe.querySelector('b').textContent = hex.toUpperCase();
+  } catch { loupe.hidden = true; }
+});
+
+document.addEventListener('click', async event => {
+  const stage = event.target.closest('[data-pick-stage]');
+  if (!stage) return;
+  const ref = openRef();
+  let hex;
+  try { hex = await colourAt(ref, stage, event); } catch { return show('This image can’t be read for colours.'); }
+  const base = nameColour(hex);
+  // Two different pinks get "pink" and "pink 2", each with its own hex.
+  const names = new Set((ref.traits.Colour || []).filter(t => !(t.c && deltaE(t.c, hex) < 6)).map(t => t.w));
+  let word = base, n = 2;
+  while (names.has(word)) word = `${base} ${n++}`;
+  await addTrait(ref, 'Colour', word);
+  const added = ref.traits.Colour.find(t => t.w === word);
+  if (added) added.c = hex;
+  save();
+  detailShow = null;
+  show(`Added ${hex.toUpperCase()} as ${word}.`);
+  render();
 });

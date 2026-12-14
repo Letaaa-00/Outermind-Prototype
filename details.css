@@ -201,3 +201,17 @@ body.standalone #om-workspace .style-md pre { margin: 0; background: none; borde
 body.standalone #om-workspace .reference-detail .detail-facts .detail-tag { height: auto; padding: 6px 8px 5px; border: 1px solid var(--ed-line-2); border-radius: 4px; background: none; font-family: var(--om-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--ed-ink); box-shadow: none; }
 body.standalone #om-workspace .reference-detail .detail-facts .detail-tag:hover { border-color: var(--ed-ink); background: none; }
 body.standalone #om-workspace .om-src-foot label.check { display: flex; grid-template-columns: none; gap: 8px; align-items: center; font-size: 13.5px; color: var(--ed-ink-2); }
+
+/* Colour lives under the image */
+.colour-block { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--ed-line); }
+.colour-block header { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+body.standalone #om-workspace .colour-block h2 { margin: 0; font-family: var(--om-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); }
+.colour-block header .muted { font-size: 12.5px; }
+body.standalone #om-workspace .pick-button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px dashed var(--ed-line-2); border-radius: 4px; background: none; color: var(--ed-muted); font: inherit; font-size: 12px; box-shadow: none; cursor: pointer; }
+body.standalone #om-workspace .pick-button:hover, body.standalone #om-workspace .pick-button.is-on { border-style: solid; border-color: var(--ed-ink); color: var(--ed-ink); background: none; }
+.sample-stage.is-picking { cursor: crosshair; }
+.sample-mask { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: auto; }
+.pick-loupe { position: absolute; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 6px; background: #fff; box-shadow: 0 6px 20px rgba(36, 34, 43, .18); pointer-events: none; font-family: var(--om-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--ed-ink); }
+.pick-loupe i { width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+.pick-loupe[hidden] { display: none; }
+body.standalone #om-workspace .trait:not(.is-crossed) .trait-word:hover { text-decoration: underline; text-underline-offset: 3px; }
