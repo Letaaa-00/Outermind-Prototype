@@ -594,6 +594,6 @@
   border-radius: 8px;
   background: #f6f6f6;
   color: #303030;
-  font: 500 12px/1.4 system-ui,sans-serif;
+  font: 500 12px/1.4 var(--om-font);
 }
 #om-onboarding .om-sample-fill:hover { background: #eaeaea; }

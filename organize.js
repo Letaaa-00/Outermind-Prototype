@@ -157,7 +157,10 @@ function organizeCards(refs, audience = 'My view', part = '') {
     const lens = audience === 'My view' ? '' : reading ?
       `<span class="organize-flag">${reading.flag ? '⚑ ' : ''}${escape(reading.text)}<small>${escape(reading.credit)}${reading.reviewed ? '' : ' · Unreviewed'}</small></span>` :
       '<small>No reading for this audience</small>';
-    return `<button type="button" class="organize-card ${reading?.flag ? 'has-flag' : ''}" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref,part)}<strong>${escape(ref.title)}</strong>${lens}</button>`;
+    const credit = referencePreview(ref)?.[2];
+    const source = credit ? credit.split(' · ').pop() : (ref.source === 'OuterMind starter' ? '' : ref.source);
+    const meta = ref.kind || source ? `<span class="tile-meta">${ref.kind ? `<span class="tile-tag">${escape(ref.kind)}</span>` : ''}${source ? `<span>${escape(source)}</span>` : ''}</span>` : '';
+    return `<button type="button" class="organize-card ${reading?.flag ? 'has-flag' : ''}" data-organize="open" data-value="${escape(ref.id)}">${organizeArt(ref,part)}<strong>${escape(ref.title)}</strong>${meta}${lens}</button>`;
   }).join('')}</div>`;
 }
 
@@ -333,7 +336,7 @@ function organizeLibrary(refs, heading, query, design = false) {
     <label>Read as${select('organize-audience',organizeAudience,organizeAudiences)}</label></div></details>`;
   return `${heading}<div class="organize-heading-row library-tools"><div class="row">${options}
     ${organizeAudience !== 'My view' ? `<small>Read as ${escape(organizeAudience)}</small>` : ''}</div>
-    <div class="row">${organizeButton('Organize tutorial','tutorial')}${button('+ Add','manual-reference')}</div></div>
+    <div class="row">${button('+ Add','manual-reference')}</div></div>
     ${organizeSection ? `<div class="organize-section-header">${organizeButton('← All groups','clear-group')}<h2>${escape(organizeSection)}</h2></div>` : ''}
     ${items.length || view === 'By module' ? organizeSection ? organizeCards(items,organizeAudience,view === 'By part' ? organizeSection : '') : organizeLibraryGroups(items,view,design && view === 'By part') : '<p class="muted">No saved references here yet.</p>'}`;
 }

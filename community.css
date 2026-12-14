@@ -4,7 +4,7 @@
 #om-desktop .om-desktop-window.is-maximized:not([hidden]) { inset:0; width:auto; max-width:none; max-height:none; border:0; border-radius:0; z-index:4; }
 .om-window-bar { user-select:none; }
 .om-window-bar .om-green { padding:0; background:#28c741; cursor:pointer; }
-.om-window-bar:hover .om-green::after,.om-window-bar .om-green:focus-visible::after { content:'+'; display:block; color:#134522; font:700 10px/10px system-ui,sans-serif; text-align:center; }
+.om-window-bar:hover .om-green::after,.om-window-bar .om-green:focus-visible::after { content:'+'; display:block; color:#134522; font:700 10px/10px var(--om-font); text-align:center; }
 .om-window-bar:hover .om-green[aria-pressed="true"]::after,.om-window-bar .om-green[aria-pressed="true"]:focus-visible::after { content:'−'; }
 .om-community-window .om-window-bar { min-height:29px; padding:5px 12px; background:#e7e7ea; }
 .om-community-window .om-browser { background:#f3f3f4; border-color:#dedede; }
@@ -15,7 +15,7 @@
 .om-community-tab-link:hover { background:white; }
 .om-desktop-window .om-window-content[hidden],.community-page[hidden],.community-page [hidden] { display:none; }
 .om-community-window>.community-page { overflow-y:auto; overscroll-behavior:contain; flex:1; min-height:0; }
-.community-page,.com-launch { --com-line:#e2e2e2; color:#191919; font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align:left; background:white; color-scheme:light; }
+.community-page,.com-launch { --com-line:#e2e2e2; color:#191919; font:14px/1.45 var(--om-font); text-align:left; background:white; color-scheme:light; }
 .community-page *, .com-launch * { box-sizing:border-box; }
 .community-page :is(h1,h2,h3,p,ul,ol),.com-launch :is(h2,p) { margin:0; }
 .community-page a { color:inherit; text-decoration:none; }

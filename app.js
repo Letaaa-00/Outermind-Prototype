@@ -59,17 +59,17 @@ if (!db.starterLibraryVersion) {
   try { localStorage.setItem('outermind-web-v1', JSON.stringify(db)); } catch {}
 } else if (db.starterLibraryVersion === 1) {
   const skill = starterReferences.find(ref => ref.id === 'starter-pre-prototype');
-  if (!db.refs.some(ref => ref.id === skill.id)) db.refs.push({...skill});
+  if (skill && !db.refs.some(ref => ref.id === skill.id)) db.refs.push({...skill});
   db.starterLibraryVersion = 2;
   try { localStorage.setItem('outermind-web-v1', JSON.stringify(db)); } catch {}
 }
 // Update the built-in demo examples only when their original wording is intact.
 const guideSample=db.refs.find(ref=>ref.id==='starter-mcp-guide');
-const guideText=starterReferences.find(ref=>ref.id==='starter-mcp-guide').text;
-if(guideSample?.text===guideText.replace('- '+prototypeSaveInstruction+'\n','')) guideSample.text=guideText;
+const guideText=starterReferences.find(ref=>ref.id==='starter-mcp-guide')?.text;
+if(guideText&&guideSample?.text===guideText.replace('- '+prototypeSaveInstruction+'\n','')) guideSample.text=guideText;
 const workflowSample = db.refs.find(ref => ref.id === 'starter-pre-prototype');
 if (workflowSample?.text === "# Pre-prototype workflow\n\n1. Ask permission to read the selected Knowledge Link, its references and notes, and this skill.\n2. Read the link relationships. Show what each reference contributes and ask what to borrow.\n3. Assemble a moodboard from the confirmed material. Retain its original titles and credits.\n4. Prototype three connected views: discovery, detail, and task completion. Show how the moodboard informed the interface.\n5. Return the previews in the chat for review.") {
-  workflowSample.text = starterReferences.find(ref => ref.id === workflowSample.id).text;
+  workflowSample.text = starterReferences.find(ref => ref.id === workflowSample.id)?.text ?? workflowSample.text;
 }
 const agentSample = db.canvases?.['library:logic:agent-review-example'];
 if (agentSample) {
@@ -289,7 +289,7 @@ function renderModuleFolders(selected) {
 function renderRecentReferences() {
   const recent = db.refs.filter(ref => !ref.starter).slice(0, 5);
   return recent.length ? recent.map(ref => `<button data-action="inspect" data-value="${escape(ref.id)}" title="${escape(ref.title)}">
-    <span aria-hidden="true">${ref.photo ? '▧' : '▤'}</span><span class="sidebar-label">${escape(ref.title)}</span></button>`).join('') :
+    <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg></span><span class="sidebar-label">${escape(ref.title)}</span></button>`).join('') :
     '<p class="sidebar-empty">No recent references</p>';
 }
 
@@ -300,15 +300,15 @@ function render() {
     !Object.values(db.archivedPreviewCanvases || {}).some(board => board.nodes.length);
   const moduleFolders = renderModuleFolders(setup.modules);
   $('nav').innerHTML = `<div class="workspace-nav-group">
-    <button type="button" id="sidebar-import" data-import-shortcut="sources" ${page === 'Collect' ? 'aria-current="page"' : ''}><span aria-hidden="true">⇩</span>Import</button>
-    <button data-action="nav" data-value="Modules" ${page === 'Modules' && !activeModule ? 'aria-current="page"' : ''}><span aria-hidden="true">▦</span>Library<small>${db.refs.length}</small></button>
-    <button type="button" data-create-codex><span aria-hidden="true">↗</span>Create with AI</button>
-    <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true">☷</span>Maintain</button>
-    <button type="button" data-community-launch aria-haspopup="dialog"><span aria-hidden="true">◎</span>Community</button>
+    <button type="button" id="sidebar-import" data-import-shortcut="sources" ${page === 'Collect' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m8 11 4 4 4-4" /> <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4" /></svg></span>Import</button>
+    <button data-action="nav" data-value="Modules" ${page === 'Modules' && !activeModule ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></span>Library</button>
+    <button type="button" data-create-codex><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg></span>Create with AI</button>
+    <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
+    <button type="button" data-community-launch aria-haspopup="dialog"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
     </div>
     <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p>Modules</p>${moduleFolders ? `<div class="workspace-folder-tree">${moduleFolders}</div>` : '<p class="sidebar-empty">No modules selected</p>'}</div>
-    <div class="workspace-nav-group sidebar-section"><p>Recent</p>${renderRecentReferences()}</div>`;
-  $('workspace-crumb').textContent = page === 'Modules' ? workspaceModules[activeModule]?.[0] || 'Library' : page;
+    ${db.refs.some(ref => !ref.starter) ? `<div class="workspace-nav-group sidebar-section"><p>Recent</p>${renderRecentReferences()}</div>` : ''}`;
+  // No top-bar label: it repeated the page title (and called Import "Collect"). The sidebar shows location.
   let content;
   const openedReference = !query && db.refs.find(ref => ref.id === organizeReferenceId);
   if (openedReference) content = organizeDetail(openedReference);
@@ -322,7 +322,7 @@ function render() {
   const fullSize = !!$('main').querySelector('.library-board.is-expanded');
   $('om-workspace').classList.toggle('canvas-full-size',fullSize);
   $('om-workspace').querySelector('.workspace-sidebar').inert = fullSize;
-  $('search').closest('header').inert = fullSize;
+  $('search').closest('header,aside')?.setAttribute?.('data-search-host','');
   const heading = $('main').querySelector('.library-heading');
   if (heading) heading.inert = fullSize;
   if ($('board-prompt')) {

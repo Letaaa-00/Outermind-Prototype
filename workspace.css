@@ -12,7 +12,7 @@
   color: var(--text);
   background: var(--bg);
   min-height: 100dvh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--om-font);
   font-size: 13px;
 }
 
@@ -20,6 +20,10 @@
 #om-workspace .search, #om-workspace .active, #om-workspace nav button[aria-current=page] { background: #ececec; color: var(--text); }
 #om-workspace h1 { font-size: clamp(24px, 3vw, 31px); letter-spacing: -.035em; }
 #om-workspace h2 { font-size: 17px; }
+/* Softer bold: browser-default 700 is too heavy next to the sidebar's 400/650.
+   :where() keeps this at zero specificity so any rule that sets its own weight still wins. */
+:where(#om-workspace) :is(h1, h2, h3, strong) { font-weight: 600; }
+:where(#om-workspace) :is(h1, h2, h3) small { font-weight: 400; }
 #om-workspace .primary { min-height: 36px; border-radius: 10px; font-weight: 650; }
 #om-workspace .primary:hover { background: #393939; }
 #om-workspace :is(textarea, select, input:not([type=checkbox]):not([type=radio])) { background: #fff; color: var(--text); }
@@ -497,7 +501,7 @@
 .design-shelf .organize-card :is(.art,.organize-art), #om-workspace .design-shelf .organize-card > img { aspect-ratio: 1.7; height: auto; }
 .design-shelf .organize-card > strong { padding: 0 4px; font-size: 11px; font-weight: 600; }
 .design-shelf .organize-card .art.palette { padding: 8px; background: #f3f3f3; }
-#om-workspace .design-shelf .art.type { background: #f3f3f3; color: #525252; justify-content: flex-start; padding-left: 13px; font: 650 26px system-ui,sans-serif; }
+#om-workspace .design-shelf .art.type { background: #f3f3f3; color: #525252; justify-content: flex-start; padding-left: 13px; font: 650 26px var(--om-font); }
 
 .library-board { display: grid; min-width: 0; }
 .board-toolbar { display: flex; justify-content: space-between; gap: 7px; flex-wrap: wrap; padding: 8px; background: #fff; border: 1px solid #ddd; border-radius: 11px 11px 0 0; }
@@ -691,6 +695,66 @@ body:has(#om-workspace.canvas-full-size:not([hidden])) { overflow: hidden; }
   color: white;
   background: #222e;
   border-radius: 4px;
-  font: 10px/1.3 system-ui,sans-serif;
+  font: 10px/1.3 var(--om-font);
 }
 .reference-recording { display: block; width: 100%; border-radius: 8px; }
+
+/* ── Library: editorial pass ───────────────────────────────────────────────
+   Typed and spaced like the sidebar: regular weight, quiet scale, no boxes
+   around images. Scoped to #main so the sidebar and dialogs are untouched. */
+
+/* Page title: one large, light moment. */
+#om-workspace #main h1 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; }
+
+/* Shelves: quiet title, inline link, whitespace instead of rules. */
+#om-workspace .module-shelf, #om-workspace .organize-section.design-shelf { gap: 14px; margin-bottom: 40px; }
+#om-workspace .module-shelf + .module-shelf { border-top: 0; padding-top: 0; }
+#om-workspace :is(.module-shelf, .design-shelf) > header { justify-content: flex-start; align-items: baseline; gap: 14px; }
+#om-workspace :is(.module-shelf, .design-shelf) > header h2 { font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+#om-workspace :is(.module-shelf, .design-shelf) > header small { font-size: 12px; font-weight: 400; color: #666; }
+#om-workspace :is(.module-shelf, .design-shelf) > header button {
+  min-height: 0; padding: 0; border: 0; background: none; border-radius: 0;
+  color: #666; font-size: 12px; font-weight: 400; text-decoration: none;
+}
+#om-workspace :is(.module-shelf, .design-shelf) > header button::after { content: " \2192"; }
+#om-workspace :is(.module-shelf, .design-shelf) > header button:hover { color: #111; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tiles: the image is the object; no border, no fill, no inset. */
+#om-workspace :is(.module-shelf, .design-shelf) .organize-grid { gap: 28px 20px; }
+#om-workspace :is(.module-shelf, .design-shelf) .organize-card {
+  padding: 0; gap: 9px; border-color: transparent; border-radius: 0; background: none; box-shadow: none;
+}
+#om-workspace :is(.module-shelf, .design-shelf) .organize-card:hover { border-color: transparent; }
+#om-workspace :is(.module-shelf, .design-shelf) .organize-card:hover :is(.art, .organize-art, > img) { filter: brightness(.96); }
+#om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art),
+#om-workspace :is(.module-shelf, .design-shelf) .organize-card > img { aspect-ratio: 4 / 3; border-radius: 4px; }
+#om-workspace :is(.module-shelf, .design-shelf) .organize-card > strong {
+  padding: 0; font-size: 12.5px; font-weight: 500; line-height: 1.4; color: #1f1f1f;
+}
+
+/* Action row: one primary action; the rest recede. */
+#om-workspace .library-tools { align-items: center; }
+#om-workspace .library-tools [data-action="manual-reference"] {
+  min-height: 32px; padding: 0 14px; border-color: transparent; border-radius: 8px;
+  background: #202020; color: #fff; font-weight: 500;
+}
+#om-workspace .library-tools [data-action="manual-reference"]:hover { background: #393939; }
+#om-workspace .library-tools [data-organize="tutorial"],
+#om-workspace .library-tools .organize-view-options summary {
+  padding: 6px 4px; border-color: transparent; background: none; color: #666;
+}
+#om-workspace .library-tools [data-organize="tutorial"]:hover,
+#om-workspace .library-tools .organize-view-options summary:hover { color: #111; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Sidebar icons: one 16px line set, inherits the label color ─────────── */
+#om-workspace .workspace-nav-group button > span[aria-hidden="true"] { display: grid; place-items: center; flex: 0 0 18px; width: 18px; height: 18px; font-size: 0; }
+#om-workspace .workspace-nav-group button > span[aria-hidden="true"] svg {
+  width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+/* Module folders: neutral outline folder instead of the purple CSS box. */
+#om-workspace .workspace-module-icon {
+  width: 16px; height: 16px; flex: 0 0 16px; border: 0; border-radius: 0; color: inherit; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' /%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' /%3E%3C/svg%3E") center / contain no-repeat;
+}
+#om-workspace .workspace-module-icon::before { display: none; }

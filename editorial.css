@@ -1,0 +1,240 @@
+/* OuterMind, editorial direction (standalone app only).
+   Source: the owner's reference set (Daybreak, GRFN, Jacky Boehm, Mitte,
+   Siddharth Arun's design log, 1000.tools). See DESIGN.md.
+   Light and airy: near-white ground with a barely-there cool wash, one light
+   grotesque, soft-cornered images, whitespace instead of boxes, quiet gray
+   metadata under each image. */
+
+@font-face {
+  font-family: "Aspekta";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("assets/fonts/aspekta-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/dm-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+body.standalone {
+  --om-font: "Aspekta", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --om-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f7f5fa;
+}
+
+body.standalone #om-workspace {
+  --ed-ground: #fdfcfe;   /* the page: near-white */
+  --ed-line:   #ece9f1;   /* hairlines */
+  --ed-line-2: #dedae6;   /* control outlines */
+  --ed-ink:    #24222b;   /* soft black */
+  --ed-ink-2:  #3d3a46;
+  --ed-muted:  #6b6774;   /* secondary text: 5.4:1 on the ground, 4.9:1 on the wash */
+  --ed-matte:  #f3f1f7;   /* behind images */
+  --bg: var(--ed-ground); --panel: var(--ed-ground);
+  --line: var(--ed-line); --text: var(--ed-ink); --muted: var(--ed-muted); --button: var(--ed-ink);
+  background: transparent;
+}
+
+/* The sidebar and frame carry a very pale lilac-to-peach wash, like Daybreak's
+   hero. Content sits on near-white. */
+body.standalone #om-workspace .workspace-shell {
+  background: linear-gradient(180deg, #f5f2fb 0%, #f8f4f6 55%, #fbf5f1 100%);
+  border-color: transparent;
+}
+body.standalone #om-workspace .workspace-center { background: var(--ed-ground); border-color: var(--ed-line); }
+body.standalone #om-workspace .workspace-toolbar { border-color: var(--ed-line); background: var(--ed-ground); }
+body.standalone #om-workspace .workspace-footer { border-color: var(--ed-line); }
+body.standalone #om-workspace .workspace-folder-tree { border-left-color: var(--ed-line-2); }
+
+/* Sidebar: a plain list; the selected item is a soft white pill. */
+body.standalone #om-workspace .workspace-sidebar { color: var(--ed-ink); }
+body.standalone #om-workspace .workspace-nav-group > p { color: var(--ed-muted); }
+body.standalone #om-workspace .workspace-nav-group button { color: var(--ed-ink-2); }
+body.standalone #om-workspace .workspace-nav-group button:hover { background: #ffffff8c; }
+body.standalone #om-workspace :is(.search, .active, nav button[aria-current=page]) {
+  background: #fff; color: var(--ed-ink); box-shadow: 0 1px 2px #3c2d5a0f, 0 0 0 1px #3c2d5a0a;
+}
+
+/* Search and mode switch: hairline only. */
+body.standalone #om-workspace .workspace-search { background: transparent; border-color: var(--ed-line-2); color: var(--ed-muted); border-radius: 10px; box-shadow: none; }
+body.standalone #om-workspace .workspace-search:focus-within { background: var(--ed-ground); outline-color: var(--ed-ink); }
+body.standalone #om-workspace .workspace-search kbd { background: transparent; border-color: var(--ed-line-2); color: var(--ed-muted); }
+body.standalone #library-mode-switch { background: #f6f4fa; border-color: var(--ed-line); border-radius: 10px; }
+body.standalone #library-mode-switch button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px #3c2d5a0f; font-weight: 500; border-radius: 7px; }
+
+/* Type: one light grotesque (Aspekta). Size and gray carry the hierarchy, not weight. */
+body.standalone #om-workspace { font-size: 13.5px; letter-spacing: -.003em; }
+body.standalone #om-workspace #main h1 { font-size: clamp(34px, 4.2vw, 52px); font-weight: 300; letter-spacing: -.035em; line-height: 1.05; color: var(--ed-ink); }
+body.standalone #om-workspace #main .muted, body.standalone #om-workspace #main .heading p { color: var(--ed-muted); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { font-size: 16px; font-weight: 400; letter-spacing: -.015em; color: var(--ed-ink); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header :is(small, button) { color: var(--ed-muted); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header button:hover { color: var(--ed-ink); }
+
+/* Air: more room between shelves and tiles. */
+body.standalone #om-workspace #main { padding: 44px 52px 80px; }
+body.standalone #om-workspace :is(.module-shelf, .organize-section.design-shelf) { margin-bottom: 64px; gap: 18px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-grid { gap: 36px 24px; }
+
+/* Tiles: soft-cornered image on a pale matte, caption, quiet metadata line. */
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art),
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img { border-radius: 12px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) { background: var(--ed-matte); }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > strong { font-size: 13.5px; font-weight: 400; color: var(--ed-ink); }
+body.standalone #om-workspace .organize-card .tile-meta { display: block; margin-top: -4px; font-size: 12px; line-height: 1.4; color: var(--ed-muted); }
+
+/* Primary action and quiet controls */
+body.standalone #om-workspace .library-tools [data-action="manual-reference"] { background: var(--ed-ink); font-weight: 400; border-radius: 999px; padding: 0 18px; }
+body.standalone #om-workspace .library-tools [data-action="manual-reference"]:hover { background: var(--ed-ink-2); }
+body.standalone #om-workspace .library-tools .organize-view-options summary { color: var(--ed-muted); }
+body.standalone #om-workspace .library-tools .organize-view-options summary:hover { color: var(--ed-ink); }
+
+
+/* ── Studio structure: hairline above each shelf, index-style header ───── */
+body.standalone #om-workspace :is(.module-shelf, .organize-section.design-shelf) {
+  border-top: 1px solid var(--ed-line); padding-top: 16px; margin-bottom: 56px;
+}
+body.standalone #om-workspace .module-shelf + .module-shelf { border-top: 1px solid var(--ed-line); padding-top: 16px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header { justify-content: space-between; align-items: baseline; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { font-size: 15px; font-weight: 400; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 small { margin-left: 10px; font-family: var(--om-mono); font-size: 11px; letter-spacing: .02em; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header button { font-size: 12.5px; }
+
+/* ── Quiet tags: small outlined mono label, then the source ───────────── */
+body.standalone #om-workspace .organize-card .tile-meta { display: flex; align-items: center; gap: 8px; margin-top: -2px; font-size: 12px; color: var(--ed-muted); }
+body.standalone #om-workspace .tile-tag {
+  font-family: var(--om-mono); font-size: 10.5px; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 6px 2px; border: 1px solid var(--ed-line-2); border-radius: 4px; color: var(--ed-ink-2);
+}
+
+/* ── Profile, bottom left ─────────────────────────────────────────────── */
+body.standalone #om-workspace .workspace-footer { padding-top: 14px; border-top: 1px solid var(--ed-line); }
+body.standalone #om-workspace .workspace-profile { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+body.standalone #om-workspace .profile-avatar {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 1px var(--ed-line-2); color: var(--ed-ink); font-size: 12px; font-weight: 500;
+}
+body.standalone #om-workspace .profile-name { font-size: 13px; color: var(--ed-ink); }
+
+/* ── Sidebar: plain type, no icons (after the read.cv nav) ────────────────
+   Gray list; the current item is simply darker, with a small marker. */
+body.standalone #om-workspace .workspace-nav-group button > span[aria-hidden="true"],
+body.standalone #om-workspace .workspace-module-icon { display: none; }
+body.standalone #om-workspace .workspace-folder-tree { border-left: 0; margin: 0; padding-left: 0; }
+body.standalone #om-workspace .workspace-nav-group button {
+  position: relative; padding: 6px 6px 6px 16px; font-size: 13px; font-weight: 350; color: var(--ed-muted);
+  background: transparent; box-shadow: none; border-radius: 6px;
+}
+body.standalone #om-workspace .workspace-nav-group button:hover { background: transparent; color: var(--ed-ink); }
+body.standalone #om-workspace .workspace-nav-group button[aria-current="page"],
+body.standalone #om-workspace .workspace-nav-group button[aria-current="true"] {
+  background: transparent; box-shadow: none; color: var(--ed-ink); font-weight: 350;
+}
+body.standalone #om-workspace .workspace-nav-group button[aria-current="page"]::before,
+body.standalone #om-workspace .workspace-nav-group button[aria-current="true"]::before {
+  content: ""; position: absolute; left: 4px; top: 50%; translate: 0 -50%;
+  border-left: 5px solid currentColor; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
+}
+body.standalone #om-workspace .workspace-nav-group button small {
+  font-family: var(--om-mono); font-size: 11px; font-weight: 400; color: var(--ed-muted);
+}
+body.standalone #om-workspace .workspace-nav-group > p {
+  padding-left: 16px; font-family: var(--om-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted);
+}
+
+/* ── Hierarchy pass ────────────────────────────────────────────────────────
+   Scale: 52 title · 22 shelf · 13.5 body and nav · 12 caption · 10.5 mono tag.
+   Navigation was the smallest, lightest text on the screen; it is body-sized
+   and a step darker than muted now. */
+body.standalone #om-workspace .workspace-nav-group button { font-size: 13.5px; font-weight: 400; color: var(--ed-ink-2); }
+body.standalone #om-workspace .workspace-nav-group button:hover,
+body.standalone #om-workspace .workspace-nav-group button[aria-current="page"],
+body.standalone #om-workspace .workspace-nav-group button[aria-current="true"] { color: var(--ed-ink); }
+body.standalone #om-workspace .workspace-nav-group .sidebar-label { font-size: 13.5px; }
+body.standalone #om-workspace .workspace-nav-group button { padding-block: 7px; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 { font-size: 22px; font-weight: 350; letter-spacing: -.025em; line-height: 1.15; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) > header h2 small { font-size: 11px; vertical-align: .55em; }
+/* workspace.css sets "#om-workspace #nav button { font-size: 12px }"; match its specificity. */
+body.standalone #om-workspace #nav button { font-size: 13.5px; padding-block: 7px; }
+
+/* ── Reference images are shown whole (never cropped) on a matte ground;
+   empty modules stay out of the page until they hold something. ─────────── */
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art, .art + img) { object-fit: contain; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card :is(.art, .organize-art) img { object-fit: contain; }
+body.standalone #om-workspace .module-shelf:has(> p.muted) { display: none; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card > img,
+body.standalone #om-workspace :is(.module-shelf, .design-shelf) .preview-photo img { object-fit: contain; background: var(--ed-matte); }
+
+
+/* ── Search lives at the top of the sidebar; the old top bar is gone.
+   Collapse control sits bottom-right, level with the profile. ──────────── */
+body.standalone #om-workspace .workspace-toolbar { display: none; }
+body.standalone #om-workspace #main { padding-top: 44px; }
+body.standalone #om-workspace .workspace-sidebar { position: relative; }
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search {
+  display: flex; align-items: center; gap: 8px; margin: 14px 6px 4px 6px; padding: 0 0 7px 0; height: auto;
+  border: 0; border-bottom: 1px solid var(--ed-line-2); border-radius: 0; background: transparent; box-shadow: none;
+}
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search:focus-within { border-bottom-color: var(--ed-ink); outline: 0; }
+body.standalone #om-workspace .workspace-search input { flex: 1; min-width: 0; font-size: 13.5px; color: var(--ed-ink); background: transparent; border: 0; padding: 0; }
+body.standalone #om-workspace .workspace-search input::placeholder { color: var(--ed-muted); opacity: 1; }
+body.standalone #om-workspace .workspace-search svg { color: var(--ed-muted); flex: none; }
+body.standalone #om-workspace .workspace-search kbd { border: 0; padding: 0; background: none; font-family: var(--om-mono); font-size: 11px; color: var(--ed-muted); }
+body.standalone #om-workspace .workspace-window-controls {
+  position: absolute; right: 12px; bottom: 14px; left: auto; top: auto; width: auto; padding: 0; margin: 0; background: none; border: 0;
+}
+body.standalone #om-workspace .workspace-window-controls #sidebar-toggle { color: var(--ed-muted); }
+body.standalone #om-workspace .workspace-window-controls #sidebar-toggle:hover { color: var(--ed-ink); background: transparent; }
+body.standalone #om-workspace.sidebar-collapsed .workspace-window-controls { right: auto; left: 50%; translate: -50% 0; }
+/* Search is a column item here: no flex growth, full width. */
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search { flex: none; align-self: stretch; width: auto; max-width: none; min-height: 0; margin-top: 6px; }
+
+/* ── Final sidebar pass: no collapse control, no ⌘K hint, search reads as a
+   nav row (icon in the marker column, text aligned with the labels). The
+   ⌘K shortcut still works; it just isn't advertised. ───────────────────── */
+body.standalone #om-workspace .workspace-window-controls,
+body.standalone #om-workspace .workspace-search kbd { display: none; }
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search {
+  gap: 0; margin: 4px 0 10px; padding: 7px 6px 7px 4px; border: 0; border-radius: 6px;
+}
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search svg { width: 14px; height: 14px; margin-right: 10px; margin-left: 0; }
+body.standalone #om-workspace .workspace-search input { font-size: 13.5px; }
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search:focus-within { box-shadow: inset 0 -1px 0 var(--ed-ink); border-bottom-color: transparent; }
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search svg { display: none; }
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search { padding: 7px 6px 7px 16px; margin-left: 0; margin-right: 0; }
+
+/* Search: hairline underline back (no ⌘K hint, no icon). */
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search {
+  border-radius: 0; padding: 7px 6px 8px 16px; margin: 6px 6px 10px; border-bottom: 1px solid var(--ed-line-2); box-shadow: none;
+}
+body.standalone #om-workspace .workspace-sidebar .workspace-search.search:focus-within { box-shadow: none; border-bottom-color: var(--ed-ink); }
+
+/* ── Page controls, one family ─────────────────────────────────────────────
+   Module / Canvas: text tabs, current one underlined. + Add: hairline outline,
+   same corner as the tags. View options: plain link, no disclosure triangle. */
+body.standalone #library-mode-switch { background: none; border: 0; border-radius: 0; padding: 0; gap: 22px; box-shadow: none; }
+body.standalone #library-mode-switch button {
+  background: none; border: 0; border-radius: 0; box-shadow: none; padding: 4px 0 6px; height: auto; min-width: 0;
+  font-size: 13.5px; font-weight: 400; color: var(--ed-muted); border-bottom: 1px solid transparent;
+}
+body.standalone #library-mode-switch button:hover { color: var(--ed-ink); background: none; }
+body.standalone #library-mode-switch button[aria-pressed="true"] { background: none; box-shadow: none; font-weight: 400; color: var(--ed-ink); border-bottom-color: var(--ed-ink); }
+
+body.standalone #om-workspace .library-tools [data-action="manual-reference"] {
+  background: transparent; color: var(--ed-ink); border: 1px solid var(--ed-line-2); border-radius: 6px;
+  height: 32px; padding: 0 14px; font-size: 13.5px; font-weight: 400; box-shadow: none;
+}
+body.standalone #om-workspace .library-tools [data-action="manual-reference"]:hover { background: #fff; border-color: var(--ed-ink); }
+
+body.standalone #om-workspace .library-tools .organize-view-options summary { list-style: none; font-size: 13.5px; padding: 0; }
+body.standalone #om-workspace .library-tools .organize-view-options summary::-webkit-details-marker { display: none; }
+body.standalone #om-workspace .library-tools .organize-view-options summary::marker { content: ""; }
+body.standalone #om-workspace .library-tools .organize-view-options summary::after { content: " +"; font-family: var(--om-mono); font-size: 12px; }
+body.standalone #om-workspace .library-tools .organize-view-options[open] summary::after { content: " –"; }
+body.standalone #om-workspace .organize-view-options select {
+  background: transparent; border: 1px solid var(--ed-line-2); border-radius: 6px; font-size: 13px; color: var(--ed-ink); height: 30px; padding: 0 8px;
+}

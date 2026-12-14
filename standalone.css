@@ -1,0 +1,20 @@
+/* Standalone mode: the OuterMind app without the simulated macOS desktop. */
+body.standalone #om-desktop { display: none !important; }
+
+/* Window chrome only makes sense inside the simulated desktop. */
+body.standalone #om-workspace .mac-lights,
+body.standalone #om-return,
+body.standalone #om-replay { display: none !important; }
+body.standalone #om-workspace .workspace-window-controls { justify-content: flex-start; }
+
+/* Every footer action is hidden in standalone mode except "Restore previous
+   session", which only appears when there is something to restore. Hide the
+   empty box otherwise. */
+body.standalone .workspace-footer-actions:not(:has(#restore-preview-imports:not([hidden]))) { display: none; }
+
+/* No wordmark at the top for now. The button stays in the page (script focuses
+   it and it is the home link) but is visually hidden and still named for
+   screen readers. */
+body.standalone #om-workspace .brand {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}

@@ -1,4 +1,4 @@
-.maintain { --mt-line:#dededb; --mt-soft:#f6f6f3; color:#222421; font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; max-width:1160px; margin:0 auto 36px; }
+.maintain { --mt-line:#dededb; --mt-soft:#f6f6f3; color:#222421; font:14px/1.5 var(--om-font); max-width:1160px; margin:0 auto 36px; }
 .maintain :is(h1,h2,h3,p,dl,dd,ol) { margin:0; }.maintain h2 { font-size:22px; letter-spacing:-.035em; line-height:1.25; }.maintain h3 { font-size:15px; }
 .maintain .mt-heading { align-items:center; gap:16px; margin:12px 0 22px; }.mt-heading p,.mt-main>p,.mt-context dt,.mt-small,.mt-project-card span { color:#62645f; }
 .mt-status { flex:none; font-size:12px; font-weight:600; border:1px solid var(--mt-line); padding:4px 10px; border-radius:20px; background:var(--mt-soft); }
