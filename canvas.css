@@ -235,3 +235,9 @@ body.standalone #om-workspace .cvs-panel input[type=search] {
 }
 body.standalone #om-workspace .cvs-panel input[type=search]::placeholder { color: var(--ed-muted); opacity: 1; }
 body.standalone #om-workspace .cvs-panel input[type=search]:focus-visible { border-bottom-color: var(--ed-ink); }
+
+/* Delete board: the app's standard secondary button (hairline, ink text, 32px) instead of faint grey text */
+body.standalone #om-workspace .cvs-head .cvs-quiet {
+  height: 32px; padding: 0 14px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; color: var(--ed-ink); align-self: center;
+}
+body.standalone #om-workspace .cvs-head .cvs-quiet:hover { border-color: var(--ed-ink); color: var(--ed-ink); }
