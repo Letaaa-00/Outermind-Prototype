@@ -773,3 +773,70 @@ body.standalone #om-workspace .library-heading .header-add:not([data-agent]) { o
 body.standalone #om-workspace .library-heading .filters-options, body.standalone #om-workspace .library-heading .organize-view-options { order: 3; }
 body.standalone #om-workspace .library-heading .header-add[data-agent] .send-arrow { flex: none; transition: transform .18s ease-out; }
 body.standalone #om-workspace .library-heading .header-add[data-agent]:hover .send-arrow { transform: translateX(2px); }
+
+/* ── Import sub-screens (source, phone, files, …): same editorial language as the rest ───────── */
+body.standalone #om-workspace .import-back { margin: 0 0 14px; }
+body.standalone #om-workspace .collect-flow { border: 0; background: transparent; padding: 0; box-shadow: none; margin-top: 8px; border-top: 1px solid var(--ed-line); padding-top: 28px; }
+body.standalone #om-workspace .collect-flow h2 { margin: 0 0 6px; font-size: 22px; font-weight: 350; letter-spacing: -.025em; }
+body.standalone #om-workspace .collect-flow strong, body.standalone #om-workspace .collect-flow b { font-weight: 450; }
+body.standalone #om-workspace .collect-flow .muted, body.standalone #om-workspace .collect-flow p { font-size: 13.5px; color: var(--ed-muted); }
+body.standalone #om-workspace .collect-split { border: 0; background: transparent; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 48px; align-items: start; }
+body.standalone #om-workspace .collect-split > .collect-preview { padding: 0; background: transparent; border: 0; }
+body.standalone #om-workspace #source-import-summary, body.standalone #om-workspace .collect-split > .collect-form { padding: 0 0 0 32px; border: 0; border-left: 1px solid var(--ed-line); background: transparent; position: sticky; top: 24px; }
+body.standalone #om-workspace #source-import-summary h2, body.standalone #om-workspace .collect-split > .collect-form h2 { font-size: 13.5px; font-weight: 450; letter-spacing: 0; margin-bottom: 8px; }
+body.standalone #om-workspace .collect-downloads { border: 0; background: transparent; padding: 0; max-width: 760px; }
+
+/* Category tabs and folders */
+body.standalone #om-workspace .source-categories { display: flex; gap: 8px; margin: 14px 0 18px; }
+body.standalone #om-workspace .source-categories button {
+  min-height: 0; height: 28px; padding: 0 12px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; color: var(--ed-muted);
+  font-family: var(--om-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 400;
+}
+body.standalone #om-workspace .source-categories button[aria-pressed="true"], body.standalone #om-workspace .source-categories button.is-active { border-color: var(--ed-ink); color: var(--ed-ink); background: transparent; }
+body.standalone #om-workspace .source-folders { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+body.standalone #om-workspace .source-folders button { padding: 12px 14px; border: 1px solid var(--ed-line); border-radius: 8px; background: transparent; text-align: left; box-shadow: none; }
+body.standalone #om-workspace .source-folders button[aria-pressed="true"], body.standalone #om-workspace .source-folders button.is-active { border-color: var(--ed-ink); background: transparent; }
+body.standalone #om-workspace .source-folders button strong { font-size: 13.5px; font-weight: 450; }
+body.standalone #om-workspace .source-folders button small { font-size: 12px; color: var(--ed-muted); }
+
+/* Search + results */
+body.standalone #om-workspace .collect-search { display: flex; gap: 10px; margin-bottom: 22px; }
+body.standalone #om-workspace .collect-search input { flex: 1; height: 34px; padding: 0 12px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: #fff; font: inherit; font-size: 13.5px; box-shadow: none; }
+body.standalone #om-workspace .collect-search input:focus-visible { outline: 0; border-color: var(--ed-ink); }
+body.standalone #om-workspace .source-results-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+body.standalone #om-workspace .source-results-heading h2 { margin: 0; }
+body.standalone #om-workspace .collect-flow button:not(.primary):not([aria-pressed]):not(.source-folders button) { min-height: 32px; }
+body.standalone #om-workspace .collect-flow :is(.collect-search button, .source-results-heading button, .source-selection button) {
+  height: 32px; padding: 0 14px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; color: var(--ed-ink); font-size: 13.5px; font-weight: 400; box-shadow: none;
+}
+body.standalone #om-workspace .collect-flow :is(.collect-search button, .source-results-heading button):hover { border-color: var(--ed-ink); background: #fff; }
+body.standalone #om-workspace .collect-frame-grid.source-entries { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 28px 20px; }
+body.standalone #om-workspace .collect-frame { position: relative; display: grid; gap: 8px; align-content: start; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body.standalone #om-workspace .collect-frame > img, body.standalone #om-workspace .collect-frame > .art, body.standalone #om-workspace .collect-frame > :is(div, span):first-of-type { border-radius: 12px; }
+body.standalone #om-workspace .collect-frame strong { font-size: 13.5px; font-weight: 400; }
+body.standalone #om-workspace .collect-frame small, body.standalone #om-workspace .collect-frame span { font-size: 12px; color: var(--ed-muted); }
+body.standalone #om-workspace .collect-frame input[type=checkbox] { position: absolute; top: 10px; left: 10px; width: 16px; height: 16px; margin: 0; accent-color: var(--ed-ink); }
+
+/* Side panel + form fields */
+body.standalone #om-workspace .import-destination, body.standalone #om-workspace .collect-flow p.import-destination { display: flex; justify-content: space-between; margin: 14px 0; padding: 10px 0; border-top: 1px solid var(--ed-line); border-bottom: 1px solid var(--ed-line); background: transparent; border-radius: 0; font-size: 13.5px; font-weight: 400; }
+body.standalone #om-workspace .import-destination strong { font-weight: 450; }
+body.standalone #om-workspace .collect-flow label { font-size: 12px; color: var(--ed-muted); font-weight: 400; display: grid; gap: 6px; }
+body.standalone #om-workspace .collect-flow select, body.standalone #om-workspace .collect-flow input:not([type=checkbox]):not([type=file]), body.standalone #om-workspace .collect-flow textarea {
+  height: 34px; padding: 0 12px; border: 1px solid var(--ed-line-2); border-radius: 6px; background-color: #fff; font: inherit; font-size: 13.5px; font-weight: 400; color: var(--ed-ink); box-shadow: none;
+}
+body.standalone #om-workspace .collect-flow textarea { height: auto; padding: 8px 12px; }
+body.standalone #om-workspace .collect-flow select {
+  appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none' stroke='%23666' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+body.standalone #om-workspace .collect-flow :is(select, input, textarea):focus-visible { outline: 0; border-color: var(--ed-ink); }
+body.standalone #om-workspace .collect-flow button.primary, body.standalone #om-workspace .collect-flow button[type=submit] { height: 32px; min-height: 32px; padding: 0 16px; border-radius: 6px; font-size: 13.5px; font-weight: 400; }
+body.standalone #om-workspace .collect-file-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--ed-line); border-radius: 0; background: transparent; font-size: 13.5px; font-weight: 400; color: var(--ed-ink); }
+body.standalone #om-workspace .collect-file-icon { background: transparent; color: var(--ed-muted); }
+body.standalone #om-workspace .import-back.back-link { border: 0; background: transparent; padding: 0; height: 32px; min-height: 32px; box-shadow: none; border-radius: 0; color: var(--ed-muted); }
+body.standalone #om-workspace .import-back.back-link:hover { color: var(--ed-ink); background: transparent; }
+body.standalone #om-workspace .collect-frame :is(.tile-tag, .kind-chip, em, [class*=tag], [class*=badge]) {
+  justify-self: start; padding: 2px 6px; border: 1px solid var(--ed-line-2); border-radius: 4px; background: transparent; color: var(--ed-muted);
+  font-family: var(--om-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase;
+}

@@ -519,7 +519,7 @@ function collectView() {
   const source = collectMode === 'source' ? sourceLibrary(importProvider).name : importProvider;
   const name = source ? 'Import from ' + escape(source) : label;
   const copy = collectMode === 'chat' && importProvider ? 'Review a request and run a sample import from a connected source.' : description;
-  return `<button class="import-back" type="button" data-import-shortcut="back"><span aria-hidden="true">←</span> Back to Import</button>
+  return `<button class="back-link import-back" type="button" data-import-shortcut="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Import</span></button>
     <div class="heading"><div><h1 id="capture-title" tabindex="-1">${name}</h1><p class="muted">${copy}</p></div></div>
     <section class="collect-flow" aria-labelledby="capture-title">${captureViews[collectMode]()}</section>`;
 }
