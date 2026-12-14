@@ -185,7 +185,7 @@ function projectsView() {
     const style = projectStyle(p);
     return `<button type="button" class="project-card" data-proj="open" data-id="${escape(p.id)}">
       <span class="project-cover">${[0, 1, 2].map(i => `<span>${covers[i] || ''}</span>`).join('')}</span>
-      <span class="project-status">${escape(projectStatus(p))}</span><strong>${escape(p.title)}</strong>
+      ${projectStatus(p) === 'Active' ? '' : `<span class="project-status">${escape(projectStatus(p))}</span>`}<strong>${escape(p.title)}</strong>
       <small>${refs.length} ${refs.length === 1 ? 'reference' : 'references'} · ${samples.length} ${samples.length === 1 ? 'sample' : 'samples'}${style ? ' · ' + escape(style.name) : ''}</small></button>`;
   }).join('');
   return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Boards</h1></div><button type="button" class="header-add" data-proj="new">+ New board</button></div>
@@ -201,7 +201,6 @@ function projectPage(p) {
   const head = `<div class="detail-bar"><button type="button" class="back-link" data-proj="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Boards</span></button>
       <span class="row">${closed ? (MAINTAIN_VISIBLE ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : '') : `<button type="button" data-proj="close">Close board</button><button type="button" class="primary" data-proj="send">Send to agent</button>`}</span></div>
     <div class="project-head"><label class="visually-hidden" for="project-name">Board name</label><input id="project-name" class="style-title" data-proj-field="title" value="${escape(p.title)}">
-      <p class="detail-cite">${escape(status)}${style ? ' · ' + escape(style.name) : ''}</p>
       <div class="project-tabs" role="group" aria-label="View">${tabs}</div></div>`;
   if (projectTab === 'Canvas') return head + cvsBoard();
   const { notes } = projectContents(p);

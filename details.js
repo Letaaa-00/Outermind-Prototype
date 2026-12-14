@@ -103,8 +103,19 @@ const today = () => new Date().toISOString().slice(0, 10);
 const stopWords = new Set('a an the and or of in on at to for with from by into over under beside save saves pinterest notion page image photo jan feb mar apr may jun jul aug sep oct nov dec'.split(' '));
 
 /** Makes sure a reference has traits: starter ones, or colours read from the image and words from its title. */
+// Colours are named for the colour, never for skin. Older saved references get the new names the next time they open.
+const colourRenames = { 'skin tan': 'warm tan', 'skin pink': 'blush' };
 function ensureTraits(ref) {
-  if (ref.traits) return ref.traits;
+  if (ref.traits) {
+    for (const t of ref.traits.Colour || []) {
+      const to = colourRenames[t.w];
+      if (!to) continue;
+      const from = t.w;
+      t.w = to;
+      for (const list of [ref.hidden, ref.crossed]) if (Array.isArray(list)) { const i = list.indexOf(traitKey('Colour', from)); if (i >= 0) list[i] = traitKey('Colour', to); }
+    }
+    return ref.traits;
+  }
   const starter = typeof starterTraits !== 'undefined' && starterTraits[ref.id];
   const traits = Object.fromEntries(traitRows.map(row => [row, []]));
   if (starter) {
