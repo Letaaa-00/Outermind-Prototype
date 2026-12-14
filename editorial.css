@@ -884,3 +884,6 @@ body.standalone #om-workspace .style-ref:hover .style-ref-remove, body.standalon
 body.standalone #om-workspace .style-ref-remove:hover { background: #fff; box-shadow: 0 0 0 1px var(--ed-ink); }
 body.standalone #om-workspace .detail-source { margin: 22px 0 0; }
 body.standalone #om-workspace .detail-source + .trait-section { margin-top: 0; padding-top: 0; }
+body.standalone #om-workspace .send-with-arrow { display: inline-flex; align-items: center; gap: 8px; }
+body.standalone #om-workspace .send-with-arrow .send-arrow { flex: none; transition: transform .18s ease-out; }
+body.standalone #om-workspace .send-with-arrow:hover .send-arrow { transform: translateX(2px); }

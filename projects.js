@@ -199,7 +199,7 @@ function projectPage(p) {
   const closed = status === 'Closed';
   const tabs = ['Overview', 'Canvas'].map(t => `<button type="button" data-proj="tab" data-value="${t}" aria-pressed="${projectTab === t}">${t}</button>`).join('');
   const head = `<div class="detail-bar"><button type="button" class="back-link" data-proj="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Boards</span></button>
-      <span class="row">${closed ? (MAINTAIN_VISIBLE ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : '') : `<button type="button" data-proj="close">Close board</button><button type="button" class="primary" data-proj="send">Send to agent</button>`}</span></div>
+      <span class="row">${closed ? (MAINTAIN_VISIBLE ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : '') : `<button type="button" data-proj="close">Close board</button><button type="button" class="primary send-with-arrow" data-proj="send">Send to agent<svg class="send-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5M6.8 1.3 9.5 4 6.8 6.7"/></svg></button>`}</span></div>
     <div class="project-head"><label class="visually-hidden" for="project-name">Board name</label><input id="project-name" class="style-title" data-proj-field="title" value="${escape(p.title)}">
       <div class="project-tabs" role="group" aria-label="View">${tabs}</div></div>`;
   if (projectTab === 'Canvas') return head + cvsBoard();
