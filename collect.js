@@ -471,7 +471,9 @@ const importIcons = {
 function importStart() {
   const setup = workspaceSetup();
   const agent = setup.agents.find(name => name.toLowerCase() === 'codex') || setup.agents[0];
-  const sources = [...new Map(setup.sources.map(name => [name.toLowerCase(), name])).values()];
+  // Pinterest and Notion are real imports (sources.js), so their demo rows are left out.
+  const realSources = typeof realSourceRows === 'function' ? ['pinterest', 'notion'] : [];
+  const sources = [...new Map(setup.sources.filter(name => !realSources.includes(name.toLowerCase())).map(name => [name.toLowerCase(), name])).values()];
   const connected = sources.map((provider, index) => {
     const {name} = sourceLibrary(provider);
     const description = Object.hasOwn(sourceDescriptions, name) ? sourceDescriptions[name] : 'Saved items and collections';
@@ -487,8 +489,9 @@ function importStart() {
     <div class="import-section-heading"><h1 id="import-title" tabindex="-1">Import</h1>${button('+ Add source', 'add-import-source')}</div>
     <section class="import-group" aria-labelledby="connected-import-title">
       <div class="import-section-heading"><h2 id="connected-import-title">Connected sources</h2></div>
-      <div class="connected-source-grid">${connected || sourceImportButton('source', sourceIcon('Mobbin'), 'Mobbin demo', 'Browse sample collections', 'Mobbin', true)}</div>
+      <div class="connected-source-grid">${typeof realSourceRows === 'function' ? realSourceRows() : ''}${connected || sourceImportButton('source', sourceIcon('Mobbin'), 'Mobbin demo', 'Browse sample collections', 'Mobbin', true)}</div>
     </section>
+    ${typeof syncedSourceList === 'function' ? syncedSourceList() : ''}
     <section class="import-group" aria-labelledby="import-methods-title">
       <h2 id="import-methods-title" tabindex="-1">Other ways to import</h2>
       <div id="import-method-options" class="connected-source-grid">${methods.map(([mode, icon, name, description, provider]) => sourceImportButton(mode, icon, name, description, provider)).join('')}</div>

@@ -144,7 +144,8 @@ function workspaceSetup() {
 
 function addImportSource() {
   const {sources} = workspaceSetup();
-  const available = ['Mobbin', 'Pinterest', 'Figma', 'Notion', 'GitHub', 'Are.na', 'Behance', 'Linear']
+  // Pinterest and Notion are connected for real on the Import page (sources.js).
+  const available = ['Mobbin', 'Figma', 'GitHub', 'Are.na', 'Behance', 'Linear']
     .filter(name => !sources.some(source => source.toLowerCase() === name.toLowerCase()));
   const options = available.map(name => `<option>${name}</option>`).join('');
   return dialog(`<div class="stack"><h2>Add a source</h2>${available.length ?
@@ -313,11 +314,15 @@ function renderModuleFolders(selected) {
   const counts = new Map(selected.map(id => [id, db.refs.filter(ref => ref.moduleId === id).length]));
   // Empty collections sit at the bottom, in their usual order.
   const ordered = [...selected.filter(id => counts.get(id)), ...selected.filter(id => !counts.get(id))];
-  return ordered.map(id => {
+  const rows = ordered.map(id => {
     const count = counts.get(id);
     return `<button data-action="module" data-value="${id}" title="${escape(workspaceModules[id][0])}" ${activeModule === id && page === 'Modules' ? 'aria-current="page"' : ''}>
       <span class="workspace-module-icon" aria-hidden="true"></span><span class="sidebar-label">${escape(workspaceModules[id][0])}</span><small>${count}</small></button>`;
-  }).join('');
+  });
+  // Styles (styles.js) sits with the collections, before the empty ones.
+  if (typeof stylesView === 'function') rows.splice(ordered.filter(id => counts.get(id)).length, 0, `<button type="button" data-action="nav" data-value="Styles" title="What your work should look like, built from your references" ${page === 'Styles' && !organizeReferenceId ? 'aria-current="page"' : ''}>
+      <span class="workspace-module-icon" aria-hidden="true"></span><span class="sidebar-label">Styles</span><small>${(db.styles || []).length}</small></button>`);
+  return rows.join('');
 }
 
 function renderRecentReferences() {
@@ -352,6 +357,7 @@ function render() {
   else if (page==='Collect') content = collectView();
   else if (page==='Maintain') content = maintain.view();
   else if (page==='Community') content = communityView();
+  else if (page==='Styles' && typeof stylesView === 'function') content = stylesView();
   else if (page==='Projects') content = projects();
   else if (page==='Recipes') content = '<div class="heading"><h1>Recipes</h1></div><div class="stack">'+(db.recipes.map((item,i)=>'<article class="panel"><h2>'+escape(item.title)+'</h2><pre>'+escape(item.text)+'</pre>'+button('Copy recipe','copyrecipe',i)+'</article>').join('')||'<p class="panel muted">Save a prompt as a recipe from Gates.</p>')+'</div>';
   else content = '<div class="heading"><h1>Connections</h1></div><section class="panel stack"><h2>Connected tools</h2>' + connectedTools(setup) + '</section>';
@@ -369,6 +375,8 @@ function render() {
   fitOrganizeGraph();
   renderImportTutorial();
   if (page === 'Collect' && !query) updateCollectCount();
+  // Lets later scripts (sources, details) react after each render.
+  window.dispatchEvent(new Event('outermind:rendered'));
 }
 function dialog(html, submit) {
   const form = $('form');

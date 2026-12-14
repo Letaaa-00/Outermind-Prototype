@@ -223,53 +223,7 @@ function referenceProjects(ref) {
   return db.projects.filter(project => project.id === ref.projectId || project.routes.some(route => route.ids.includes(ref.id)));
 }
 
-function organizeDetail(ref) {
-  const uses = referenceProjects(ref);
-  const keys = referenceParts(ref).map(part => part.kind);
-  const similar = db.refs.filter(item => item.id !== ref.id && (ref.use && item.use === ref.use || referenceParts(item).some(part => keys.includes(part.kind)))).slice(0,4);
-  const readings = ref.readings || [];
-  const preview = referencePreview(ref);
-  const meaning = `<section id="organize-meaning-panel" class="stack"><header><h2>Meaning</h2><p class="muted">Same reference, different readings</p></header>
-    ${readings.map((reading,i) => `<div class="organize-reading"><div><strong>${escape(reading.audience)}</strong><p>${escape(reading.text)}</p><small>${escape(reading.credit)}${reading.reviewed ? '' : ' · Unreviewed'}</small></div>${organizeButton('Edit','reading',i)}</div>`).join('') || '<p class="muted">No readings have been added.</p>'}
-    <div class="row">${organizeButton('+ Add a reading','reading')}${organizeButton('Copy review request','ask-reading')}</div></section>`;
-  const parts = `<section class="stack" id="organize-parts"><header class="organize-heading-row"><h2>Parts</h2>${organizeButton('+ Add part','part')}</header>
-    ${referenceParts(ref).map((part,i) => `<div class="organize-part"><span aria-hidden="true"></span><div><strong>${escape(part.kind)}</strong>${part.note ? `<p>${escape(part.note)}</p>` : ''}</div>${organizeButton('Edit','part',i)}</div>`).join('')}</section>
-    <section class="stack"><h2>Used in</h2>${uses.map(project => organizeButton(project.title,'project',project.id)).join('') || '<p class="muted">No projects yet.</p>'}</section>
-    ${similar.length ? `<section class="stack"><h2>Similar to</h2>${organizeCards(similar)}</section>` : ''}
-    <div class="row">${organizeButton('Add to project','add-project','','primary')}${organizeButton('Open in canvas','reference-canvas')}</div>`;
-  const moduleName = workspaceModules[ref.moduleId]?.[0] || '';
-  const cite = [ref.source === 'OuterMind starter' ? '' : ref.source, ref.year].filter(Boolean).join(', ');
-  const origin = ref.sourceContext || ref.credit || '';
-  const row = (label, value) => value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : '';
-  const media = ref.kind === 'Writing' && ref.text
-    ? `<div class="reading-text">${ref.text.split(/\n\s*\n/).map(p => `<p>${escape(p.trim())}</p>`).join('')}</div>`
-    : preview?.[3] === 'video' ? '<video class="reference-recording" controls playsinline preload="none" poster="library-assets/video-timeline.jpg" aria-label="Library walkthrough recording" src="library-assets/mobbin-screen-recording.mp4"></video>' : organizeArt(ref);
-  const details = `<dl class="detail-facts">
-      <div><dt>Note</dt><dd><textarea class="detail-note" data-note-for="${escape(ref.id)}" rows="1" placeholder="Add a note" aria-label="Note">${escape(ref.reason || '')}</textarea></dd></div>
-      ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(ref.sourceUrl || ref.source))}
-      ${row('Year', escape(ref.year || ''))}
-    </dl>
-    ${ref.text && ref.kind !== 'Writing' ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName,'collect-download',ref.id) : ''}
-    <section class="detail-section"><header class="organize-heading-row"><h2>Tags</h2>${organizeButton('+ Add tag','part')}</header>
-      <div class="detail-tags">${referenceParts(ref).map((part,i) => `<button type="button" class="detail-tag" data-organize="part" data-value="${i}" title="${escape(part.note || 'Edit tag')}">${escape(part.kind)}</button>`).join('')}</div></section>
-    ${uses.length ? `<section class="detail-section"><h2>Used in</h2>${uses.map(project => organizeButton(project.title,'project',project.id)).join('')}</section>` : ''}
-    ${ref.moves?.length ? `<section class="detail-section"><h2>Design moves</h2><div class="row">${ref.moves.map(name => organizeButton(name,'move-from-ref',name)).join('')}</div></section>` : ''}`;
-  return `<div class="organize-detail detail-page ${organizeMeaning ? 'meaning-view' : ''}">
-    <div class="detail-bar">${`<button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>`}${organizeButton('Edit reference','edit-reference')}</div>
-    <div class="detail-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
-      <div class="detail-media">${media}
-        ${preview ? `<small class="organize-preview-credit">Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}</small>` : ''}</div>
-      <aside class="detail-side">
-        <h1>${escape(ref.subject || ref.title)}</h1>
-        ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
-        <div class="detail-actions">${organizeButton('Add to project','add-project','','primary')}${organizeButton('Open in canvas','reference-canvas')}
-          ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
-        ${details}
-      </aside>
-    </div>
-    ${similar.length ? `<section class="detail-similar"><h2>Similar to</h2>${organizeCards(similar)}</section>` : ''}
-  </div>`;
-}
+// The details page (organizeDetail) lives in details.js.
 
 const moveWires = [
   ['b67a4.svg',68,68],['55b68.svg',68,68],['89528.svg',68,68],['31dc3.svg',186,68],
@@ -399,7 +353,8 @@ function organizeFieldDialog(ref, action, index) {
     const buttons = dialogButtons('Save tag').replace('<div class="row right">', '<div class="row right">' + (canDelete ? '<button type="button" class="danger" data-delete-tag>Delete tag</button>' : ''));
     const shown = dialog(`<div class="stack"><h2>${adding ? 'Add tag' : 'Edit tag'}</h2><label>Tag${select('kind',part.kind || ref.kind,kinds)}</label>
       <label>Note<textarea name="note">${escape(part.note)}</textarea></label>${buttons}</div>`, data => {
-      const item = {kind:data.get('kind'),note:data.get('note').trim()};
+      // Keep anything else stored on the tag (a sampled region, its colours).
+      const item = {...part,kind:data.get('kind'),note:data.get('note').trim()};
       if (adding) parts.push(item);
       else parts[index] = item;
       return updateOrganizedReference(ref,{parts});
