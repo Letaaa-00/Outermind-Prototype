@@ -246,3 +246,6 @@ body.standalone #om-workspace .cvs-handoff { width: 100%; box-sizing: border-box
 body.standalone #om-workspace .cvs-toolbar { width: max-content; max-width: calc(100% - 32px); }
 body.standalone #om-workspace .cvs-toolbar button { white-space: nowrap; flex: none; }
 body.standalone #om-workspace .cvs-toolbar svg { flex: none; }
+body.standalone #om-workspace .cvs-board-card small { color: var(--ed-ink); }
+body.standalone #om-workspace .cvs-board-card.cvs-new small { color: var(--ed-muted); }
+body.standalone #om-workspace .cvs-board-card small em { color: var(--ed-muted); }

@@ -280,7 +280,7 @@ function library(query) {
     <p class="muted">${refs.length} saved ${refs.length === 1 ? 'reference' : 'references'}</p></div>${modes}</div>`;
   if (page === 'Modules' && moduleView === 'Canvas' && !query) {
     const open = canvasBoardKey && db.canvases?.[canvasBoardKey];
-    return (open ? '' : '<div class="heading library-heading"><div><h1 id="library-title">Boards</h1></div></div>') + libraryCanvas();
+    return (open ? '' : '<div class="heading library-heading"><div><h1 id="library-title">Boards</h1></div><button type="button" class="header-add" data-cvsnav="new">New board</button></div>') + libraryCanvas();
   }
   if (!activeModule || activeModule === 'references') return organizeLibrary(refs,heading,query,activeModule === 'references');
   if (!refs.length) return heading + (query ? '<p class="library-empty-note muted">No matching references.</p>' : moduleEmptyState(activeModule));
