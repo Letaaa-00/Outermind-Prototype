@@ -194,3 +194,10 @@ body.standalone #om-workspace #dialog .row.right button.danger-fill { background
 body.standalone #om-workspace .cvs-head .back-link { border: 0; background: transparent; padding: 0; height: auto; min-height: 0; box-shadow: none; }
 body.standalone #om-workspace .cvs-intro { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.55; color: var(--ed-muted); }
 body.standalone #om-workspace .cvs-index { margin-top: 8px; }
+
+body.standalone #om-workspace .cvs-head { align-items: baseline; gap: 10px; }
+body.standalone #om-workspace .cvs-crumb { flex: none; border: 0; background: transparent; padding: 0; min-height: 0; height: auto; box-shadow: none; font: inherit; font-size: 22px; font-weight: 350; letter-spacing: -.025em; color: var(--ed-muted); cursor: pointer; }
+body.standalone #om-workspace .cvs-crumb:hover { color: var(--ed-ink); }
+body.standalone #om-workspace .cvs-sep { flex: none; font-size: 22px; font-weight: 300; color: var(--ed-line-2); }
+body.standalone #om-workspace .cvs-head .cvs-title { margin: 0 0 0 -8px; }
+body.standalone #om-workspace .cvs-head .cvs-quiet { margin-left: auto; }

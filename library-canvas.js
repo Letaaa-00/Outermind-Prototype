@@ -218,11 +218,9 @@ function openReferenceInCanvas(ref) {
 function libraryCanvas() {
   const board = db.canvases?.[canvasBoardKey];
   if (!canvasBoardKey || !board) { canvasBoardKey = ''; return cvsIndex(); }
-  const count = visibleCanvasNodes(board).filter(node => node.refId).length;
   return `<div class="cvs-head">
-      <button type="button" class="back-link" data-cvsnav="back">${cvsBackArrow}<span>Boards</span></button>
+      <button type="button" class="cvs-crumb" data-cvsnav="back">Boards</button><span class="cvs-sep" aria-hidden="true">/</span>
       <input class="cvs-title" value="${escape(cvsBoardTitle(canvasBoardKey, board))}" maxlength="60" aria-label="Board name" spellcheck="false">
-      <span class="cvs-count">${count} ${count === 1 ? 'reference' : 'references'}</span>
       <button type="button" class="cvs-quiet" data-cvsnav="delete">Delete board</button>
     </div>${cvsBoard()}`;
 }
@@ -463,9 +461,6 @@ function cvsSyncChrome() {
   hint.textContent = cvsHints[cvs.tool] || '';
   hint.hidden = !cvsHints[cvs.tool];
   canvasShelfOpen = cvs.panelOpen;
-  const count = visibleCanvasNodes(cvs.board).filter(node => node.refId).length;
-  const label = document.querySelector('.cvs-count');
-  if (label) label.textContent = count + (count === 1 ? ' reference' : ' references');
 }
 
 function cvsRenderPanel() {
