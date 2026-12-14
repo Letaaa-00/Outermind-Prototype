@@ -480,7 +480,7 @@ function cvsRenderPanel() {
   if (cvs.panelTab === 'samples' && typeof samplesPanelHtml === 'function') { list.innerHTML = samplesPanelHtml(cvs.board, term); return; }
   if (typeof partsPanelHtml === 'function') { list.innerHTML = partsPanelHtml(cvs.board, term); return; }
   const onBoard = new Set(cvs.board.nodes.filter(node => !node.sample).map(node => node.refId));
-  const matches = db.refs.filter(ref => !term || [ref.title, ref.source, ref.kind, ref.year].join(' ').toLowerCase().includes(term));
+  const matches = db.refs.filter(ref => !term || term.split(/[\s,]+/).filter(Boolean).every(word => referenceSearchText(ref).includes(word)));
   list.innerHTML = matches.map(ref => {
     const placed = onBoard.has(ref.id);
     return `<button type="button" class="cvs-item${placed ? ' is-placed' : ''}" data-cvs="place" data-ref-id="${escape(ref.id)}" draggable="${!placed}" title="${escape(placed ? ref.title + ' (already on this board)' : ref.title)}">

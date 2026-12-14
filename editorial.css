@@ -882,3 +882,5 @@ body.standalone #om-workspace .style-ref { position: relative; }
 body.standalone #om-workspace .style-ref-remove { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ed-ink); box-shadow: 0 0 0 1px var(--ed-line-2); opacity: 0; transition: opacity .15s ease-out; cursor: pointer; }
 body.standalone #om-workspace .style-ref:hover .style-ref-remove, body.standalone #om-workspace .style-ref-remove:focus-visible { opacity: 1; }
 body.standalone #om-workspace .style-ref-remove:hover { background: #fff; box-shadow: 0 0 0 1px var(--ed-ink); }
+body.standalone #om-workspace .detail-source { margin: 22px 0 0; }
+body.standalone #om-workspace .detail-source + .trait-section { margin-top: 0; padding-top: 0; }

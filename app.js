@@ -271,10 +271,23 @@ function art(ref) {
 function cards(refs) {
   return '<div class="grid">'+refs.map(ref=>'<button class="card" type="button" data-action="inspect" data-value="'+escape(ref.id)+'">'+organizeArt(ref)+'<div class="info"><span class="tag">'+escape(ref.kind)+'</span><strong>'+escape(ref.title)+'</strong><small>'+escape(ref.source)+'</small><p>'+escape(ref.reason)+'</p></div></button>').join('')+'</div>';
 }
+/** Everything you can read about a reference, lower-cased, for search: its words, tags, traits, colours (names and hex), samples, readings, styles and boards. */
+function referenceSearchText(ref) {
+  const bits = [ref.title, ref.subject, ref.kind, ref.source, ref.sourceContext, ref.year, ref.reason, ref.note, ref.text, ref.credit, ref.capture, ref.fileName, ref.url, workspaceModules[ref.moduleId]?.[0]];
+  if (typeof referenceParts === 'function') for (const part of referenceParts(ref)) bits.push(part.kind, part.note);
+  if (typeof ensureTraits === 'function' && typeof liveTraits === 'function') {
+    ensureTraits(ref);
+    for (const row of traitRows) for (const t of liveTraits(ref, row)) bits.push(t.w, t.c, row === 'Colour' ? 'colour color' : row, ...Object.values(t.area || {}).flat());
+  }
+  for (const r of ref.readings || []) bits.push(r.audience, r.text);
+  for (const style of db.styles || []) if (style.refs?.includes(ref.id)) bits.push(style.name);
+  for (const p of db.omProjects || []) if ((db.canvases?.[p.boardKey]?.nodes || []).some(n => n.refId === ref.id)) bits.push(p.title);
+  return bits.filter(Boolean).join(' ').toLowerCase();
+}
 function library(query) {
   const terms = query.toLowerCase().split(/[\s,]+/).filter(Boolean);
   const scope = db.refs.filter(ref => !activeModule || ref.moduleId === activeModule);
-  const refs = scope.filter(ref => terms.every(term => [ref.title,ref.kind,ref.source,ref.reason,ref.text,ref.credit,ref.capture,workspaceModules[ref.moduleId]?.[0]].join(' ').toLowerCase().includes(term)));
+  const refs = scope.filter(ref => (text => terms.every(term => text.includes(term)))(referenceSearchText(ref)));
   const title = query ? 'Search results' : workspaceModules[activeModule]?.[0] || 'All';
   const modes = !query && activeModule && refs.length ? '<button type="button" class="header-add" data-agent="collection">Send to agent<svg class="send-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5M6.8 1.3 9.5 4 6.8 6.7"/></svg></button>' : '';
   const heading = `<div class="heading library-heading"><div><h1 id="library-title">${escape(title)}</h1>
