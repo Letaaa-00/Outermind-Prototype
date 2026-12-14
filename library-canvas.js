@@ -257,6 +257,7 @@ function cvsBoard() {
       <button type="button" class="cvs-add" id="board-add" data-cvs="library" aria-expanded="false" aria-controls="board-library" title="Add references (R)">${cvsIcon('<path d="M8 3.5v9M3.5 8h9"/>')}<span>References</span></button>
       <i class="cvs-divider" aria-hidden="true"></i>
       <button type="button" data-cvs="tidy" title="Arrange in a grid (selected items, or everything)">${cvsIcon('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8"/>')}<span>Tidy up</span></button>
+      <button type="button" data-cvs="agent" title="Send the selection (or the whole board) to a coding agent">${cvsIcon('<path d="M3 8h8M8 4.5 11.5 8 8 11.5"/><path d="M13.5 3.5v9"/>')}<span>Send to agent</span></button>
       <button type="button" data-cvs="undo" id="cvs-undo" aria-label="Undo (⌘Z)" title="Undo (⌘Z)">${cvsIcon('<path d="M5.5 3.5 2.5 6.5l3 3M2.8 6.5H10a3.2 3.2 0 0 1 0 6.4H7"/>')}</button>
     </div>
   </section>`;
@@ -489,13 +490,56 @@ function cvsPlaceContext() {
     let x1 = Infinity, x2 = -Infinity, y1 = Infinity;
     for (const id of cvs.sel) { const b = cvsNodeBox(id); x1 = Math.min(x1, b.x); x2 = Math.max(x2, b.x + b.w); y1 = Math.min(y1, b.y); }
     anchor = {x:(x1 + x2) / 2, y:y1 - 12};
-    html = '<button type="button" data-cvs="tidy">Tidy up</button><button type="button" data-cvs="remove">Remove</button>';
+    html = '<button type="button" data-cvs="agent">Send to agent</button><button type="button" data-cvs="tidy">Tidy up</button><button type="button" data-cvs="remove">Remove</button>';
   }
   if (!anchor || cvs.editing) { bar.hidden = true; return; }
   if (bar.dataset.html !== html) { bar.innerHTML = html; bar.dataset.html = html; }
   bar.hidden = false;
   bar.style.left = (anchor.x * cvs.view.z + cvs.view.x) + 'px';
   bar.style.top = Math.max(8, anchor.y * cvs.view.z + cvs.view.y) + 'px';
+}
+
+/* ── Send to agent: a markdown handoff of the selection (or the whole board) ── */
+
+function cvsHandoff(ids) {
+  const board = cvs.board, nodes = visibleCanvasNodes(board).filter(node => !ids || ids.has(node.id));
+  const keep = new Set(nodes.map(node => node.id));
+  const name = node => { const ref = node.refId && db.refs.find(item => item.id === node.refId); return ref ? ref.title : (node.note || 'Note').split('\n')[0].slice(0, 60); };
+  const lines = [`# ${cvsBoardTitle(canvasBoardKey, board)}`, '', 'Design references laid out in OuterMind. Use them as context for the work below: study each one, and follow the connections between them.', '', '## References', ''];
+  for (const node of nodes.filter(item => item.refId)) {
+    const ref = db.refs.find(item => item.id === node.refId); if (!ref) continue;
+    const credit = [ref.source, ref.year].filter(Boolean).join(', ');
+    lines.push(`### ${ref.title}${credit ? ` (${credit})` : ''}`);
+    if (ref.kind) lines.push(`Kind: ${ref.kind}`);
+    if (ref.url) lines.push(`Link: ${ref.url}`);
+    const why = ref.note || ref.reason; if (why) lines.push('', why);
+    lines.push('');
+  }
+  const notes = nodes.filter(item => item.plain && item.note);
+  if (notes.length) lines.push('## Notes', '', ...notes.map(item => `- ${item.note.replace(/\n+/g, ' ')}`), '');
+  const links = board.links.filter(link => keep.has(link.from) && keep.has(link.to));
+  if (links.length) {
+    const byId = new Map(nodes.map(node => [node.id, node]));
+    lines.push('## Connections', '', ...links.map(link => `- ${name(byId.get(link.from))} → ${name(byId.get(link.to))}${link.label ? ` (${link.label})` : ''}`), '');
+  }
+  return lines.join('\n').trim() + '\n';
+}
+
+function cvsSendToAgent() {
+  const picked = cvs.sel.size ? new Set(cvs.sel) : null;
+  const text = cvsHandoff(picked);
+  const scope = picked ? `${picked.size} selected` : 'the whole board';
+  dialog(`<div class="stack"><h2>Send to agent</h2>
+    <p class="cvs-confirm">A brief of ${scope}: the references, your notes and how they connect. Paste it into Claude Code, Codex or any coding agent.</p>
+    <textarea class="cvs-handoff" readonly rows="12" spellcheck="false">${escape(text)}</textarea>
+    <div class="row right"><button type="button" data-close>Close</button><button type="button" id="cvs-download">Download .md</button><button class="primary">Copy</button></div></div>`,
+    async () => { try { await navigator.clipboard.writeText(text); } catch { const area = $('form').querySelector('textarea'); area.select(); document.execCommand('copy'); } return true; });
+  $('form').querySelector('#cvs-download').onclick = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], {type:'text/markdown'}));
+    link.download = cvsBoardTitle(canvasBoardKey, cvs.board).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.md';
+    link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
 }
 
 /* ── Editing: text, labels, removal ─────────────────────────────────────── */
@@ -793,6 +837,7 @@ function cvsBind() {
       if (cvs.board.nodes.some(node => node.refId === id)) { const node = cvs.board.nodes.find(n => n.refId === id); focusCanvasNode(node.id); }
       else { addReferencesToCanvas([id]); cvsRenderPanel(); }
     }
+    else if (action === 'agent') cvsSendToAgent();
     else if (action === 'tidy') cvsTidy();
     else if (action === 'undo') cvsUndo();
     else if (action === 'zoom-in') { const r = stage.getBoundingClientRect(); cvsZoomAt(1.25, {x:r.width / 2, y:r.height / 2}); }

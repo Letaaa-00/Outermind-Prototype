@@ -241,3 +241,8 @@ body.standalone #om-workspace .cvs-head .cvs-quiet {
   height: 32px; padding: 0 14px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent; color: var(--ed-ink); align-self: center;
 }
 body.standalone #om-workspace .cvs-head .cvs-quiet:hover { border-color: var(--ed-ink); color: var(--ed-ink); }
+
+body.standalone #om-workspace .cvs-handoff { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: #fff; font-family: var(--om-mono); font-size: 11px; line-height: 1.6; color: var(--ed-ink); resize: vertical; }
+body.standalone #om-workspace .cvs-toolbar { width: max-content; max-width: calc(100% - 32px); }
+body.standalone #om-workspace .cvs-toolbar button { white-space: nowrap; flex: none; }
+body.standalone #om-workspace .cvs-toolbar svg { flex: none; }
