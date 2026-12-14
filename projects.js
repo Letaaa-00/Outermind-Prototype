@@ -47,6 +47,8 @@ function sampleHandoffLines(nodes) {
     const s = findSample(sampleKey(node.refId, node.sample.row, node.sample.w)); if (!s) continue;
     const r = s.t.region, credit = [s.ref.source, s.ref.year].filter(Boolean).join(', ');
     lines.push(`- ${s.row}: ${s.w}${s.t.c ? ` (${s.t.c.toUpperCase()})` : ''}, from "${s.ref.title}"${credit ? ` (${credit})` : ''}. Crop x=${r.x} y=${r.y} w=${r.w} h=${r.h}.`);
+    const area = s.t.area || {}, own = ['Texture', 'Composition', 'Mood'].filter(k => area[k]?.length).map(k => `${k === 'Composition' ? 'shape' : k.toLowerCase()}: ${area[k].join(', ')}`);
+    if (own.length || area.Colour?.length) lines.push(`  This area: ${[...own, ...(area.Colour?.length ? ['colours ' + area.Colour.map(c => c.toUpperCase()).join(' ')] : [])].join('; ')}.`);
   }
   return [...lines, ''];
 }

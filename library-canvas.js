@@ -79,11 +79,16 @@ function cvsEstimateHeight(node) {
 function cvsFreeSpot(board, near, w = CVS_CARD_W, h = 230) {
   const taken = visibleCanvasNodes(board).map(node => {
     const el = cvs?.nodeEls?.get(node.id);
-    return {x:node.x, y:node.y, w:el?.offsetWidth || node.w || CVS_CARD_W, h:el?.offsetHeight || (node.refId ? cvsEstimateHeight(node) : 40)};
+    const box = {x:node.x, y:node.y, w:el?.offsetWidth || node.w || CVS_CARD_W, h:el?.offsetHeight || (node.refId ? cvsEstimateHeight(node) : 40)};
+    // A card showing its traits takes up room on both sides and above.
+    const pad = typeof cvsTraitPad === 'function' ? cvsTraitPad(node) : {side:0, top:0, bottom:0};
+    return {x:box.x - pad.side, y:box.y - pad.top, w:box.w + 2 * pad.side, h:box.h + pad.top + pad.bottom};
   });
-  const hit = (x, y) => taken.some(box => x < box.x + box.w + 32 && x + w + 32 > box.x && y < box.y + box.h + 32 && y + h + 32 > box.y);
+  // The new card shows its traits too, so it needs the same room on both sides and above.
+  const side = typeof CVS_TRAIT_SIDE === 'number' && w >= CVS_CARD_W ? CVS_TRAIT_SIDE : 0, top = side ? CVS_TRAIT_TOP : 0, bottom = side ? 150 : 0;
+  const hit = (x, y) => taken.some(box => x - side < box.x + box.w + 32 && x + w + side + 32 > box.x && y - top < box.y + box.h + 32 && y + h + bottom + 32 > box.y);
   // Nearest free spot, preferring to sit beside what is already there rather than above or below it.
-  const stepX = w + 48, stepY = Math.max(h, 200) + 48;
+  const stepX = w + 2 * side + 48, stepY = Math.max(h, 200) + top + bottom + 48;
   const slots = [];
   for (let i = -6; i <= 6; i++) for (let j = -3; j <= 3; j++) slots.push([i, j, Math.abs(j) * 2.4 + Math.abs(i) + (i < 0 ? .3 : 0)]);
   slots.sort((p, q) => p[2] - q[2]);
@@ -312,9 +317,9 @@ function cvsNodeEl(node) {
   } else if (node.refId) {
     const ref = db.refs.find(item => item.id === node.refId);
     const credit = [ref.source && ref.source !== 'OuterMind starter' ? ref.source : '', ref.year].filter(Boolean).join(', ');
-    el.className = 'cvs-node cvs-ref';
+    el.className = 'cvs-node cvs-ref' + (typeof cvsTraitsOpen === 'function' && cvsTraitsOpen(node) ? ' has-traits' : '');
     el.style.width = (node.w || CVS_CARD_W) + 'px';
-    el.innerHTML = (typeof roleTag === 'function' ? roleTag('whole') : '') + `<div class="cvs-art">${organizeArt(ref)}</div><div class="cvs-caption"><strong>${escape(ref.title)}</strong>${credit ? `<span>${escape(credit)}</span>` : ''}</div>${handles}<i class="cvs-resize" title="Drag to resize"></i>`;
+    el.innerHTML = (typeof roleTag === 'function' ? roleTag('whole') : '') + `<div class="cvs-art">${organizeArt(ref)}</div><div class="cvs-caption"><strong>${escape(ref.title)}</strong>${credit ? `<span>${escape(credit)}</span>` : ''}</div>${typeof cvsTraitsHtml === 'function' ? cvsTraitsHtml(node) : ''}${handles}<i class="cvs-resize" title="Drag to resize"></i>`;
   } else {
     el.className = 'cvs-node cvs-text';
     el.innerHTML = `<div class="cvs-text-body">${escape(node.note || '')}</div>${handles}`;
@@ -426,7 +431,7 @@ function cvsFit(quiet = false) {
   const rect = cvs.stage.getBoundingClientRect();
   if (!nodes.length) { cvs.view = {x:60, y:60, z:1}; return cvsApplyView(); }
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-  for (const node of nodes) { const b = cvsNodeBox(node.id); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); }
+  for (const node of nodes) { const b = cvsNodeBox(node.id); if (typeof cvsTraitPad === 'function') { const p = cvsTraitPad(node); b.x -= p.side; b.w += 2 * p.side; b.y -= p.top; b.h += p.top + p.bottom; } x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); }
   const pad = 90, left = cvs.panelOpen ? 330 : 0, bottom = 90;
   const aw = rect.width - left, ah = rect.height - bottom;
   const z = Math.min(1, Math.max(.4, Math.min((aw - pad * 2) / (x2 - x1), (ah - pad * 2) / (y2 - y1))));
@@ -743,7 +748,7 @@ function cvsBind() {
   }, {passive:false});
 
   root.addEventListener('pointerdown', event => {
-    if (event.button > 1 || event.target.closest('.cvs-toolbar, .cvs-zoom, .cvs-panel, .cvs-context, .cvs-empty button, .cvs-label-input')) return;
+    if (event.button > 1 || event.target.closest('.cvs-toolbar, .cvs-zoom, .cvs-panel, .cvs-context, .cvs-empty button, .cvs-label-input, .cvs-traits-toggle')) return;
     if (cvs.editing && !event.target.closest('.is-editing')) document.activeElement?.blur?.();
     root.focus({preventScroll:true});
     const point = cvsWorldPoint(event);
@@ -885,6 +890,7 @@ function cvsBind() {
     else if (action === 'library') { cvs.panelOpen = !cvs.panelOpen; cvsSyncChrome(); if (cvs.panelOpen) { cvsRenderPanel(); if (typeof onOrganizeCanvasAction === 'function') onOrganizeCanvasAction('shelf'); } }
     else if (action.startsWith('role:')) { setNodeRole([...cvs.sel][0], action.slice(5)); }
     else if (action === 'take-another') { takeAnother([...cvs.sel][0]); }
+    else if (action === 'traits') { cvsToggleTraits(control.dataset.node); }
     else if (action === 'place-part') { addPartToCanvas(control.dataset.part); cvsRenderPanel(); }
     else if (action === 'panel-tab') { cvs.panelTab = control.dataset.tab; cvsRenderPanel(); }
     else if (action === 'place-sample') { if (typeof addSampleToCanvas === 'function') addSampleToCanvas(control.dataset.sampleKey); cvsRenderPanel(); }
