@@ -297,7 +297,7 @@ function brief(p = project(), r = route()) {
 }
 function projects() {
   const p = project();
-  if (!p || !tab) return '<div class="heading"><h1>Projects</h1>'+button('＋ New project','new','','primary')+'</div><div class="projectgrid">'+db.projects.map(item=>'<button data-action="project" data-value="'+escape(item.id)+'"><h2>'+escape(item.title)+'</h2><p class="muted">'+escape(item.brief||'Open project canvas')+'</p></button>').join('')+'</div>';
+  if (!p || !tab) return '<div class="heading"><h1>Boards</h1>'+button('＋ New board','new','','primary')+'</div><div class="projectgrid">'+db.projects.map(item=>'<button data-action="project" data-value="'+escape(item.id)+'"><h2>'+escape(item.title)+'</h2><p class="muted">'+escape(item.brief||'Open board canvas')+'</p></button>').join('')+'</div>';
   if (tab === 'Home') return organizeProjectHome(p);
   const r = route();
   const collected = db.refs.filter(ref => ref.projectId === p.id);
@@ -344,7 +344,7 @@ function render() {
   $('nav').innerHTML = `<div class="workspace-nav-group">
     <button type="button" id="sidebar-import" data-import-shortcut="sources" ${page === 'Collect' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m8 11 4 4 4-4" /> <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4" /></svg></span>Import</button>
     <button data-action="nav" data-value="Modules" ${page === 'Modules' && !activeModule && moduleView !== 'Canvas' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></span>Library</button>
-    <button type="button" data-action="nav" data-value="Projects" ${page === 'Projects' && !organizeReferenceId ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /> <circle cx="8.5" cy="9.5" r="1.5" /> <circle cx="15.5" cy="14.5" r="1.5" /> <path d="M9.6 10.6l4.8 2.8" /></svg></span>Projects</button>
+    <button type="button" data-action="nav" data-value="Projects" ${page === 'Projects' && !organizeReferenceId ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /> <circle cx="8.5" cy="9.5" r="1.5" /> <circle cx="15.5" cy="14.5" r="1.5" /> <path d="M9.6 10.6l4.8 2.8" /></svg></span>Boards</button>
     
     <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
     <button type="button" data-action="nav" data-value="Community" ${page === 'Community' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
@@ -558,7 +558,7 @@ document.addEventListener('click',event=>{
     case 'back': tab='';break;
     case 'tab': tab=value;break;
     case 'route': routeIndex=Number(value);break;
-    case 'new': return dialog('<div class="stack"><h2>New project</h2><label>Project name<input required maxlength="100" name="name"></label>'+dialogButtons('Create project')+'</div>',form=>{
+    case 'new': return dialog('<div class="stack"><h2>New board</h2><label>Board name<input required maxlength="100" name="name"></label>'+dialogButtons('Create project')+'</div>',form=>{
       const title=form.get('name').trim();if(!title)return false;
       const id=uid();db.projects.push({id,title,brief:'',routes:['Direction A','Direction B'].map(name=>({name,rule:'',ids:[],off:[]}))});
       projectId=id;routeIndex=0;tab='Home';organizeProjectFilter='All';save();render();return true;

@@ -359,7 +359,7 @@ function organizeDetail(ref) {
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
         ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
-        <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to project</button>
+        <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
           ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
         <section class="detail-section trait-section"><header class="organize-heading-row"><h2>How it reads to you</h2>
