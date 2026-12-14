@@ -449,7 +449,10 @@ function openOrganizeProject(id, canvas = false) {
 
 function openOrganizeReference(id) {
   if (!db.refs.some(ref => ref.id === id)) return;
-  if (!organizeReferenceId) organizeOrigin = {page, module:activeModule, project:projectId, tab, view:moduleView, query:$('search').value, scroll:window.scrollY};
+  if (!organizeReferenceId) organizeOrigin = {page, module:activeModule, project:projectId, tab, view:moduleView, query:$('search').value, scroll:window.scrollY,
+    // Keep the list's own elements (their images are already decoded) so Back can put them
+    // straight back instead of rebuilding them, which flashes blank for a frame.
+    snapshot:[...$('main').childNodes], snapshotKey:JSON.stringify(db.refs) + '|' + organizeGroup + '|' + organizeSection};
   organizeReferenceId = id;
   organizeMeaning = false;
   $('search').value = '';
@@ -568,6 +571,10 @@ document.addEventListener('click', event => {
         $('search').value = origin.query;
         render();
       }
+      if (origin.snapshot?.length && origin.snapshotKey === JSON.stringify(db.refs) + '|' + organizeGroup + '|' + organizeSection && origin.view !== 'Canvas') {
+        $('main').replaceChildren(...origin.snapshot);
+      }
+      origin.snapshot = null;
       if (origin.page === 'Modules' && origin.view === 'Canvas') {
         const node = currentCanvas().nodes.find(item => item.refId === ref?.id);
         if (node) focusCanvasNode(node.id);
