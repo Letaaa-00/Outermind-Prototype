@@ -619,3 +619,5 @@ body.standalone #om-workspace .detail-note:focus-visible { outline: 0; box-shado
 body.standalone #om-workspace button.primary,
 body.standalone #om-workspace .detail-actions > button,
 body.standalone #om-workspace #dialog .row.right button { min-height: 32px; height: 32px; padding-top: 0; padding-bottom: 0; line-height: 1; }
+body.standalone #om-workspace #dialog .row.right button.danger { margin-right: auto; border-color: transparent; color: #a33; }
+body.standalone #om-workspace #dialog .row.right button.danger:hover { border-color: #a33; background: #fff; }

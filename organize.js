@@ -254,7 +254,7 @@ function organizeDetail(ref) {
     ${ref.text && ref.kind !== 'Writing' ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName,'collect-download',ref.id) : ''}
     <section class="detail-section"><header class="organize-heading-row"><h2>Tags</h2>${organizeButton('+ Add tag','part')}</header>
       <div class="detail-tags">${referenceParts(ref).map((part,i) => `<button type="button" class="detail-tag" data-organize="part" data-value="${i}" title="${escape(part.note || 'Edit tag')}">${escape(part.kind)}</button>`).join('')}</div></section>
-    <section class="detail-section"><h2>Used in</h2>${uses.map(project => organizeButton(project.title,'project',project.id)).join('') || '<p class="muted">Not used in a project yet.</p>'}</section>
+    ${uses.length ? `<section class="detail-section"><h2>Used in</h2>${uses.map(project => organizeButton(project.title,'project',project.id)).join('')}</section>` : ''}
     ${ref.moves?.length ? `<section class="detail-section"><h2>Design moves</h2><div class="row">${ref.moves.map(name => organizeButton(name,'move-from-ref',name)).join('')}</div></section>` : ''}`;
   return `<div class="organize-detail detail-page ${organizeMeaning ? 'meaning-view' : ''}">
     <div class="detail-bar">${organizeButton('← Library','back')}${organizeButton('Edit reference','edit-reference')}</div>
@@ -398,13 +398,23 @@ function organizeFieldDialog(ref, action, index) {
   if (action === 'part') {
     const parts = referenceParts(ref);
     const part = parts[index] || {};
-    return dialog(`<div class="stack"><h2>${adding ? 'Add tag' : 'Edit tag'}</h2><label>Tag${select('kind',part.kind || ref.kind,kinds)}</label>
-      <label>Note<textarea name="note">${escape(part.note)}</textarea></label>${dialogButtons('Save tag')}</div>`, data => {
+    const canDelete = !adding && parts.length > 1;
+    const buttons = dialogButtons('Save tag').replace('<div class="row right">', '<div class="row right">' + (canDelete ? '<button type="button" class="danger" data-delete-tag>Delete tag</button>' : ''));
+    const shown = dialog(`<div class="stack"><h2>${adding ? 'Add tag' : 'Edit tag'}</h2><label>Tag${select('kind',part.kind || ref.kind,kinds)}</label>
+      <label>Note<textarea name="note">${escape(part.note)}</textarea></label>${buttons}</div>`, data => {
       const item = {kind:data.get('kind'),note:data.get('note').trim()};
       if (adding) parts.push(item);
       else parts[index] = item;
       return updateOrganizedReference(ref,{parts});
     });
+    const del = $('form').querySelector('[data-delete-tag]');
+    if (del) del.onclick = () => {
+      parts.splice(index,1);
+      $('dialog').close();
+      updateOrganizedReference(ref,{parts});
+      show('Tag deleted.');
+    };
+    return shown;
   }
   if (action === 'reading') {
     const readings = [...(ref.readings || [])];
