@@ -172,7 +172,8 @@ let sampleDraft = null;       // {region}
 let sampleSuggest = { refId: '', items: [], loading: false };
 let recorder = null;          // {media, chunks, started, text, recognition}
 let sampleTarget = null;      // {row, w} a trait being marked on the image
-let samplesOnImage = false;   // the image view that shows every marked area as a labelled box
+let samplesOnImage = false;
+let sideTab = { refId: '', tab: 'traits' };   // right column: Traits | Where it goes   // the image view that shows every marked area as a labelled box
 let pickingFor = '';          // ref id while picking a colour from the image
 const maskShare = new Map();  // `${refId}:${hex}` -> share of the image in that colour
 
@@ -396,6 +397,8 @@ function organizeDetail(ref) {
   const similar = similarRefs(ref);
   const showing = detailShow && detailShow.row !== 'Colour' && (ref.traits?.[detailShow.row] || []).find(t => t.w === detailShow.w && t.region);
   const styles = (db.styles || []).filter(s => s.refs.includes(ref.id));
+  if (sideTab.refId !== ref.id) sideTab = { refId: ref.id, tab: 'traits' };
+  const onGoes = sideTab.tab === 'goes';
   return `<div class="organize-detail detail-page reference-detail">
     <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>${organizeButton('Edit reference', 'edit-reference')}</div>
     <div class="detail-grid reference-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
@@ -406,17 +409,20 @@ function organizeDetail(ref) {
         <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
           ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
+        <div class="image-views side-tabs" role="group" aria-label="Details"><button type="button" data-side-tab="traits" aria-pressed="${onGoes ? 'false' : 'true'}">Traits</button><button type="button" data-side-tab="goes" aria-pressed="${onGoes ? 'true' : 'false'}">Where it goes</button></div>
+        ${onGoes ? `
+        <dl class="detail-facts">
+          ${styleRow(ref)}
+          ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : row('Used in', '<span class="muted">Not on a board yet</span>')}
+        </dl>
+        ` : `
         <section class="detail-section trait-section">${showing ? `<header class="organize-heading-row"><small>Showing “${escape(showing.w)}” on the image</small></header>` : ''}
           ${traitsBlock(ref)}</section>
         ${showing ? `<dl class="detail-facts"><div><dt>This part</dt><dd class="style-line"><span>${showing.c ? escape(showing.c.toUpperCase()) + ' · ' : ''}${escape(showing.w)}${styles.length ? ` <span class="muted">· in ${escape(styles[0].name)}</span>` : ''}</span>
           <span class="style-line-actions"><button type="button" class="small-button" data-sample-inspo="${escape(ref.id + '|' + detailShow.row + '|' + showing.w)}">Use as inspo</button></span></dd></div></dl>` : ''}
         <h2 class="detail-group">Your notes</h2>
         <dl class="detail-facts">${noteRow(ref)}</dl>
-        <h2 class="detail-group">Where it goes</h2>
-        <dl class="detail-facts">
-          ${styleRow(ref)}
-          ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : row('Used in', '<span class="muted">Not on a board yet</span>')}
-        </dl>
+        `}
         <h2 class="detail-group">About</h2>
         <dl class="detail-facts">
           ${culturalRow(ref)}
@@ -460,6 +466,8 @@ async function addTrait(ref, row, raw, region) {
 }
 
 document.addEventListener('click', async event => {
+  const sideBtn = event.target.closest('[data-side-tab]');
+  if (sideBtn && document.querySelector('.reference-detail')?.contains(sideBtn)) { const ref = openRef(); if (!ref) return; sideTab = { refId: ref.id, tab: sideBtn.dataset.sideTab }; return render(); }
   const view = event.target.closest('[data-area-view]');
   if (view && document.querySelector('.reference-detail')?.contains(view)) {
     const ref = openRef(); if (!ref) return;

@@ -335,3 +335,7 @@ body.standalone #om-workspace #dialog .area-actions button.danger { color: #9b2c
 /* ── Details page: a tall image never runs past the bottom of the screen ── */
 body.standalone #om-workspace .sample-stage { width: fit-content; max-width: 100%; }
 body.standalone #om-workspace .sample-stage img { width: auto; max-width: 100%; max-height: calc(100vh - 150px); min-height: 0; }
+
+/* ── Details page: right column tabs (Traits | Where it goes) ───────────── */
+body.standalone #om-workspace .reference-detail .side-tabs { margin: 26px 0 6px; padding-bottom: 0; border-bottom: 1px solid var(--ed-line); }
+body.standalone #om-workspace .reference-detail .side-tabs button { margin-bottom: -1px; }
