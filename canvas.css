@@ -249,3 +249,5 @@ body.standalone #om-workspace .cvs-toolbar svg { flex: none; }
 body.standalone #om-workspace .cvs-board-card small { color: var(--ed-ink); }
 body.standalone #om-workspace .cvs-board-card.cvs-new small { color: var(--ed-muted); }
 body.standalone #om-workspace .cvs-board-card small em { color: var(--ed-muted); }
+body.standalone #om-workspace .cvs-index { margin-top: 20px; }
+body.standalone #om-workspace .cvs-index .cvs-grid { margin-top: 0; }

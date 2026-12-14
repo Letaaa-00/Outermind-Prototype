@@ -713,17 +713,19 @@ body.standalone #om-workspace.sidebar-collapsed .workspace-sidebar { box-shadow:
 body.standalone #om-workspace.sidebar-collapsed .workspace-shell { background: none; }
 body.standalone #om-workspace .library-heading p.com-by { display: block; margin: 6px 0 0; font-size: 13.5px; color: var(--ed-muted); }
 
-/* Community shelves: three across, always one row */
-body.standalone #om-workspace .com-shelf .organize-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+/* Community shelves: as many previews as fit on ONE line; the rest are clipped, never wrapped */
+body.standalone #om-workspace #main .com-shelf .organize-grid {
+  display: grid; column-count: auto; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); grid-template-rows: auto; grid-auto-rows: 0;
+  gap: 0 24px; overflow: hidden; align-items: start;
+}
+body.standalone #om-workspace #main .com-shelf .organize-card { margin: 0; width: auto; }
 body.standalone #om-workspace .com-shelf .organize-card > strong { -webkit-line-clamp: 1; }
 body.standalone #om-workspace .com-shelf .tile-meta { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
-body.standalone #om-workspace .com-shelf.design-shelf .organize-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
-body.standalone #om-workspace .com-shelf .organize-card > :is(img, .art, .organize-art) { width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
-body.standalone #om-workspace #main .com-shelf .organize-grid { display: grid; column-count: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
-body.standalone #om-workspace #main .com-shelf .organize-card { margin: 0; width: auto; }
-body.standalone #om-workspace #main .com-shelf .organize-card > :is(img, .art, .organize-art) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-body.standalone #om-workspace #main .com-shelf .organize-card > :is(img, .art, .organize-art) { aspect-ratio: 4 / 3 !important; height: auto !important; object-fit: cover; }
 
 /* One hairline everywhere: same color, same gap above it */
 body.standalone #om-workspace .import-group { border-top-color: var(--ed-line); }
 body.standalone #om-workspace #main > .library-heading + .organize-section.design-shelf { margin-top: 20px; }
+
+/* Boards list: same hairline under the title as the other tabs */
+body.standalone #om-workspace .cvs-index { margin-top: 20px; padding-top: 28px; border-top: 1px solid var(--ed-line); }
+body.standalone #om-workspace .cvs-index .cvs-grid { margin-top: 0; }

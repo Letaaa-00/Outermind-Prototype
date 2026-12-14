@@ -1,6 +1,6 @@
 'use strict';
 
-/* Community: shared modules, shown as shelves. Each shelf previews the first three references of a
+/* Community: shared modules, shown as shelves. Each shelf previews the first four references of a
    module someone made, with See all. These are SAMPLE modules assembled from the library's own
    images until real sharing exists; the page says so. */
 
@@ -28,10 +28,10 @@ function communityView() {
       <div class="heading library-heading"><div><h1 id="library-title">${escape(sample.title)}</h1><p class="com-by">Shared by ${escape(sample.by)} · ${refs.length} references</p></div>${sample.mine ? '<button type="button" class="header-add" data-community="unshare">Stop sharing</button>' : ''}</div>
       <section class="design-shelf all-saves">${organizeCards(refs)}</section>`;
   }
-  return `<div class="heading library-heading"><div><h1 id="library-title">Community</h1></div><button type="button" class="header-add" data-community="share">Share a collection</button></div>
+  return `<div class="heading library-heading"><div><h1 id="library-title">Community</h1></div><button type="button" class="header-add" data-community="share">+ Share a collection</button></div>
     ${communityAll().map(item => {
       const refs = communityRefs(item);
-      return `<section class="organize-section design-shelf com-shelf"><header><h2>${escape(item.title)} <small>${item.mine ? 'by you' : 'by ' + escape(item.by)}</small></h2><button type="button" data-community="open" data-value="${item.id}">See all</button></header>${organizeCards(refs.slice(0, 3))}</section>`;
+      return `<section class="organize-section design-shelf com-shelf"><header><h2>${escape(item.title)} <small>${item.mine ? 'by you' : 'by ' + escape(item.by)}</small></h2><button type="button" data-community="open" data-value="${item.id}">See all</button></header>${organizeCards(refs.slice(0, 4))}</section>`;
     }).join('')}`;
 }
 
