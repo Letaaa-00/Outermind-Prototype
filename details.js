@@ -352,11 +352,9 @@ function organizeDetail(ref) {
     <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>${organizeButton('Edit reference', 'edit-reference')}</div>
     <div class="detail-grid reference-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
       <div class="detail-media">${detailMedia(ref, preview)}
-        ${samplingFor === ref.id || pickingFor === ref.id ? '' : `<small class="organize-preview-credit">${preview ? `Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}` : escape(ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')}</small>`}
         ${ref.photo && ref.kind !== 'Writing' ? colourBlock(ref) : ''}</div>
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
-        ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
         <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
           ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
@@ -375,9 +373,8 @@ function organizeDetail(ref) {
         ${ref.text && ref.kind !== 'Writing' ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName, 'collect-download', ref.id) : ''}
       </aside>
     </div>
-    ${looksSection(ref)}
-    ${similar.length ? `<section class="detail-similar"><header><h2>It feels like <small>From your library</small></h2></header>
-      <div class="organize-grid feels-grid">${similar.map(({ item, why }) => `<button type="button" class="organize-card" data-organize="open" data-value="${escape(item.id)}">${organizeArt(item)}<strong>${escape(item.title)}</strong><span class="tile-meta"><span class="detail-tag">${escape(item.kind)}</span></span><small class="feels-why">${escape(why)}</small></button>`).join('')}</div></section>` : ''}
+    ${similar.length ? `<section class="detail-similar"><header><h2>Similar to</h2></header>
+      <div class="organize-grid feels-grid">${similar.map(({ item, why }) => `<button type="button" class="organize-card" data-organize="open" data-value="${escape(item.id)}">${organizeArt(item)}<strong>${escape(item.title)}</strong><span class="tile-meta"><span class="detail-tag">${escape(item.kind)}</span></span></button>`).join('')}</div></section>` : ''}
   </div>`;
 }
 
