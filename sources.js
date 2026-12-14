@@ -272,8 +272,8 @@ captureViews.notion = notionCapture;
 function realSourceRows() {
   const brand = file => `<img src="onboarding-assets/brands/${file}" alt="">`;
   return [
-    sourceImportButton('pinterest', brand('pinterest.svg'), 'Pinterest', 'Your profile or any board'),
-    sourceImportButton('notion', brand('notion.svg'), 'Notion', 'Pages, notes and their images'),
+    sourceImportButton('pinterest', importIcons.pinterest, 'Pinterest', 'Your profile or any board'),
+    sourceImportButton('notion', importIcons.notion, 'Notion', 'Pages, notes and their images'),
   ].join('');
 }
 

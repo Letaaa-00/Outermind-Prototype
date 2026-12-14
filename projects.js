@@ -37,7 +37,7 @@ function samplesPanelHtml(board, term) {
   const items = allSamples().filter(s => !term || [s.w, s.row, s.ref.title].join(' ').toLowerCase().includes(term));
   return items.map(s => `<button type="button" class="cvs-item${placed.has(s.key) ? ' is-placed' : ''}" data-cvs="place-sample" data-sample-key="${escape(s.key)}" draggable="${!placed.has(s.key)}" title="${escape(s.w)} from ${escape(s.ref.title)}">
       <span class="cvs-thumb">${sampleCrop(s)}</span><span class="cvs-item-text"><strong>${escape(s.w)}</strong><small>${escape(s.row)} · ${escape(s.ref.title)}</small></span></button>`).join('')
-    || '<p class="cvs-none">No samples yet. Open a reference, tap a trait and mark where it is, or use “Sample a part”.</p>';
+    || '<p class="cvs-none">No samples yet. Open a reference, tap a trait and mark where it is, or use “Sample”.</p>';
 }
 
 // The agent brief lists what to take from each sample (called by library-canvas.js).

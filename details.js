@@ -260,7 +260,7 @@ function similarRefs(ref) {
     const sharedColours = theirs.filter(t => t.c && chroma(t.c) > 12 && colours.some(c => deltaE(c.c, t.c) < 14)).map(t => t.w);
     const score = shared.reduce((sum, t) => sum + (rowWeight[t.row] || 1), 0) + sharedColours.length * 1.2 + (item.kind === ref.kind ? 0.5 : 0);
     shared.sort((a, b) => (rowWeight[b.row] || 1) - (rowWeight[a.row] || 1));
-    const why = shared.length ? 'Same ' + [...new Set(shared.map(t => t.w))].slice(0, 2).join(', ') + (sharedColours.length ? ', close colours' : '') : sharedColours.length ? 'Close colours: ' + [...new Set(sharedColours)].slice(0, 2).join(', ') : '';
+    const why = shared.length ? shared[0].w : sharedColours.length ? sharedColours[0] : '';
     return { item, score, why };
   }).filter(x => x.score >= 2 && x.why).sort((a, b) => b.score - a.score).slice(0, 4);
 }
@@ -400,14 +400,14 @@ function organizeDetail(ref) {
   if (sideTab.refId !== ref.id) sideTab = { refId: ref.id, tab: 'traits' };
   const onGoes = sideTab.tab === 'goes';
   return `<div class="organize-detail detail-page reference-detail">
-    <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>${organizeButton('Edit reference', 'edit-reference')}</div>
+    <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>All</span></button><span class="detail-bar-actions">${organizeButton('How it reads', 'reading')}${organizeButton('Edit reference', 'edit-reference')}</span></div>
     <div class="detail-grid reference-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
       <div class="detail-media">${ref.photo && ref.kind !== 'Writing' ? `<div class="image-views" role="group" aria-label="Image view"><button type="button" data-area-view="image" aria-pressed="${!(samplesOnImage && samplingFor === ref.id)}">Image</button><button type="button" data-area-view="samples" aria-pressed="${samplesOnImage && samplingFor === ref.id}">Samples on image</button></div>` : ''}${detailMedia(ref, preview)}
         ${ref.photo && ref.kind !== 'Writing' ? samplesStrip(ref) + colourBlock(ref) : ''}</div>
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
         <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
-          ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
+          ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
         <div class="image-views side-tabs" role="group" aria-label="Details"><button type="button" data-side-tab="traits" aria-pressed="${onGoes ? 'false' : 'true'}">Traits</button><button type="button" data-side-tab="goes" aria-pressed="${onGoes ? 'true' : 'false'}">Where it goes</button></div>
         ${onGoes ? `
@@ -433,7 +433,7 @@ function organizeDetail(ref) {
       </aside>
     </div>
     ${similar.length ? `<section class="detail-similar"><header><h2>Similar to</h2></header>
-      <div class="organize-grid feels-grid">${similar.map(({ item, why }) => `<button type="button" class="organize-card" data-organize="open" data-value="${escape(item.id)}">${organizeArt(item)}<strong>${escape(item.title)}</strong><span class="tile-meta"><span class="detail-tag">${escape(item.kind)}</span></span></button>`).join('')}</div></section>` : ''}
+      <div class="organize-grid feels-grid">${similar.map(({ item, why }) => `<button type="button" class="organize-card" data-organize="open" data-value="${escape(item.id)}">${organizeArt(item)}<strong>${escape(item.title)}</strong><span class="tile-meta"><span class="detail-tag">${escape(why)}</span></span></button>`).join('')}</div></section>` : ''}
   </div>`;
 }
 

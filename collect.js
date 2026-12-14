@@ -168,10 +168,15 @@ const sourceBrands = {
 const sourceDescriptions = {
   Mobbin:'Saved screens and flows', Pinterest:'Saved pins and boards', Figma:'Saved frames and files',
   Notion:'Saved pages and notes', GitHub:'Saved repositories, issues, and pull requests',
-  Behance:'Saved creative projects', Linear:'Saved issues and projects', 'Are.na':'Saved blocks and channels'
+  Behance:'Saved creative projects', Instagram:'Saved posts and collections', Linear:'Saved issues and projects', 'Are.na':'Saved blocks and channels'
 };
 const notionIdeationPage = 'https://app.notion.com/p/120606c289e5806882d1cf9175be05b0';
 const sourceSamples = {
+  Instagram: [
+    ['Saved', 'Saved posts', 'Hand-lettered shop sign', 'Saved post', 'Sample saved post for the workspace.', 'Photography'],
+    ['Saved', 'Saved posts', 'Packaging details', 'Saved post', 'Sample saved post for the workspace.', 'Photography'],
+    ['Collections', 'Type and signage', 'Painted storefront lettering', 'Saved collection', 'Sample saved post for the workspace.', 'Photography']
+  ],
   GitHub: [
     ['Repositories', 'Craft market', 'Market storefront', 'Craft Market Studio', 'Reference architecture for the storefront prototype.', 'Code'],
     ['Repositories', 'UI patterns', 'Accessible checkout examples', 'Design Engineering', 'Patterns for validation and keyboard navigation.', 'Code'],
@@ -219,6 +224,8 @@ const sourceSamples = {
 };
 
 function sourceIcon(name) {
+  const line = {Pinterest:'pinterest', Notion:'notion', Mobbin:'grid', Instagram:'instagram'}[name];
+  if (line && typeof importIcons !== 'undefined') return importIcons[line];
   const file = Object.hasOwn(sourceBrands, name) ? sourceBrands[name] : null;
   return file ? `<img src="onboarding-assets/brands/${file}" alt="">` : '<span aria-hidden="true">◇</span>';
 }
@@ -530,7 +537,10 @@ const importIcons = {
   grid: importIcon('<rect x="3.5" y="3.5" width="5" height="5" rx="1"/><rect x="11.5" y="3.5" width="5" height="5" rx="1"/><rect x="3.5" y="11.5" width="5" height="5" rx="1"/><rect x="11.5" y="11.5" width="5" height="5" rx="1"/>'),
   quote: importIcon('<path d="M4 15.5V11a4 4 0 0 1 4-4M11 15.5V11a4 4 0 0 1 4-4"/>'),
   note: importIcon('<path d="M4.5 5.5h11M4.5 10h11M4.5 14.5h7"/>'),
-  plus: importIcon('<path d="M10 4.5v11M4.5 10h11"/>')
+  plus: importIcon('<path d="M10 4.5v11M4.5 10h11"/>'),
+  pinterest: importIcon('<circle cx="10" cy="10" r="6.5"/><path d="M9.2 14.8l1.5-6M8 11.4c-.7-1.9.4-3.7 2.3-3.7 1.6 0 2.5 1.1 2.2 2.6-.2 1.2-1 2-1.9 1.8"/>'),
+  instagram: importIcon('<rect x="3.5" y="3.5" width="13" height="13" rx="4"/><circle cx="10" cy="10" r="3"/><circle cx="13.8" cy="6.2" r=".4"/>'),
+  notion: importIcon('<rect x="3.5" y="3.5" width="13" height="13" rx="2"/><path d="M7.5 13.5v-7l5 7v-7"/>')
 };
 
 function importStart() {
@@ -538,7 +548,7 @@ function importStart() {
   const agent = setup.agents.find(name => name.toLowerCase() === 'codex') || setup.agents[0];
   // Pinterest and Notion are real imports (sources.js), so their demo rows are left out.
   const realSources = typeof realSourceRows === 'function' ? ['pinterest', 'notion'] : [];
-  const sources = [...new Map(setup.sources.filter(name => !realSources.includes(name.toLowerCase())).map(name => [name.toLowerCase(), name])).values()];
+  const sources = [...new Map([...(setup.sources.some(isMobbin) ? [] : ['Mobbin']), ...setup.sources, 'Instagram'].filter(name => !realSources.includes(name.toLowerCase())).map(name => [name.toLowerCase(), name])).values()];
   const connected = sources.map((provider, index) => {
     const {name} = sourceLibrary(provider);
     const description = Object.hasOwn(sourceDescriptions, name) ? sourceDescriptions[name] : 'Saved items and collections';
@@ -554,22 +564,14 @@ function importStart() {
     <div class="import-section-heading"><h1 id="import-title" tabindex="-1">Import</h1>${button('+ Add source', 'add-import-source')}</div>
     <section class="import-group" aria-labelledby="connected-import-title">
       <div class="import-section-heading"><h2 id="connected-import-title">Connected sources</h2></div>
-      <div class="connected-source-grid">${typeof realSourceRows === 'function' ? realSourceRows() : ''}${connected || sourceImportButton('source', sourceIcon('Mobbin'), 'Mobbin demo', 'Browse sample collections', 'Mobbin', true)}</div>
+      <div class="connected-source-grid">${typeof realSourceRows === 'function' ? realSourceRows() : ''}${connected || sourceImportButton('source', sourceIcon('Mobbin'), 'Mobbin', 'Saved screens and flows', 'Mobbin', true)}</div>
     </section>
     ${typeof syncedSourceList === 'function' ? syncedSourceList() : ''}
     <section class="import-group" aria-labelledby="import-methods-title">
       <h2 id="import-methods-title" tabindex="-1">Other ways to import</h2>
       <div id="import-method-options" class="connected-source-grid">${methods.map(([mode, icon, name, description, provider]) => sourceImportButton(mode, icon, name, description, provider)).join('')}</div>
-      <details><summary>More import methods</summary><div class="import-options">
-        ${importChoice('browser',importIcons.browser,'Browser capture','Preview a browser extension capture.')}
-        ${importChoice('figma',importIcons.figma,'Figma plugin','Capture selected frames.')}
-        ${sources.some(isMobbin) || !sources.length ? '' : importChoice('source',importIcons.grid,'Mobbin demo','Browse sample collections.','Mobbin')}
-        ${importChoice('article',importIcons.quote,'Article quote','Save a passage with attribution.')}
-        ${importChoice('notes',importIcons.note,'Class notes','Link a note to saved references.')}
-        <button type="button" data-action="manual-reference"><span aria-hidden="true">${importIcons.plus}</span><strong>Manual entry</strong></button>
-      </div></details>
     </section>
-    ${importTutorialStep === 0 ? '<p class="import-replay"><button type="button" data-import-shortcut="replay">Replay import tutorial</button></p>' : ''}</section>`;
+</section>`;
 }
 
 function sourceImportButton(mode, icon, name, description, provider = '', firstSource = false) {
