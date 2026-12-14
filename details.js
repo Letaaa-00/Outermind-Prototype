@@ -356,7 +356,7 @@ function organizeDetail(ref) {
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
         <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
-          ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
+          ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
         <section class="detail-section trait-section">${showing ? `<header class="organize-heading-row"><small>Showing “${escape(showing.w)}” on the image</small></header>` : ''}
           ${traitsBlock(ref)}</section>

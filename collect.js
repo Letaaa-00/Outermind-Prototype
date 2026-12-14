@@ -569,7 +569,7 @@ function importStart() {
         <button type="button" data-action="manual-reference"><span aria-hidden="true">${importIcons.plus}</span><strong>Manual entry</strong></button>
       </div></details>
     </section>
-    ${importTutorialStep === 0 ? '<p class="import-replay"><button type="button" data-import-shortcut="replay">Replay import tutorial</button></p>' : ''}</section>`;
+</section>`;
 }
 
 function sourceImportButton(mode, icon, name, description, provider = '', firstSource = false) {
