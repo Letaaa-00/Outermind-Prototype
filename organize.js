@@ -617,11 +617,7 @@ document.addEventListener('click', event => {
         if (saved) show('Reference added to the project.');
         return saved;
       });
-    case 'reference-canvas': {
-      moduleView = 'Canvas';
-      go('Modules');
-      return addReferencesToCanvas([ref.id]);
-    }
+    case 'reference-canvas': return openReferenceInCanvas(ref);
     case 'operation':
     case 'domain': {
       const index = action === 'operation' ? 0 : 1;

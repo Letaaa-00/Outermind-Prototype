@@ -517,6 +517,7 @@ document.addEventListener('click',event=>{
     }
     case 'module': resetOrganizeBrowse(); moduleView = 'Module'; return go('Modules', value);
     case 'module-view':
+      if (value === 'Canvas' && moduleView !== 'Canvas') showCanvasIndex();
       moduleView = value;
       resetCanvasInteraction();
       render();

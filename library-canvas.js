@@ -4,18 +4,18 @@
 // Pan and zoom, drag references in from the Library panel, draw arrows from one to
 // another, add plain text, tidy into a grid. Everything saves as you go.
 //
-// Data (db.canvases[key]): {v:2, nodes:[{id, x, y, refId, w} | {id, x, y, note, plain:true}],
+// Data (db.canvases[key]): {v:3, nodes:[{id, x, y, refId, w} | {id, x, y, note, plain:true}],
 //   links:[{id, from, to, label}], view:{x, y, z}}. Older boards are upgraded on open.
 
-const CVS_MIN_ZOOM = .25, CVS_MAX_ZOOM = 2, CVS_CARD_W = 200;
+const CVS_MIN_ZOOM = .25, CVS_MAX_ZOOM = 2, CVS_CARD_W = 280;
 
 // Kept for other files that still look these up.
 let canvasShelfOpen = false, canvasDraft = '', canvasConnecting = false, canvasExpanded = false;
 function sizeCanvasComposer() {}
 function filterCanvasShelf() {}
 
-const canvasScope = () => activeModule || 'library';
-const canvasKey = () => canvasScope();
+let canvasBoardKey = ''; // the open board; empty shows the list of boards
+const canvasKey = () => canvasBoardKey;
 const currentCanvas = () => db.canvases?.[canvasKey()] || {nodes:[], links:[]};
 const cvsIcon = d => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
@@ -23,6 +23,7 @@ let cvs = null; // the board that is on screen right now
 let cvsPendingFocus = '';
 
 function closeCanvasTools() { cvs = null; }
+function showCanvasIndex() { canvasBoardKey = ''; cvs = null; }
 function resetCanvasInteraction() { if (cvs) { cvs.sel.clear(); cvs.selEdge = ''; cvs.tool = 'select'; } }
 
 function visibleCanvasNodes(board) {
@@ -51,13 +52,14 @@ function focusCanvasNode(id) {
 /* ── Board data ─────────────────────────────────────────────────────────── */
 
 function cvsUpgrade(board) {
-  if (board.v === 2) return board;
-  // Boards from the old canvas used 174px cards on a tight grid; give them room.
-  return {...board, v:2, links:board.links || [], nodes:(board.nodes || []).map(node => ({...node, x:Math.round(node.x * 1.5), y:Math.round(node.y * 1.5), ...(node.refId ? {w:CVS_CARD_W} : {})}))};
+  if (board.v === 3) return board;
+  // Older boards used smaller cards on a tighter grid; give the bigger cards room.
+  const scale = board.v === 2 ? 1.4 : 2;
+  return {...board, v:3, links:board.links || [], nodes:(board.nodes || []).map(node => ({...node, x:Math.round(node.x * scale), y:Math.round(node.y * scale), ...(node.refId ? {w:(node.w && node.w !== 200) ? node.w : CVS_CARD_W} : {})}))};
 }
 
 function cvsPersist(next, {history = true} = {}) {
-  if (history) { cvs.history.push(cvs.board); if (cvs.history.length > 60) cvs.history.shift(); }
+  if (history) { cvs.history.push(cvs.board); if (cvs.history.length > 60) cvs.history.shift(); next = {...next, updatedAt:Date.now()}; }
   cvs.board = next;
   const previous = db.canvases;
   db.canvases = {...previous, [cvs.key]:next};
@@ -69,7 +71,7 @@ function cvsEstimateHeight(node) {
   const ref = db.refs.find(item => item.id === node.refId);
   const w = node.w || CVS_CARD_W;
   const size = ref?.photo ? photoSizes.get(ref.photo) : null;
-  return Math.round((size ? w * size[1] / size[0] : w * .75) + 52);
+  return Math.round((size ? w * size[1] / size[0] : w * .75) + 60);
 }
 
 function cvsFreeSpot(board, near, w = CVS_CARD_W, h = 230) {
@@ -77,13 +79,15 @@ function cvsFreeSpot(board, near, w = CVS_CARD_W, h = 230) {
     const el = cvs?.nodeEls?.get(node.id);
     return {x:node.x, y:node.y, w:el?.offsetWidth || node.w || CVS_CARD_W, h:el?.offsetHeight || (node.refId ? cvsEstimateHeight(node) : 40)};
   });
-  const hit = (x, y) => taken.some(box => x < box.x + box.w + 24 && x + w + 24 > box.x && y < box.y + box.h + 24 && y + h + 24 > box.y);
-  for (let ring = 0; ring < 30; ring++) {
-    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) {
-      if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
-      const x = Math.round(near.x + i * (w + 40)), y = Math.round(near.y + j * (Math.max(h, 160) * .8 + 40));
-      if (!hit(x, y)) return {x, y};
-    }
+  const hit = (x, y) => taken.some(box => x < box.x + box.w + 32 && x + w + 32 > box.x && y < box.y + box.h + 32 && y + h + 32 > box.y);
+  // Nearest free spot, preferring to sit beside what is already there rather than above or below it.
+  const stepX = w + 48, stepY = Math.max(h, 200) + 48;
+  const slots = [];
+  for (let i = -6; i <= 6; i++) for (let j = -3; j <= 3; j++) slots.push([i, j, Math.abs(j) * 2.4 + Math.abs(i) + (i < 0 ? .3 : 0)]);
+  slots.sort((p, q) => p[2] - q[2]);
+  for (const [i, j] of slots) {
+    const x = Math.round(near.x + i * stepX), y = Math.round(near.y + j * stepY);
+    if (!hit(x, y)) return {x, y};
   }
   return near;
 }
@@ -91,7 +95,7 @@ function cvsFreeSpot(board, near, w = CVS_CARD_W, h = 230) {
 function cvsViewCenter() {
   if (!cvs?.stage?.isConnected) { const view = currentCanvas().view; return view ? {x:(380 - view.x) / view.z, y:(260 - view.y) / view.z} : {x:240, y:160}; }
   const rect = cvs.stage.getBoundingClientRect();
-  return {x:(rect.width / 2 - cvs.view.x) / cvs.view.z - CVS_CARD_W / 2, y:(rect.height / 2 - cvs.view.y) / cvs.view.z - 110};
+  return {x:(rect.width / 2 - cvs.view.x) / cvs.view.z - CVS_CARD_W / 2, y:(rect.height / 2 - cvs.view.y) / cvs.view.z - 140};
 }
 
 // Put references on the board. With a point, a single reference lands there; otherwise
@@ -99,6 +103,7 @@ function cvsViewCenter() {
 function addReferencesToCanvas(refIds, position = null) {
   const live = cvs?.root?.isConnected;
   const board = live ? cvs.board : cvsUpgrade(currentCanvas());
+  if (!live && !canvasKey()) return false;
   const onBoard = new Set(board.nodes.map(node => node.refId));
   const ids = [...new Set(refIds)].filter(id => !onBoard.has(id) && db.refs.some(ref => ref.id === id));
   if (!ids.length) return true;
@@ -110,8 +115,8 @@ function addReferencesToCanvas(refIds, position = null) {
     const spot = position && ids.length === 1 ? position : cvsFreeSpot({...board, nodes}, {x:center.x, y:center.y}, CVS_CARD_W, cvsEstimateHeight(fresh));
     nodes.push({...fresh, x:Math.round(spot.x), y:Math.round(spot.y)});
   });
-  const next = {...board, v:2, nodes, links:board.links || []};
-  if (saved) { cvsPersist(next); cvsRenderAll(); cvs.sel = new Set(nodes.slice(-ids.length).map(node => node.id)); cvsPaintSelection(); }
+  const next = {...board, v:3, nodes, links:board.links || []};
+  if (saved) { cvsPersist(next); cvsRenderAll(); cvs.sel = new Set([nodes.at(-1).id]); cvsPaintSelection(); }
   else { const previous = db.canvases; db.canvases = {...previous, [canvasKey()]:next}; if (!save()) db.canvases = previous; cvsPendingFocus = nodes.at(-1).id; }
   if (typeof onOrganizeCanvasAction === 'function') onOrganizeCanvasAction('add');
   return true;
@@ -119,7 +124,110 @@ function addReferencesToCanvas(refIds, position = null) {
 
 /* ── Markup ─────────────────────────────────────────────────────────────── */
 
+/* ── Boards: named, independent, listed on the Canvas tab ───────────────── */
+
+const cvsBoardTitle = (key, board) => board.title || (key === 'library' ? 'Library board' : (workspaceModules[key]?.[0] ? workspaceModules[key][0] + ' board' : 'Untitled board'));
+
+// Every saved board (not the saved Knowledge Links), newest first. Boards from the old
+// per-module canvases appear too, once they hold something.
+function cvsBoardList() {
+  return Object.entries(db.canvases || {})
+    .filter(([key, board]) => !key.includes(':logic:') && (key.startsWith('board:') || board.nodes?.length))
+    .map(([key, board]) => ({key, board, title:cvsBoardTitle(key, board), nodes:visibleCanvasNodes({nodes:board.nodes || []}), updated:board.updatedAt || board.createdAt || 0}))
+    .sort((a, b) => b.updated - a.updated);
+}
+
+function cvsCreateBoard(title = 'Untitled board') {
+  const key = 'board:' + uid();
+  const previous = db.canvases;
+  db.canvases = {...previous, [key]:{v:3, title, nodes:[], links:[], createdAt:Date.now(), updatedAt:Date.now()}};
+  if (!save()) { db.canvases = previous; return ''; }
+  return key;
+}
+
+function cvsAgo(time) {
+  if (!time) return '';
+  const days = Math.floor((Date.now() - time) / 864e5);
+  return days < 1 ? 'today' : days === 1 ? 'yesterday' : days < 30 ? days + ' days ago' : new Date(time).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+}
+
+function cvsIndex() {
+  const boards = cvsBoardList();
+  const cards = boards.map(({key, title, nodes, board, updated}) => {
+    const covers = nodes.filter(node => node.refId).slice(0, 4).map(node => db.refs.find(ref => ref.id === node.refId)).filter(Boolean);
+    const count = nodes.filter(node => node.refId).length;
+    const links = (board.links || []).length;
+    return `<button type="button" class="cvs-board-card" data-cvsnav="open" data-key="${escape(key)}">
+      <span class="cvs-cover cvs-cover-${Math.max(1, Math.min(4, covers.length))}">${covers.length ? covers.map(ref => `<span>${organizeArt(ref)}</span>`).join('') : '<em>Empty board</em>'}</span>
+      <strong>${escape(title)}</strong>
+      <small>${count} ${count === 1 ? 'reference' : 'references'}${links ? ` · ${links} ${links === 1 ? 'link' : 'links'}` : ''}${updated ? ` · ${cvsAgo(updated)}` : ''}</small></button>`;
+  }).join('');
+  return `<section class="cvs-index" aria-label="Boards">
+    <div class="cvs-index-head"><div><h2>Boards</h2><p>A board is a space to lay out references and link them together. Make one for a project, a theme or an idea.</p></div></div>
+    <div class="cvs-grid">${cards}<button type="button" class="cvs-board-card cvs-new" data-cvsnav="new"><span class="cvs-cover cvs-cover-new" aria-hidden="true">${cvsIcon('<path d="M8 3.5v9M3.5 8h9"/>')}</span><strong>New board</strong><small>Start from a blank canvas</small></button></div>
+  </section>`;
+}
+
+const cvsBackArrow = '<svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg>';
+
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-cvsnav]');
+  if (!control || $('om-workspace').hidden) return;
+  const action = control.dataset.cvsnav;
+  if (action === 'open') { canvasBoardKey = control.dataset.key; cvs = null; render(); }
+  else if (action === 'new') { const key = cvsCreateBoard(); if (key) { canvasBoardKey = key; cvs = null; render(); setTimeout(() => $('main').querySelector('.cvs-title')?.select(), 60); } }
+  else if (action === 'back') { showCanvasIndex(); render(); }
+  else if (action === 'delete') {
+    const board = db.canvases?.[canvasBoardKey];
+    if (!board) return;
+    const key = canvasBoardKey;
+    dialog(`<div class="stack"><h2>Delete this board?</h2><p class="cvs-confirm">“${escape(cvsBoardTitle(key, board))}” and its arrows will be removed. Your references stay in the Library.</p>
+      <div class="row right"><button type="button" data-close>Cancel</button><button class="primary danger-fill">Delete board</button></div></div>`, () => {
+      const next = {...db.canvases}; delete next[key];
+      const previous = db.canvases; db.canvases = next;
+      if (!save()) { db.canvases = previous; return false; }
+      showCanvasIndex(); render();
+      return true;
+    });
+  }
+});
+
+document.addEventListener('change', event => {
+  const input = event.target.closest?.('.cvs-title');
+  if (!input || !cvs) return;
+  const title = input.value.trim() || 'Untitled board';
+  input.value = title;
+  cvsPersist({...cvs.board, title}, {history:false});
+});
+document.addEventListener('keydown', event => {
+  if (event.target.classList?.contains('cvs-title') && (event.key === 'Enter' || event.key === 'Escape')) { event.preventDefault(); event.target.blur(); }
+});
+
+// "Open in canvas" from a reference: pick the board to put it on.
+function openReferenceInCanvas(ref) {
+  const go_ = key => { if (!key) return; canvasBoardKey = key; cvs = null; moduleView = 'Canvas'; go('Modules'); addReferencesToCanvas([ref.id]); };
+  const boards = cvsBoardList();
+  if (!boards.length) return go_(cvsCreateBoard());
+  dialog(`<div class="stack"><h2>Add to a board</h2><div class="cvs-pick">${boards.map(({key, title, nodes}) =>
+    `<button type="button" data-pick="${escape(key)}"><strong>${escape(title)}</strong><small>${nodes.filter(node => node.refId).length} references</small></button>`).join('')}
+    <button type="button" data-pick="new" class="cvs-pick-new">${cvsIcon('<path d="M8 3.5v9M3.5 8h9"/>')}<strong>New board</strong></button></div>
+    <div class="row right"><button type="button" data-close>Cancel</button></div></div>`);
+  $('form').querySelectorAll('[data-pick]').forEach(button => button.onclick = () => { $('dialog').close(); go_(button.dataset.pick === 'new' ? cvsCreateBoard() : button.dataset.pick); });
+}
+
 function libraryCanvas() {
+  const board = db.canvases?.[canvasBoardKey];
+  if (!canvasBoardKey || !board) { canvasBoardKey = ''; return cvsIndex(); }
+  const count = visibleCanvasNodes(board).filter(node => node.refId).length;
+  return `<div class="cvs-head">
+      <button type="button" class="back-link" data-cvsnav="back">${cvsBackArrow}<span>Boards</span></button>
+      <input class="cvs-title" value="${escape(cvsBoardTitle(canvasBoardKey, board))}" maxlength="60" aria-label="Board name" spellcheck="false">
+      <span class="cvs-count">${count} ${count === 1 ? 'reference' : 'references'}</span>
+      <button type="button" class="cvs-quiet" data-cvsnav="delete">Delete board</button>
+    </div>${cvsBoard()}`;
+}
+
+function cvsBoard() {
   queueMicrotask(cvsMount);
   const tool = (name, label, key, icon) => `<button type="button" data-cvs="tool:${name}" id="board-${name}" aria-pressed="false" aria-label="${label} (${key})" title="${label} (${key})">${cvsIcon(icon)}</button>`;
   return `<section class="cvs" id="cvs" aria-label="Reference canvas" tabindex="-1">
@@ -318,9 +426,9 @@ function cvsFit(quiet = false) {
   if (!nodes.length) { cvs.view = {x:60, y:60, z:1}; return cvsApplyView(); }
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   for (const node of nodes) { const b = cvsNodeBox(node.id); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); }
-  const pad = 90, left = cvs.panelOpen ? 290 : 0, bottom = 70;
+  const pad = 90, left = cvs.panelOpen ? 330 : 0, bottom = 90;
   const aw = rect.width - left, ah = rect.height - bottom;
-  const z = Math.min(1, Math.max(CVS_MIN_ZOOM, Math.min((aw - pad * 2) / (x2 - x1), (ah - pad * 2) / (y2 - y1))));
+  const z = Math.min(1, Math.max(.4, Math.min((aw - pad * 2) / (x2 - x1), (ah - pad * 2) / (y2 - y1))));
   cvs.view = {z, x:left + (aw - (x2 - x1) * z) / 2 - x1 * z, y:(ah - (y2 - y1) * z) / 2 - y1 * z};
   cvsApplyView();
 }
@@ -357,6 +465,9 @@ function cvsSyncChrome() {
   hint.textContent = cvsHints[cvs.tool] || '';
   hint.hidden = !cvsHints[cvs.tool];
   canvasShelfOpen = cvs.panelOpen;
+  const count = visibleCanvasNodes(cvs.board).filter(node => node.refId).length;
+  const label = document.querySelector('.cvs-count');
+  if (label) label.textContent = count + (count === 1 ? ' reference' : ' references');
 }
 
 function cvsRenderPanel() {
@@ -576,7 +687,7 @@ function cvsBind() {
       else if (!cvs.sel.has(id)) { cvs.sel = new Set([id]); cvs.selEdge = ''; }
       cvsPaintSelection();
       const origins = new Map([...cvs.sel].map(sid => [sid, {x:cvsNode(sid).x, y:cvsNode(sid).y}]));
-      cvs.drag = {...base, type:'move', origins, at:point};
+      cvs.drag = {...base, type:'move', origins, at:point, only:!event.shiftKey && cvs.sel.size > 1 ? id : ''};
     } else if (edgeEl) {
       cvs.sel = new Set(); cvs.selEdge = edgeEl.dataset.edge || edgeEl.closest('.cvs-edge')?.dataset.edge || '';
       cvsPaintSelection();
@@ -656,6 +767,9 @@ function cvsBind() {
       });
       cvsPersist({...cvs.board, nodes});
       cvsRenderEdges();
+    } else if (drag.type === 'move' && drag.only) {
+      // A plain click on one item of a group selects just that item.
+      cvs.sel = new Set([drag.only]); cvsPaintSelection();
     } else if (drag.type === 'resize' && drag.next) {
       cvsPersist({...cvs.board, nodes:cvs.board.nodes.map(node => node.id === drag.id ? {...node, w:drag.next} : node)});
       cvsRenderEdges();
