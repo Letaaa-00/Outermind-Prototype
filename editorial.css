@@ -600,3 +600,22 @@ body.standalone #om-workspace #dialog .row.right button.primary { background: va
 body.standalone #om-workspace #dialog #formError { color: #a33; font-size: 12px; min-height: 0; }
 body.standalone #om-workspace #main .organize-card { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
 body.standalone #om-workspace #dialog, body.standalone #om-workspace #dialog:focus-visible { outline: 0; }
+
+/* Tags (a reference can carry several: Brand, Typeface, ...) and the in-place note */
+body.standalone #om-workspace .detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+body.standalone #om-workspace .detail-section .detail-tags .detail-tag {
+  font-family: var(--om-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; line-height: 1;
+  padding: 7px 10px 6px; border: 1px solid var(--ed-line-2); border-radius: 4px; background: transparent; color: var(--ed-ink); cursor: pointer;
+}
+body.standalone #om-workspace .detail-section .detail-tags .detail-tag:hover { border-color: var(--ed-ink); background: none; color: var(--ed-ink); }
+body.standalone #om-workspace .detail-note {
+  width: 100%; box-sizing: border-box; display: block; min-height: 22px; padding: 0; margin: 0; border: 0; background: transparent; resize: none;
+  font: inherit; font-size: 13.5px; line-height: 1.5; color: var(--ed-ink); field-sizing: content; box-shadow: none; border-radius: 0;
+}
+body.standalone #om-workspace .detail-note::placeholder { color: var(--ed-muted); }
+body.standalone #om-workspace .detail-note:focus-visible { outline: 0; box-shadow: 0 1px 0 var(--ed-ink); }
+
+/* One control height: every button, including dark primaries, is 32px tall. */
+body.standalone #om-workspace button.primary,
+body.standalone #om-workspace .detail-actions > button,
+body.standalone #om-workspace #dialog .row.right button { min-height: 32px; height: 32px; padding-top: 0; padding-bottom: 0; line-height: 1; }

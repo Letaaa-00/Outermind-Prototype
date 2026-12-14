@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const kinds = ['Palette', 'Layout', 'Type', 'Motion', 'Texture', 'Pattern', 'Image', 'Interface', 'Flow', 'Research', 'Ideation', 'Note', 'Illustration', 'Code', 'Skill', 'Markdown', 'Writing', 'Photography', 'Print', 'Identity', 'Painting', 'Drawing'];
+const kinds = ['Palette', 'Layout', 'Type', 'Motion', 'Texture', 'Pattern', 'Image', 'Interface', 'Flow', 'Research', 'Ideation', 'Note', 'Illustration', 'Code', 'Skill', 'Markdown', 'Writing', 'Photography', 'Print', 'Identity', 'Painting', 'Drawing', 'Brand', 'Typeface', 'Color'];
 const workspaceModules = {
     flows: ['Interface Flows', 'Compare onboarding, navigation, and interaction patterns.'],
     references: ['Design References', 'Save screenshots, layouts, and visual inspiration.'],
