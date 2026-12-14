@@ -1,4 +1,15 @@
 (() => {
+  if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    // A local file or loopback URL cannot be opened by a second device.
+    window.outermindPhonePreviewReady = new Promise(resolve => loadPreviewSignal('phone-preview.local.js', () => {
+      const invite = document.getElementById('phone-invitation');
+      if (invite && window.outermindPhonePreviewUrl) {
+        invite.innerHTML = phoneCodeContent();
+        positionImportTutorial();
+      }
+      resolve();
+    }));
+  }
   if (location.protocol !== 'file:') return;
 
   const resumeKey = 'outermind-preview-resume';

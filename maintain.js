@@ -110,7 +110,7 @@ const maintain = (() => {
     return '<div class="mt-context" role="complementary" aria-label="Project details"><div class="mt-project-art">'+swatches(p)+'<span>'+escape(p.directionName)+'</span></div>'+
       '<h3>Project details</h3><dl>'+summary.map(([k,v])=>'<dt>'+k+'</dt><dd>'+escape(v)+'</dd>').join('')+
       '<dt>Codex access</dt><dd>'+receiptStatus(p)+' · '+(activeTicket(p)?'read only':'no access')+'</dd></dl>'+
-      button('prototype','Open in Codex')+'</div>';
+      (p.projectId?'<button type="button" data-proj="open" data-id="'+escape(p.projectId)+'">Open project</button>':button('prototype','Open in Codex'))+'</div>';
   }
   function status(p) {
     const closed=['closed','archived'].includes(p.status);

@@ -572,6 +572,7 @@
     desktop.hidden = true;
     workspace.hidden = false;
     go(page, module);
+    if (page === 'Modules' || page === 'Collect') void refreshPhoneInbox();
     const heading = document.querySelector('#main h1');
     if (heading) {
       heading.tabIndex = -1;
@@ -903,4 +904,8 @@
       launch();
     }
   });
+  if (new URLSearchParams(location.search).get('view') === 'library') {
+    previewWorkspace = !completed;
+    openWorkspace('Modules');
+  }
 })();

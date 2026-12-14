@@ -1,0 +1,69 @@
+/* First-run welcome (welcome.js). Alex's editorial tokens, set here because the
+   overlay sits outside #om-workspace. */
+#om-welcome {
+  --w-ground: #fdfcfe; --w-line: #ece9f1; --w-line-2: #dedae6; --w-ink: #24222b; --w-ink-2: #3d3a46; --w-muted: #6b6774; --w-matte: #f3f1f7;
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px;
+  background: rgba(42, 31, 74, .16); backdrop-filter: blur(3px);
+  font-family: "Aspekta", "Aspekta Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: var(--w-ink);
+  animation: om-welcome-in .28s ease-out;
+}
+#om-welcome.is-leaving { opacity: 0; transition: opacity .2s ease; }
+@keyframes om-welcome-in { from { opacity: 0; } }
+.welcome-shell { width: min(1180px, 100%); height: min(700px, calc(100dvh - 48px)); display: grid; grid-template-columns: 280px minmax(0, 1fr); border-radius: 12px; overflow: hidden; background: var(--w-ground); box-shadow: 0 30px 80px rgba(20, 10, 40, .25), 0 0 0 1px rgba(0, 0, 0, .06); }
+#om-welcome aside { display: flex; flex-direction: column; padding: 40px 30px; background: linear-gradient(180deg, #f5f2fb, #fbf5f1); border-right: 1px solid var(--w-line); }
+.welcome-brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 450; margin-bottom: 46px; }
+.welcome-brand img { width: 26px; height: 26px; border-radius: 7px; }
+.welcome-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.welcome-steps li { position: relative; padding-left: 16px; font-size: 14px; color: #a6a2ae; }
+.welcome-steps li.is-on { color: var(--w-ink); }
+.welcome-steps li.is-done { color: var(--w-ink-2); }
+.welcome-steps li.is-on::before { content: "▸"; position: absolute; left: 0; font-size: 11px; line-height: 20px; }
+.welcome-steps li.is-done::before { content: "✓"; position: absolute; left: -1px; font-size: 11px; line-height: 20px; color: var(--w-muted); }
+.welcome-foot { margin: auto 0 0; font-size: 12px; line-height: 1.5; color: var(--w-muted); }
+#om-welcome main { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 56px 64px 40px; overflow: auto; }
+#om-welcome h1 { margin: 0; font-size: 40px; font-weight: 300; line-height: 1.05; letter-spacing: -.04em; outline: 0; }
+.welcome-head { display: flex; justify-content: space-between; align-items: baseline; }
+.welcome-lead { margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.5; color: var(--w-muted); }
+#om-welcome button { font: inherit; cursor: pointer; }
+#om-welcome :is(.welcome-signin, .welcome-actions, .welcome-pinterest) button { height: 42px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--w-line-2); background: var(--w-ground); color: var(--w-ink); font-size: 14px; }
+#om-welcome :is(.welcome-signin, .welcome-actions, .welcome-pinterest) button:hover { border-color: var(--w-ink); }
+#om-welcome button.primary { background: var(--w-ink); border-color: var(--w-ink); color: var(--w-ground); }
+#om-welcome button.primary:hover { background: var(--w-ink-2); }
+#om-welcome button:focus-visible, #om-welcome input:focus-visible { outline: 2px solid var(--w-ink); outline-offset: 2px; }
+.welcome-signin { display: grid; gap: 12px; width: 360px; max-width: 100%; margin-top: 40px; }
+.welcome-fine { margin: 22px 0 0; font-size: 12px; color: var(--w-muted); }
+#om-welcome .welcome-link { border: 0; background: none; padding: 0; font-size: 13.5px; color: var(--w-muted); }
+#om-welcome .welcome-link:hover { color: var(--w-ink); }
+.welcome-how { flex: 1; min-height: 320px; width: 100%; margin: 24px 0 0 -64px; width: calc(100% + 64px); border: 0; background: transparent; }
+.welcome-actions { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 24px; }
+.welcome-sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 772px; margin-top: 28px; }
+#om-welcome .welcome-source { position: relative; display: grid; align-content: start; gap: 3px; height: 118px; padding: 14px; border: 1px solid var(--w-line); border-radius: 12px; background: #fff; text-align: left; color: var(--w-ink); }
+#om-welcome .welcome-source:hover, #om-welcome .welcome-source.is-on { border-color: var(--w-ink); }
+.welcome-source img, .welcome-glyph { width: 22px; height: 22px; margin-bottom: 8px; display: block; }
+.welcome-glyph { border: 1.5px solid var(--w-ink-2); border-radius: 5px; box-sizing: border-box; }
+.welcome-glyph.is-phone { width: 15px; border-radius: 4px; }
+.welcome-glyph.is-round { border-radius: 50%; }
+.welcome-glyph.is-file { border-radius: 3px 9px 3px 3px; }
+.welcome-source strong { font-size: 14px; font-weight: 400; }
+.welcome-source small { font-size: 11.5px; line-height: 1.35; color: var(--w-muted); padding-right: 4px; }
+.welcome-act { position: absolute; right: 12px; top: 12px; padding: 3px 9px; border: 1px solid var(--w-line-2); border-radius: 999px; font-size: 11.5px; color: var(--w-ink-2); }
+.welcome-pinterest { display: flex; gap: 10px; align-items: center; max-width: 772px; margin-top: 18px; }
+.welcome-pinterest img { width: 20px; height: 20px; }
+.welcome-pinterest input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--w-ink-2); border-radius: 10px; font: inherit; font-size: 13.5px; color: var(--w-ink); background: #fff; }
+body.welcome-open { overflow: hidden; }
+@media (max-width: 900px) {
+  .welcome-shell { grid-template-columns: 1fr; height: calc(100dvh - 24px); }
+  #om-welcome aside { display: none; }
+  #om-welcome main { padding: 32px 24px; }
+  .welcome-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .welcome-how { margin-left: -24px; width: calc(100% + 24px); }
+}
+@media (prefers-reduced-motion: reduce) { #om-welcome { animation: none; } }
+/* Undo the base stylesheet (style.css) inside the overlay. */
+#om-welcome main { margin: 0; max-width: none; width: auto; align-self: stretch; }
+#om-welcome aside { position: static; top: auto; height: auto; justify-content: flex-start; }
+#om-welcome button { font-weight: 400; }
+#om-welcome .welcome-pinterest input { width: auto; padding: 0 12px; background: #fff; color: var(--w-ink); border: 1px solid var(--w-ink-2); border-radius: 10px; }
+#om-welcome p { line-height: 1.5; }
+#om-welcome .welcome-actions .welcome-link { height: auto; padding: 0; border: 0; background: none; color: var(--w-muted); }
+#om-welcome .welcome-actions .welcome-link:hover { color: var(--w-ink); }
