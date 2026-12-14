@@ -876,3 +876,4 @@ body.standalone #om-workspace .source-mark img { width: 24px; height: 24px; }
 body.standalone #om-workspace #main .image-views button { font-size: 13.5px; }
 body.standalone #om-workspace .samples-strip header .muted { font-size: 12px; }
 body.standalone #om-workspace #main .sample-stage img { max-height: calc(100vh - 132px); }
+body.standalone #om-workspace .samples-strip header { flex-direction: row; align-items: baseline; justify-content: space-between; }
