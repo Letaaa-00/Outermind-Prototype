@@ -146,6 +146,11 @@ function organizeArt(ref, part = '') {
   if (['Layout','Interface','Motion'].includes(kind)) {
     return `<div class="organize-art preview-interface" aria-hidden="true"><div><i></i><b>${escape(ref.title)}</b><span></span><span></span><span></span></div></div>`;
   }
+  if (kind === 'Writing' && ref.text) {
+    const clean = ref.text.replace(/\s+/g, ' ').trim();
+    const pull = ref.pull || (clean.length > 220 ? clean.slice(0, 220).replace(/\s\S*$/, '') + '…' : clean);
+    return `<div class="organize-art preview-writing" aria-hidden="true"><p>${escape(pull)}</p></div>`;
+  }
   const excerpt = (ref.text || ref.reason || ref.source || '').replace(/^---[\s\S]*?---\s*/, '').replace(/^#.*\n+/, '').trim().slice(0,145);
   return `<div class="organize-art preview-document" aria-hidden="true"><div><small>${escape(kind || 'Reference')}</small><b>${escape(ref.title)}</b><p>${escape(excerpt)}</p></div></div>`;
 }
@@ -241,7 +246,7 @@ function organizeDetail(ref) {
       ${ref.prototypeId && maintain.get(ref.prototypeId)?'<div class="row"><button type="button" class="primary" data-preview-project="'+escape(ref.prototypeId)+'">Open prototype</button></div>':''}
       <div class="organize-note"><small>Your note</small><p>${escape(ref.reason || 'No note yet.')}</p></div>
       <div class="organize-note origin"><small>Where it’s from</small><p>${escape(ref.sourceContext || ref.credit || ref.source || 'No source recorded.')}</p>${collectSourceLink(ref.sourceUrl || ref.source)}</div>
-      ${ref.text ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName,'collect-download',ref.id) : ''}
+      ${ref.text ? (ref.kind === 'Writing' ? `<div class="reading-text">${ref.text.split(/\n\s*\n/).map(p => `<p>${escape(p.trim())}</p>`).join('')}</div>` : `<pre>${escape(ref.text)}</pre>`) : ''}${ref.fileName ? button('Download ' + ref.fileName,'collect-download',ref.id) : ''}
       <section class="stack"><header class="organize-heading-row"><h2>Design moves</h2>${organizeButton('+ Link a move','assign-move')}</header>
         ${ref.moves?.length ? `<div class="row">${ref.moves.map(name => organizeButton(name,'move-from-ref',name)).join('')}</div>` : '<p class="muted">No design moves linked.</p>'}</section>
     </div><div class="stack"><div class="organize-tabs" role="group" aria-label="Reference details">

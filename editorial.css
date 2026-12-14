@@ -105,8 +105,8 @@ body.standalone #om-workspace :is(.module-shelf, .design-shelf) .organize-card >
 body.standalone #om-workspace .organize-card .tile-meta { display: block; margin-top: -4px; font-size: 12px; line-height: 1.4; color: var(--ed-muted); }
 
 /* Primary action and quiet controls */
-body.standalone #om-workspace .library-tools [data-action="manual-reference"] { background: var(--ed-ink); font-weight: 400; border-radius: 999px; padding: 0 18px; }
-body.standalone #om-workspace .library-tools [data-action="manual-reference"]:hover { background: var(--ed-ink-2); }
+body.standalone #om-workspace [data-action="manual-reference"] { background: var(--ed-ink); font-weight: 400; border-radius: 999px; padding: 0 18px; }
+body.standalone #om-workspace [data-action="manual-reference"]:hover { background: var(--ed-ink-2); }
 body.standalone #om-workspace .organize-view-options summary { color: var(--ed-muted); }
 body.standalone #om-workspace .organize-view-options summary:hover { color: var(--ed-ink); }
 
@@ -239,11 +239,11 @@ body.standalone #library-mode-switch button {
 body.standalone #library-mode-switch button:hover { color: var(--ed-ink); background: none; }
 body.standalone #library-mode-switch button[aria-pressed="true"] { background: none; box-shadow: none; font-weight: 400; color: var(--ed-ink); border-bottom-color: var(--ed-ink); }
 
-body.standalone #om-workspace .library-tools [data-action="manual-reference"] {
+body.standalone #om-workspace [data-action="manual-reference"] {
   background: transparent; color: var(--ed-ink); border: 1px solid var(--ed-line-2); border-radius: 6px;
   height: 32px; padding: 0 14px; font-size: 13.5px; font-weight: 400; box-shadow: none;
 }
-body.standalone #om-workspace .library-tools [data-action="manual-reference"]:hover { background: #fff; border-color: var(--ed-ink); }
+body.standalone #om-workspace [data-action="manual-reference"]:hover { background: #fff; border-color: var(--ed-ink); }
 
 body.standalone #om-workspace .organize-view-options summary { list-style: none; font-size: 13.5px; padding: 0; }
 body.standalone #om-workspace .organize-view-options summary::-webkit-details-marker { display: none; }
@@ -402,7 +402,7 @@ body.standalone #library-mode-switch button,
 body.standalone #library-mode-switch button[aria-pressed="true"] { border-radius: 0; }
 body.standalone #library-mode-switch button { min-height: 32px; display: inline-flex; align-items: center; padding: 0; }
 body.standalone #om-workspace .kind-chip { border-radius: 6px; min-height: 28px; padding: 0 11px; display: inline-flex; align-items: center; }
-body.standalone #om-workspace .library-tools [data-action="manual-reference"],
+body.standalone #om-workspace [data-action="manual-reference"],
 body.standalone #om-workspace .organize-view-options summary { min-height: 32px; }
 
 
@@ -420,3 +420,79 @@ body.standalone #om-workspace .kind-filters .filters-options[open] > div {
   position: absolute; left: auto; right: 0; top: calc(100% + 6px); z-index: 3; width: 240px; min-width: 0; box-sizing: border-box;
   background: #fff; border: 1px solid var(--ed-line-2); border-radius: 6px; padding: 14px; box-shadow: 0 8px 24px #3c2d5a14;
 }
+
+/* Moved controls keep their look wherever they sit. */
+body.standalone #om-workspace .library-heading .header-add {
+  background: transparent; color: var(--ed-ink); border: 1px solid var(--ed-line-2); border-radius: 6px;
+  height: 32px; min-height: 32px; padding: 0 14px; font-size: 13.5px; font-weight: 400; box-shadow: none; align-self: center;
+}
+body.standalone #om-workspace .library-heading .header-add:hover { background: #fff; border-color: var(--ed-ink); }
+body.standalone #om-workspace .filters-options,
+body.standalone #om-workspace .filters-options[open] { border: 0; background: none; padding: 0; box-shadow: none; border-radius: 0; }
+body.standalone #om-workspace .filters-options > summary {
+  border: 0; background: none; padding: 0 2px; min-height: 28px; display: inline-flex; align-items: center;
+  font-size: 13.5px; color: var(--ed-muted); cursor: pointer; box-shadow: none; border-radius: 4px;
+}
+body.standalone #om-workspace .filters-options > summary:hover { color: var(--ed-ink); }
+
+
+/* ═══ One system across every page ═════════════════════════════════════════
+   Left edge: content starts at the same x on every page.
+   Section headings: 22 / 350, same as Library shelves.
+   Controls: 6px radius, 13.5 / 400, outline; dark fill only for the primary action.
+   Cards: 8px radius, hairline border, titles 14 / 500 (nothing above 500).
+   ═══════════════════════════════════════════════════════════════════════════ */
+body.standalone #om-workspace .import-start.import-directory { margin: 0; max-width: none; text-align: left; }
+body.standalone #om-workspace .import-directory .import-group h2,
+body.standalone #om-workspace .maintain h2 {
+  font-size: 22px; font-weight: 350; letter-spacing: -.025em; line-height: 1.2; color: var(--ed-ink);
+}
+body.standalone #om-workspace :is(.import-section-heading, .mt-heading) > button,
+body.standalone #om-workspace .import-directory .import-section-heading button {
+  height: 32px; padding: 0 14px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent;
+  color: var(--ed-ink); font-size: 13.5px; font-weight: 400; box-shadow: none;
+}
+body.standalone #om-workspace :is(.import-section-heading, .mt-heading) > button:hover { background: #fff; border-color: var(--ed-ink); }
+body.standalone #om-workspace .source-import-row > button,
+body.standalone #om-workspace .source-import-row .button,
+body.standalone #om-workspace .source-import-row [data-action] {
+  height: 28px; padding: 0 12px; border: 1px solid var(--ed-line-2); border-radius: 6px; background: transparent;
+  color: var(--ed-ink); font-size: 13.5px; font-weight: 400; box-shadow: none;
+}
+body.standalone #om-workspace .source-import-row { border-radius: 8px; border-color: var(--ed-line); background: transparent; }
+body.standalone #om-workspace .source-import-row:hover { background: #fff; border-color: var(--ed-line-2); }
+body.standalone #om-workspace .source-import-row strong { font-size: 14px; font-weight: 500; }
+body.standalone #om-workspace .source-import-row small { font-size: 12px; color: var(--ed-muted); }
+body.standalone #om-workspace .mt-project-card { border-radius: 8px; border-color: var(--ed-line); background: transparent; }
+body.standalone #om-workspace .mt-project-card:hover { background: #fff; border-color: var(--ed-line-2); }
+body.standalone #om-workspace .mt-project-card strong { font-size: 14px; font-weight: 500; letter-spacing: -.01em; }
+body.standalone #om-workspace .mt-project-card small,
+body.standalone #om-workspace .mt-project-card span { font-size: 12px; }
+body.standalone #om-workspace .maintain .mt-heading p, body.standalone #om-workspace .mt-main > p { font-size: 13.5px; color: var(--ed-muted); }
+body.standalone #om-workspace .source-import-label {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--ed-line-2); border-radius: 6px;
+  background: transparent; color: var(--ed-ink); font-size: 13.5px; font-weight: 400;
+}
+body.standalone #om-workspace .source-import-row:hover .source-import-label { border-color: var(--ed-ink); }
+body.standalone #om-workspace .maintain .mt-heading { margin-top: 0; }
+
+
+/* ═══ Writing: text references ═══════════════════════════════════════════════ */
+body.standalone #om-workspace .organize-art.preview-writing {
+  display: block; width: 100%; aspect-ratio: auto; min-height: 0; padding: 26px 24px 28px; background: #fff;
+  border: 1px solid var(--ed-line); border-radius: 8px;
+}
+body.standalone #om-workspace .preview-writing p {
+  margin: 0; font-size: 17px; line-height: 1.45; font-weight: 350; letter-spacing: -.012em; color: var(--ed-ink);
+  text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden;
+}
+body.standalone #om-workspace .preview-writing p::before { content: "\201C"; margin-right: 1px; color: var(--ed-muted); }
+body.standalone #om-workspace .preview-writing p::after { content: "\201D"; color: var(--ed-muted); }
+body.standalone #om-workspace .reading-text { max-width: 62ch; padding: 8px 0 24px; }
+body.standalone #om-workspace .reading-text p {
+  margin: 0 0 1.15em; font-size: 16px; line-height: 1.7; font-weight: 350; color: var(--ed-ink); text-wrap: pretty;
+}
+body.standalone #om-workspace .organize-detail-main > .organize-art.preview-writing { display: none; }
+body.standalone #om-workspace .library-heading .filters-options { flex: none; margin-right: -8px; }
+body.standalone #om-workspace .library-heading .filters-options > summary { min-height: 32px; }
+body.standalone #om-workspace .library-heading .filters-options[open] > div { right: auto; left: auto; transform: none; }

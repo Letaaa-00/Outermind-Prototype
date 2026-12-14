@@ -86,7 +86,7 @@
 
       // Kind filters.
       const oldBar = main.querySelector('.kind-filters');
-      const parked = oldBar?.querySelector('.organize-view-options');
+      const parked = main.querySelector('.library-heading .organize-view-options');
       if (parked && tools) { (tools.querySelector('.row') || tools).prepend(parked); parked.classList.remove('filters-options'); }
       oldBar?.remove();
       const kinds = new Map();
@@ -117,7 +117,7 @@
         const add = tools.querySelector('[data-action="manual-reference"]');
         const options = tools.querySelector('.organize-view-options');
         if (add && heading) { add.classList.add('header-add'); heading.append(add); }
-        if (options) { options.classList.add('filters-options'); bar.append(options); }
+        if (options && heading) { options.classList.add('filters-options'); (add || heading.lastElementChild).before(options); }
         tools.classList.add('is-folded');
       }
 

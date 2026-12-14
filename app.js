@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const kinds = ['Palette', 'Layout', 'Type', 'Motion', 'Texture', 'Pattern', 'Image', 'Interface', 'Flow', 'Research', 'Ideation', 'Note', 'Illustration', 'Code', 'Skill', 'Markdown'];
+const kinds = ['Palette', 'Layout', 'Type', 'Motion', 'Texture', 'Pattern', 'Image', 'Interface', 'Flow', 'Research', 'Ideation', 'Note', 'Illustration', 'Code', 'Skill', 'Markdown', 'Writing', 'Photography', 'Print', 'Identity', 'Painting', 'Drawing'];
 const workspaceModules = {
     flows: ['Interface Flows', 'Compare onboarding, navigation, and interaction patterns.'],
     references: ['Design References', 'Save screenshots, layouts, and visual inspiration.'],
@@ -350,7 +350,7 @@ function edit(ref = {}) {
     (ref.text ? '<pre>' + escape(ref.text) + '</pre>' : '') +
     (ref.linked?.length ? '<p>Linked references · ' + escape(ref.linked.map(id => db.refs.find(item => item.id === id)?.title).filter(Boolean).join(', ')) + '</p>' : '') +
     (ref.fileName ? button('Download ' + ref.fileName, 'collect-download', ref.id) : '') + '</div>' : '';
-  dialog('<div class="stack"><h2>'+ (ref.id?'Edit reference':'Save to OuterMind')+'</h2><label>Name<input name="title" required maxlength="120" value="'+escape(ref.title)+'"></label><label>Source URL or attribution<input name="source" value="'+escape(ref.source)+'"></label><label>Why are you saving it?<textarea name="reason">'+escape(ref.reason)+'</textarea></label><label>Why group<input name="why" value="'+escape(ref.why)+'" placeholder="e.g. Clarify the next step"></label><label>Use group<input name="use" value="'+escape(ref.use)+'" placeholder="e.g. Prototype"></label>'+'<label>Part'+select('kind',ref.kind || 'Layout',kinds)+'</label>'+moduleField(ref.moduleId, !ref.id)+'<label>Attach image<input type="file" name="image" accept="image/*"></label>'+(ref.photo?'<label class="check"><input type="checkbox" name="remove"> Remove current image</label>':'')+recordDetails+'<small id="formError" role="alert"></small>'+dialogButtons('Save reference')+'</div>', async form=>{
+  dialog('<div class="stack"><h2>'+ (ref.id?'Edit reference':'Save to OuterMind')+'</h2><label>Name<input name="title" required maxlength="120" value="'+escape(ref.title)+'"></label><label>Source URL or attribution<input name="source" value="'+escape(ref.source)+'"></label><label>Why are you saving it?<textarea name="reason">'+escape(ref.reason)+'</textarea></label><label>Why group<input name="why" value="'+escape(ref.why)+'" placeholder="e.g. Clarify the next step"></label><label>Use group<input name="use" value="'+escape(ref.use)+'" placeholder="e.g. Prototype"></label>'+'<label>Part'+select('kind',ref.kind || 'Layout',kinds)+'</label>'+moduleField(ref.moduleId, !ref.id)+'<label>Text or excerpt <small class="muted">(for writing: paste the passage)</small><textarea name="text" rows="6">'+escape(ref.text)+'</textarea></label>'+'<label>Attach image<input type="file" name="image" accept="image/*"></label>'+(ref.photo?'<label class="check"><input type="checkbox" name="remove"> Remove current image</label>':'')+recordDetails+'<small id="formError" role="alert"></small>'+dialogButtons('Save reference')+'</div>', async form=>{
     const title = form.get('title').trim();
     if (!title) { $('formError').textContent='Enter a name.'; return false; }
     const file = form.get('image');
@@ -361,6 +361,7 @@ function edit(ref = {}) {
       catch { $('formError').textContent='Could not read this image.'; return false; }
     }
     const result={...ref,id:ref.id||uid(),title,source:form.get('source').trim(),reason:form.get('reason').trim(),kind:form.get('kind'),why:form.get('why').trim(),use:form.get('use').trim(),photo};
+    const bodyText=(form.get('text')||'').trim(); if(bodyText) result.text=bodyText; else delete result.text;
     if (referencePreview(ref)) result.previewKey = samplePreviewKey(ref);
     const destination = form.get('moduleId') ?? 'auto';
     result.moduleId = destination === 'auto' ? moduleForReference(result) : destination;

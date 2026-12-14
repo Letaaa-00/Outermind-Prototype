@@ -36,11 +36,30 @@
     ['27', 'La Papelería adhesive labels in glassine', 'Identity'],
     ['28', 'Banana seller with hanging bunches', 'Photography'],
     ['29', 'Woman in red dress beside a green door', 'Photography'],
-    ['30', 'La Casa de los Dulces painted facade', 'Type']
+    ['30', 'La Casa de los Dulces painted facade', 'Type'],
+    ['32', 'Private Views', 'Photography', 'Barbara Crane'],
+    ['33', 'Printer\'s border specimens, 12 point', 'Type']
   ].map(([n, title, kind, source = '', year = '']) => ({
     id: 'ref-' + n, title, kind, source, year, photo: 'library-assets/refs/' + n + '.jpg',
     moduleId: 'references', capture: 'Saved reference', starter: true
   }));
+
+  // Writing: passages saved as text. `pull` is the line shown on the tile.
+  const writings = [
+    { id: 'ref-34', title: 'He Disappeared into Complete Silence', kind: 'Writing', source: 'Louise Bourgeois', year: '1947',
+      pull: 'She kept on waiting. And she grew littler and littler.',
+      text: "A man and a woman lived together. On one evening, he did not come back home from work, and she waited. She kept on waiting.\n\nAnd she grew littler and littler. Later, a neighbor stopped by out of friendship and there he found her, in the armchair, the size of a pea.\n\nOnce a man was telling a story, it was a very good story too, and it made him very happy, but he told it so fast that nobody understood it." },
+    { id: 'ref-31', title: 'The Great Gatsby, closing passage', kind: 'Writing', source: 'F. Scott Fitzgerald', year: '1925',
+      pull: 'So we beat on, boats against the current, borne back ceaselessly into the past.',
+      text: "I spent my Saturday nights in New York because those gleaming, dazzling parties of his were with me so vividly that I could still hear the music and the laughter faint and incessant from his garden and the cars going up and down his drive. One night I did hear a material car there and saw its lights stop at his front steps. But I didn't investigate. Probably it was some final guest who had been away at the ends of the earth and didn't know that the party was over.\n\nOn the last night, with my trunk packed and my car sold to the grocer, I went over and looked at that huge incoherent failure of a house once more. On the white steps an obscene word, scrawled by some boy with a piece of brick, stood out clearly in the moonlight and I erased it, drawing my shoe raspingly along the stone. Then I wandered down to the beach and sprawled out on the sand.\n\nMost of the big shore places were closed now and there were hardly any lights except the shadowy, moving glow of a ferryboat across the Sound. And as the moon rose higher the inessential houses began to melt away until gradually I became aware of the old island here that flowered once for Dutch sailors' eyes—a fresh, green breast of the new world. Its vanished trees, the trees that had made way for Gatsby's house, had once pandered in whispers to the last and greatest of all human dreams; for a transitory enchanted moment man must have held his breath in the presence of this continent, compelled into an aesthetic contemplation he neither understood nor desired, face to face for the last time in history with something commensurate to his capacity for wonder.\n\nAnd as I sat there brooding on the old, unknown world, I thought of Gatsby's wonder when he first picked out the green light at the end of Daisy's dock. He had come a long way to this blue lawn and his dream must have seemed so close that he could hardly fail to grasp it. He did not know that it was already behind him, somewhere back in that vast obscurity beyond the city, where the dark fields of the republic rolled on under the night.\n\nGatsby believed in the green light, the orgastic future that year by year recedes before us. It eluded us then, but that's no matter—tomorrow we will run faster, stretch out our arms farther. . . . And one fine morning—\n\nSo we beat on, boats against the current, borne back ceaselessly into the past." }
+  ].map(item => ({...item, moduleId: 'references', capture: 'Saved reference', starter: true}));
+  mine.push(...writings);
+
+  // Pin: these two lead the library.
+  ['ref-32', 'ref-25'].reverse().forEach(id => {
+    const i = mine.findIndex(ref => ref.id === id);
+    if (i > 0) mine.unshift(...mine.splice(i, 1));
+  });
 
   starterReferences.splice(0, starterReferences.length, ...mine);
 
@@ -55,10 +74,14 @@
         delete db.starterLibraryVersion;
       }
       db.refs = db.refs.map(ref => byId.has(ref.id) && ref.starter
-        ? {...ref, title: byId.get(ref.id).title, kind: byId.get(ref.id).kind, source: byId.get(ref.id).source, year: byId.get(ref.id).year, photo: byId.get(ref.id).photo} : ref);
+        ? {...ref, title: byId.get(ref.id).title, kind: byId.get(ref.id).kind, source: byId.get(ref.id).source, year: byId.get(ref.id).year, photo: byId.get(ref.id).photo, text: byId.get(ref.id).text, pull: byId.get(ref.id).pull} : ref);
       // Add any references that were added to the list after this library was first saved.
       const have = new Set(db.refs.map(ref => ref.id));
       db.refs.push(...mine.filter(ref => !have.has(ref.id)));
+      // Keep the library in this list's order (references you add yourself stay on top).
+      const rank = new Map(mine.map((ref, i) => [ref.id, i]));
+      const own = db.refs.filter(ref => !rank.has(ref.id));
+      db.refs = [...own, ...db.refs.filter(ref => rank.has(ref.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id))];
       localStorage.setItem('outermind-web-v1', JSON.stringify(db));
     }
   } catch {}
