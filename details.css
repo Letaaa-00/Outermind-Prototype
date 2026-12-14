@@ -339,3 +339,30 @@ body.standalone #om-workspace .sample-stage img { width: auto; max-width: 100%; 
 /* ── Details page: right column tabs (Traits | Where it goes) ───────────── */
 body.standalone #om-workspace .reference-detail .side-tabs { margin: 26px 0 6px; padding-bottom: 0; border-bottom: 1px solid var(--ed-line); }
 body.standalone #om-workspace .reference-detail .side-tabs button { margin-bottom: -1px; }
+
+/* ── Canvas: a reference card shows its traits around it ────────────────── */
+body.standalone #om-workspace .cvs-traits { position: absolute; inset: 0; pointer-events: none; }
+body.standalone #om-workspace .cvs-tside { position: absolute; top: 14px; width: 150px; display: grid; gap: 12px; }
+body.standalone #om-workspace .cvs-tside.is-left { right: calc(100% + 18px); justify-items: end; text-align: right; }
+body.standalone #om-workspace .cvs-tside.is-right { left: calc(100% + 18px); justify-items: start; }
+body.standalone #om-workspace .cvs-tgroup { position: relative; display: grid; gap: 4px; }
+body.standalone #om-workspace .cvs-tgroup::before { content: ""; position: absolute; top: 6px; width: 12px; border-top: 1px solid var(--ed-line-2); }
+body.standalone #om-workspace .is-left .cvs-tgroup::before { right: -16px; }
+body.standalone #om-workspace .is-right .cvs-tgroup::before { left: -16px; }
+body.standalone #om-workspace .cvs-tgroup small { font-family: var(--om-mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ed-muted); line-height: 1.2; }
+body.standalone #om-workspace .cvs-tgroup > span { display: flex; flex-wrap: wrap; gap: 4px; }
+body.standalone #om-workspace .is-left .cvs-tgroup > span { justify-content: flex-end; }
+body.standalone #om-workspace .cvs-tgroup em, body.standalone #om-workspace .cvs-tcolours span {
+  font-style: normal; font-family: var(--om-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--ed-ink-2);
+  padding: 2px 6px; border: 1px solid var(--ed-line-2); border-radius: 4px; background: #fff; white-space: nowrap; line-height: 1.4;
+}
+body.standalone #om-workspace .cvs-tcolours { position: absolute; bottom: calc(100% + 10px); left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+body.standalone #om-workspace .cvs-tcolours span { display: inline-flex; align-items: center; gap: 5px; }
+body.standalone #om-workspace .cvs-tcolours i { width: 9px; height: 9px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+body.standalone #om-workspace .cvs-traits-toggle {
+  position: absolute; right: 10px; top: 10px; height: 22px; padding: 0 8px; border: 1px solid var(--ed-line-2); border-radius: 5px;
+  background: #fff; color: var(--ed-muted); font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+body.standalone #om-workspace .cvs-node:hover .cvs-traits-toggle, body.standalone #om-workspace .cvs-node.is-selected .cvs-traits-toggle,
+body.standalone #om-workspace .cvs-traits-toggle[aria-pressed="false"] { opacity: 1; }
+body.standalone #om-workspace .cvs-traits-toggle:hover { color: var(--ed-ink); border-color: var(--ed-ink); }
