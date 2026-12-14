@@ -245,8 +245,25 @@ function button(label, action, value = '', css = '') {
 function select(name, current, options) {
   return '<select name="'+name+'">'+options.map(v=>'<option'+(v===current?' selected':'')+'>'+escape(v)+'</option>').join('')+'</select>';
 }
+// Remember each photo's size, so a tile can reserve its height before the image loads.
+// Without it the list shifts as images arrive, and "Back" lands, then jumps.
+const photoSizes = new Map();
+function probePhoto(src) {
+  if (!src || photoSizes.has(src)) return;
+  photoSizes.set(src, null);
+  const probe = new Image();
+  probe.onload = () => { if (probe.naturalWidth) photoSizes.set(src, [probe.naturalWidth, probe.naturalHeight]); };
+  probe.src = src;
+}
+document.addEventListener('load', event => {
+  const img = event.target;
+  if (img?.tagName === 'IMG' && img.naturalWidth && !photoSizes.get(img.getAttribute('src'))) photoSizes.set(img.getAttribute('src'), [img.naturalWidth, img.naturalHeight]);
+}, true);
 function art(ref) {
-  if (ref.photo) return '<img alt="" loading="lazy" src="'+escape(ref.photo)+'">';
+  if (ref.photo) {
+    const size = photoSizes.get(ref.photo);
+    return '<img alt="" loading="lazy" src="'+escape(ref.photo)+'"'+(size ? ' width="'+size[0]+'" height="'+size[1]+'" style="aspect-ratio:'+size[0]+'/'+size[1]+'"' : '')+'>';
+  }
   if (ref.kind === 'Palette') return '<div class="art palette" aria-hidden="true"><i style="background:#53332e"></i><i style="background:#94574b"></i><i style="background:#ce8c62"></i><i style="background:#f0d3aa"></i></div>';
   return '<div class="art '+(ref.kind === 'Type'?'type':'note')+'" aria-hidden="true">'+(ref.kind === 'Type'?'Aa':escape(ref.kind))+'</div>';
 }
@@ -306,6 +323,7 @@ function renderRecentReferences() {
 }
 
 function render() {
+  db.refs.forEach(ref => probePhoto(ref.photo));
   const query = $('search').value.trim();
   const setup = workspaceSetup();
   $('restore-preview-imports').hidden = !db.archivedMaintain?.length && !db.archivedPreviewRefs?.length &&
