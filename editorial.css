@@ -723,3 +723,7 @@ body.standalone #om-workspace #main .com-shelf .organize-grid { display: grid; c
 body.standalone #om-workspace #main .com-shelf .organize-card { margin: 0; width: auto; }
 body.standalone #om-workspace #main .com-shelf .organize-card > :is(img, .art, .organize-art) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 body.standalone #om-workspace #main .com-shelf .organize-card > :is(img, .art, .organize-art) { aspect-ratio: 4 / 3 !important; height: auto !important; object-fit: cover; }
+
+/* One hairline everywhere: same color, same gap above it */
+body.standalone #om-workspace .import-group { border-top-color: var(--ed-line); }
+body.standalone #om-workspace #main > .library-heading + .organize-section.design-shelf { margin-top: 20px; }

@@ -28,7 +28,7 @@ function communityView() {
       <div class="heading library-heading"><div><h1 id="library-title">${escape(sample.title)}</h1><p class="com-by">Shared by ${escape(sample.by)} · ${refs.length} references</p></div>${sample.mine ? '<button type="button" class="header-add" data-community="unshare">Stop sharing</button>' : ''}</div>
       <section class="design-shelf all-saves">${organizeCards(refs)}</section>`;
   }
-  return `<div class="heading library-heading"><div><h1 id="library-title">Community</h1><p class="com-by">Collections people have shared. The others are sample content for now.</p></div><button type="button" class="header-add" data-community="share">Share a collection</button></div>
+  return `<div class="heading library-heading"><div><h1 id="library-title">Community</h1></div><button type="button" class="header-add" data-community="share">Share a collection</button></div>
     ${communityAll().map(item => {
       const refs = communityRefs(item);
       return `<section class="organize-section design-shelf com-shelf"><header><h2>${escape(item.title)} <small>${item.mine ? 'by you' : 'by ' + escape(item.by)}</small></h2><button type="button" data-community="open" data-value="${item.id}">See all</button></header>${organizeCards(refs.slice(0, 3))}</section>`;
