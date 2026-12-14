@@ -292,7 +292,7 @@ function organizeProjectHome(p) {
     <section class="organize-section"><header><h2>Saves in this project <small>${saves.length}</small></h2></header>
     <div class="organize-tabs" role="group" aria-label="Project save type">${projectKinds.map(kind => `<button type="button" data-organize="project-filter" data-value="${kind}" aria-pressed="${kind === organizeProjectFilter}">${({Palette:'Palettes',Layout:'Layouts',Note:'Notes'})[kind] || kind}</button>`).join('')}</div>
     ${visible.length ? organizeCards(visible) : '<p class="muted">No saves of this type yet.</p>'}</section>
-    <section class="organize-section"><h2>Activity</h2>${activity.length ? `<ul>${activity.map(ref => `<li>${escape(ref.title)} added · ${escape(new Date(ref.organizedAt || ref.collectedAt).toLocaleDateString())}</li>`).join('')}</ul>` : '<p class="muted">New project saves will appear here.</p>'}</section></div>`;
+    <section class="organize-section"><h2>Activity</h2>${activity.length ? `<ul>${activity.map(ref => `<li>${escape(ref.title)} added · ${escape(new Date(ref.organizedAt || ref.collectedAt).toLocaleDateString())}</li>`).join('')}</ul>` : '<p class="muted">New board saves will appear here.</p>'}</section></div>`;
 }
 
 let organizeGroup = '';
@@ -567,7 +567,7 @@ document.addEventListener('click', event => {
     case 'project-canvas': return openOrganizeProject(value,true);
     case 'project-filter': organizeProjectFilter = value; break;
     case 'add-project':
-      return dialog(`<div class="stack"><h2>Add to project</h2><label>Project<select name="project">${db.projects.map(project =>
+      return dialog(`<div class="stack"><h2>Add to board</h2><label>Project<select name="project">${db.projects.map(project =>
         `<option value="${escape(project.id)}">${escape(project.title)}</option>`).join('')}</select></label>
         <label>Why did you save it?<input name="why" value="${escape(ref.why || '')}"></label>
         <label>Where will you use it?<input name="use" value="${escape(ref.use || '')}"></label>${dialogButtons('Add reference')}</div>`, data => {

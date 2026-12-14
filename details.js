@@ -239,7 +239,7 @@ function styleRow(ref) {
 
 function culturalRow(ref) {
   const readings = (ref.readings || []).map((r, i) => ({ ...r, i })).filter(r => r.audience && r.audience !== 'My view');
-  if (!readings.length) return `<div><dt>Cultural note</dt><dd><button type="button" class="text-link muted" data-organize="reading" data-value="">Add how it reads somewhere else</button></dd></div>`;
+  if (!readings.length) return '';
   return `<div><dt>Cultural note</dt><dd>${readings.map(r => `<p class="cultural">${escape(r.audience)} · ${escape(r.text)} <span class="muted">${r.reviewed ? 'Reviewed' : escape(/AI/.test(r.credit || '') ? 'Suggested, unreviewed' : 'Unreviewed')} · </span>
       ${r.reviewed ? '' : '<button type="button" class="text-link" data-organize="ask-reading" data-value="">Ask someone</button> · '}<button type="button" class="text-link" data-organize="reading" data-value="${r.i}">Edit</button></p>`).join('')}</dd></div>`;
 }
@@ -368,10 +368,8 @@ function colourBlock(ref) {
   const shown = detailShow?.row === 'Colour' && traits.Colour.find(t => t.w === detailShow.w);
   const share = shown?.c && maskShare.get(`${ref.id}:${shown.c}`);
   return `<section class="colour-block" aria-labelledby="colour-title"><header><h2 id="colour-title">Colour</h2>
-      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : 'Tap a colour to see where it is'}</span></header>
+      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : ''}</span></header>
     <div class="trait-tags">${tags}
-      ${adding ? `<form class="trait-add-form" data-trait-form="Colour"><label class="visually-hidden" for="trait-add">Add a colour</label><input id="trait-add" name="w" maxlength="40" autocomplete="off" placeholder="a name or #hex"></form>`
-        : `<button type="button" class="trait-plus" data-trait="add" data-row="Colour" aria-label="Type a colour name or hex">+</button>`}
       <button type="button" class="pick-button ${picking ? 'is-on' : ''}" data-colour="${picking ? 'pick-done' : 'pick'}" aria-pressed="${picking}">${eyedropIcon}${picking ? 'Picking…' : 'Pick from image'}</button></div></section>`;
 }
 
@@ -402,16 +400,13 @@ function organizeDetail(ref) {
     <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Library</span></button>${organizeButton('Edit reference', 'edit-reference')}</div>
     <div class="detail-grid reference-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
       <div class="detail-media">${ref.photo && ref.kind !== 'Writing' ? `<div class="image-views" role="group" aria-label="Image view"><button type="button" data-area-view="image" aria-pressed="${!(samplesOnImage && samplingFor === ref.id)}">Image</button><button type="button" data-area-view="samples" aria-pressed="${samplesOnImage && samplingFor === ref.id}">Samples on image</button></div>` : ''}${detailMedia(ref, preview)}
-        ${samplingFor === ref.id || pickingFor === ref.id ? '' : `<small class="organize-preview-credit">${preview ? `Preview · ${preview[1] ? `<a href="${escape(preview[1])}" target="_blank" rel="noopener noreferrer">${escape(preview[2])}</a>` : escape(preview[2])}` : escape(ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')}</small>`}
         ${ref.photo && ref.kind !== 'Writing' ? samplesStrip(ref) + colourBlock(ref) : ''}</div>
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
-        ${cite ? `<p class="detail-cite">${escape(cite)}</p>` : ''}
-        <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to project</button>
+        <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
           ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample a part</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
-        <section class="detail-section trait-section"><header class="organize-heading-row"><h2>How it reads to you</h2>
-          <small>${showing ? `Showing “${escape(showing.w)}” on the image` : 'Cross out what’s wrong, add what’s missing'}</small></header>
+        <section class="detail-section trait-section">${showing ? `<header class="organize-heading-row"><small>Showing “${escape(showing.w)}” on the image</small></header>` : ''}
           ${traitsBlock(ref)}</section>
         ${showing ? `<dl class="detail-facts"><div><dt>This part</dt><dd class="style-line"><span>${showing.c ? escape(showing.c.toUpperCase()) + ' · ' : ''}${escape(showing.w)}${styles.length ? ` <span class="muted">· in ${escape(styles[0].name)}</span>` : ''}</span>
           <span class="style-line-actions"><button type="button" class="small-button" data-sample-inspo="${escape(ref.id + '|' + detailShow.row + '|' + showing.w)}">Use as inspo</button></span></dd></div></dl>` : ''}
@@ -420,7 +415,7 @@ function organizeDetail(ref) {
         <h2 class="detail-group">Where it goes</h2>
         <dl class="detail-facts">
           ${styleRow(ref)}
-          ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : row('Used in', '<span class="muted">No project yet</span>')}
+          ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : row('Used in', '<span class="muted">Not on a board yet</span>')}
         </dl>
         <h2 class="detail-group">About</h2>
         <dl class="detail-facts">
@@ -431,9 +426,8 @@ function organizeDetail(ref) {
         ${ref.text && ref.kind !== 'Writing' ? `<pre>${escape(ref.text)}</pre>` : ''}${ref.fileName ? button('Download ' + ref.fileName, 'collect-download', ref.id) : ''}
       </aside>
     </div>
-    ${looksSection(ref)}
-    ${similar.length ? `<section class="detail-similar"><header><h2>It feels like <small>From your library</small></h2></header>
-      <div class="organize-grid feels-grid">${similar.map(({ item, why }) => `<button type="button" class="organize-card" data-organize="open" data-value="${escape(item.id)}">${organizeArt(item)}<strong>${escape(item.title)}</strong><span class="tile-meta"><span class="detail-tag">${escape(item.kind)}</span></span><small class="feels-why">${escape(why)}</small></button>`).join('')}</div></section>` : ''}
+    ${similar.length ? `<section class="detail-similar"><header><h2>Similar to</h2></header>
+      <div class="organize-grid feels-grid">${similar.map(({ item, why }) => `<button type="button" class="organize-card" data-organize="open" data-value="${escape(item.id)}">${organizeArt(item)}<strong>${escape(item.title)}</strong><span class="tile-meta"><span class="detail-tag">${escape(item.kind)}</span></span></button>`).join('')}</div></section>` : ''}
   </div>`;
 }
 

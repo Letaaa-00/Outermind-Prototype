@@ -152,7 +152,7 @@ function maintainFromProject(p, status) {
   const now = Date.now(), existing = maintainRecord(p);
   return {
     ...(existing || {}), id: p.maintainId, projectId: p.id, title: p.title, direction: 'style', directionName: style?.name || 'No style',
-    flow: { key: 'project', name: 'Project board', steps: ['Brief', 'Board', 'Make'], source: 'OuterMind project' },
+    flow: { key: 'project', name: 'Board', steps: ['Brief', 'Board', 'Make'], source: 'OuterMind board' },
     linkTitle: projectBoard(p)?.title || p.title, boardKey: p.boardKey,
     colors: [...palette, '#d8d4de', '#efedf2', '#24222b'].slice(0, 3), items,
     status, created: existing?.created || now, updated: now, note: existing?.note || '', revision: existing?.revision || 0,
@@ -188,8 +188,8 @@ function projectsView() {
       <span class="project-status">${escape(projectStatus(p))}</span><strong>${escape(p.title)}</strong>
       <small>${refs.length} ${refs.length === 1 ? 'reference' : 'references'} · ${samples.length} ${samples.length === 1 ? 'sample' : 'samples'}${style ? ' · ' + escape(style.name) : ''}</small></button>`;
   }).join('');
-  return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Projects</h1></div><button type="button" class="header-add" data-proj="new">+ New project</button></div>
-    <div class="project-grid">${cards || ''}<button type="button" class="project-card is-new" data-proj="new"><span class="project-cover is-new" aria-hidden="true">+</span><strong>New project</strong><small>A brief and a blank canvas</small></button></div>`;
+  return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Boards</h1></div><button type="button" class="header-add" data-proj="new">+ New board</button></div>
+    <div class="project-grid">${cards || ''}<button type="button" class="project-card is-new" data-proj="new"><span class="project-cover is-new" aria-hidden="true">+</span><strong>New board</strong><small>A brief and a blank canvas</small></button></div>`;
 }
 
 function projectPage(p) {
@@ -198,9 +198,9 @@ function projectPage(p) {
   const status = projectStatus(p);
   const closed = status === 'Closed';
   const tabs = ['Overview', 'Canvas'].map(t => `<button type="button" data-proj="tab" data-value="${t}" aria-pressed="${projectTab === t}">${t}</button>`).join('');
-  const head = `<div class="detail-bar"><button type="button" class="back-link" data-proj="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Projects</span></button>
-      <span class="row">${closed ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : `<button type="button" data-proj="close">Close project</button><button type="button" class="primary" data-proj="send">Send to agent</button>`}</span></div>
-    <div class="project-head"><label class="visually-hidden" for="project-name">Project name</label><input id="project-name" class="style-title" data-proj-field="title" value="${escape(p.title)}">
+  const head = `<div class="detail-bar"><button type="button" class="back-link" data-proj="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Boards</span></button>
+      <span class="row">${closed ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : `<button type="button" data-proj="close">Close board</button><button type="button" class="primary" data-proj="send">Send to agent</button>`}</span></div>
+    <div class="project-head"><label class="visually-hidden" for="project-name">Board name</label><input id="project-name" class="style-title" data-proj-field="title" value="${escape(p.title)}">
       <p class="detail-cite">${escape(status)}${style ? ' · ' + escape(style.name) : ''}</p>
       <div class="project-tabs" role="group" aria-label="View">${tabs}</div></div>`;
   if (projectTab === 'Canvas') return head + cvsBoard();
@@ -215,7 +215,7 @@ function projectPage(p) {
     return { role, title: n.sample ? n.sample.w : ref.title, sub: n.sample ? `${n.sample.row} · ${ref.title}` : (role === 'whole' ? ref.kind || '' : roleWords(ref, { layout: 'Composition', colours: 'Colour', mood: 'Mood', texture: 'Texture' }[role]) || ''),
       art: ref.photo ? (region ? regionArt(ref, region) : `background-image:url('${escape(ref.photo)}');background-size:cover;background-position:center`) : '' };
   }).filter(Boolean);
-  const access = record ? (maintain.activeTicket(record) ? `Read only, this project. Ends when you close it.` : 'Ended') : 'Not sent to an agent yet';
+  const access = record ? (maintain.activeTicket(record) ? `Read only, this board. Ends when you close it.` : 'Ended') : 'Not sent to an agent yet';
   return head + `<div class="detail-grid style-detail-grid project-overview"><div>
       <dl class="detail-facts">
         <div><dt>Brief</dt><dd><textarea class="detail-note" data-proj-field="brief" rows="2" placeholder="What are you making?" aria-label="Brief">${escape(p.brief)}</textarea></dd></div>
@@ -247,7 +247,7 @@ function samplesView() {
 function pickProject(title, onPick) {
   const open = db.omProjects.filter(p => projectStatus(p) !== 'Closed');
   dialog(`<div class="stack"><h2>${escape(title)}</h2><div class="cvs-pick">${open.map(p => `<button type="button" data-pick="${escape(p.id)}"><strong>${escape(p.title)}</strong><small>${projectContents(p).refs.length} references</small></button>`).join('')}
-    <button type="button" data-pick="new" class="cvs-pick-new"><strong>+ New project</strong></button></div>
+    <button type="button" data-pick="new" class="cvs-pick-new"><strong>+ New board</strong></button></div>
     <div class="row right"><button type="button" data-close>Cancel</button></div></div>`);
   $('form').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     $('dialog').close();
@@ -257,9 +257,9 @@ function pickProject(title, onPick) {
 }
 
 function askNewProject(then) {
-  dialog(`<div class="stack"><h2>New project</h2><label>Name<input name="title" required maxlength="60" placeholder="e.g. Flower market landing page"></label>
-    <label>Brief<textarea name="brief" rows="2" placeholder="What are you making? One or two lines."></textarea></label>${dialogButtons('Make project')}</div>`, data => {
-    const p = newProject({ title: data.get('title').trim() || 'Untitled project', brief: data.get('brief').trim() });
+  dialog(`<div class="stack"><h2>New board</h2><label>Name<input name="title" required maxlength="60" placeholder="e.g. Flower market landing page"></label>
+    <label>Brief<textarea name="brief" rows="2" placeholder="What are you making? One or two lines."></textarea></label>${dialogButtons('Make board')}</div>`, data => {
+    const p = newProject({ title: data.get('title').trim() || 'Untitled board', brief: data.get('brief').trim() });
     if (!p) return false;
     setTimeout(() => then(p), 0);
     return true;
@@ -268,9 +268,9 @@ function askNewProject(then) {
 
 function openProject(p, tab = 'Overview') { projectOpenId = p.id; projectTab = tab; organizeReferenceId = ''; go('Projects'); }
 
-/** "Add to project" on a details page: the reference goes on that project's canvas. */
+/** "Add to board" on a details page: the reference goes on that project's canvas. */
 function addRefToProject(ref) {
-  pickProject('Add to project', p => {
+  pickProject('Add to board', p => {
     const before = canvasBoardKey; canvasBoardKey = p.boardKey;
     addReferencesToCanvas([ref.id]);
     canvasBoardKey = before;
@@ -298,9 +298,9 @@ function closeProject(p) {
   const sources = [...new Set([...refs, ...samples.map(s => s.ref)])];
   const fresh = style ? sources.filter(r => !style.refs.includes(r.id)) : [];
   dialog(`<div class="stack"><h2>Close ${escape(p.title)}?</h2>
-    <p class="muted">Your agent’s access ends. The project and its canvas stay, and you can review what to keep in Maintain.</p>
+    <p class="muted">Your agent’s access ends. The board and its canvas stay, and you can review what to keep in Maintain.</p>
     ${style ? (fresh.length ? `<label class="check"><input type="checkbox" name="grow" checked> Add ${fresh.length} ${fresh.length === 1 ? 'reference' : 'references'} from this project to ${escape(style.name)}, with their samples</label>` : `<p class="muted">Everything on the canvas is already in ${escape(style.name)}.</p>`) : '<p class="muted">This project has no style, so nothing is added to one.</p>'}
-    ${dialogButtons('Close project')}</div>`, data => {
+    ${dialogButtons('Close board')}</div>`, data => {
     if (style && data.has('grow') && fresh.length) {
       style.refs = [...new Set([...style.refs, ...fresh.map(r => r.id)])];
       bumpStyle(style, `Added ${fresh.length} from ${p.title}`);
@@ -319,7 +319,7 @@ function sendProject(p) {
   const record = maintainRecord(p);
   maintain.storeProject(maintainFromProject(p, record && !['closed', 'archived'].includes(record.status) ? record.status : 'active'));
   save();
-  showAgentBrief(projectHandoff(p), 'this project: brief, rules, style, samples and references', p.title);
+  showAgentBrief(projectHandoff(p), 'this board: brief, rules, style, samples and references', p.title);
   render();
 }
 
@@ -352,7 +352,7 @@ document.addEventListener('change', event => {
   if (!p) return;
   const value = event.target.value;
   if (field === 'title') {
-    p.title = value.trim() || 'Untitled project';
+    p.title = value.trim() || 'Untitled board';
     const board = projectBoard(p); if (board) db.canvases = { ...db.canvases, [p.boardKey]: { ...board, title: p.title } };
   }
   if (field === 'brief') p.brief = value.trim();
