@@ -163,7 +163,7 @@ function cvsIndex() {
       <small>${count} ${count === 1 ? 'reference' : 'references'}${links ? ` · ${links} ${links === 1 ? 'link' : 'links'}` : ''}${updated ? ` · ${cvsAgo(updated)}` : ''}</small></button>`;
   }).join('');
   return `<section class="cvs-index" aria-label="Boards">
-    <div class="cvs-index-head"><div><h2>Boards</h2><p>A board is a space to lay out references and link them together. Make one for a project, a theme or an idea.</p></div></div>
+    <p class="cvs-intro">A board is a space to lay out references and link them together. Make one for a project, a theme or an idea.</p>
     <div class="cvs-grid">${cards}<button type="button" class="cvs-board-card cvs-new" data-cvsnav="new"><span class="cvs-cover cvs-cover-new" aria-hidden="true">${cvsIcon('<path d="M8 3.5v9M3.5 8h9"/>')}</span><strong>New board</strong><small>Start from a blank canvas</small></button></div>
   </section>`;
 }
@@ -234,8 +234,8 @@ function cvsBoard() {
     <div class="cvs-stage" id="cvs-stage">
       <div class="cvs-world" id="cvs-world">
         <svg class="cvs-edges" id="cvs-edges" aria-hidden="true"><defs>
-          <marker id="cvs-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1.5 1.5 8.5 5l-7 3.5" fill="none" stroke="#5f5a76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
-          <marker id="cvs-arrow-on" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1.5 1.5 8.5 5l-7 3.5" fill="none" stroke="#6a55e0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <marker id="cvs-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1.5 1.5 8.5 5l-7 3.5" fill="none" stroke="#7a7a82" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          <marker id="cvs-arrow-on" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1.5 1.5 8.5 5l-7 3.5" fill="none" stroke="#24222b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
         </defs><g id="cvs-paths"></g><path id="cvs-temp" class="cvs-temp" hidden/></svg>
         <div id="cvs-labels"></div><div id="cvs-nodes"></div>
       </div>
@@ -404,8 +404,6 @@ let cvsViewTimer = 0;
 function cvsApplyView() {
   const {x, y, z} = cvs.view;
   cvs.world.style.transform = `translate(${x}px,${y}px) scale(${z})`;
-  cvs.stage.style.setProperty('--dot', Math.max(12, 24 * z) + 'px');
-  cvs.stage.style.backgroundPosition = `${x}px ${y}px`;
   const label = cvs.root.querySelector('#cvs-zoom-label');
   if (label) label.textContent = Math.round(z * 100) + '%';
   cvsPlaceContext();

@@ -275,11 +275,13 @@ function library(query) {
   const scope = db.refs.filter(ref => !activeModule || ref.moduleId === activeModule);
   const refs = scope.filter(ref => terms.every(term => [ref.title,ref.kind,ref.source,ref.reason,ref.text,ref.credit,ref.capture,workspaceModules[ref.moduleId]?.[0]].join(' ').toLowerCase().includes(term)));
   const title = query ? 'Search results' : workspaceModules[activeModule]?.[0] || 'Library';
-  const modes = page === 'Modules' && !query ? `<div id="library-mode-switch" role="group" aria-label="${escape(title)} view">
-    ${['Module','Canvas'].map(name => `<button type="button" data-action="module-view" data-value="${name}" aria-pressed="${moduleView === name}">${name}</button>`).join('')}</div>` : '';
+  const modes = '';
   const heading = `<div class="heading library-heading"><div><h1 id="library-title">${escape(title)}</h1>
     <p class="muted">${refs.length} saved ${refs.length === 1 ? 'reference' : 'references'}</p></div>${modes}</div>`;
-  if (page === 'Modules' && moduleView === 'Canvas' && !query) return heading + libraryCanvas();
+  if (page === 'Modules' && moduleView === 'Canvas' && !query) {
+    const open = canvasBoardKey && db.canvases?.[canvasBoardKey];
+    return (open ? '' : '<div class="heading library-heading"><div><h1 id="library-title">Boards</h1></div></div>') + libraryCanvas();
+  }
   if (!activeModule || activeModule === 'references') return organizeLibrary(refs,heading,query,activeModule === 'references');
   if (!refs.length) return heading + (query ? '<p class="library-empty-note muted">No matching references.</p>' : moduleEmptyState(activeModule));
   if (activeModule !== 'research' || query) return organizeLibrary(refs,heading,query,true);
@@ -331,7 +333,8 @@ function render() {
   const moduleFolders = renderModuleFolders(setup.modules);
   $('nav').innerHTML = `<div class="workspace-nav-group">
     <button type="button" id="sidebar-import" data-import-shortcut="sources" ${page === 'Collect' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m8 11 4 4 4-4" /> <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4" /></svg></span>Import</button>
-    <button data-action="nav" data-value="Modules" ${page === 'Modules' && !activeModule ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></span>Library</button>
+    <button data-action="nav" data-value="Modules" ${page === 'Modules' && !activeModule && moduleView !== 'Canvas' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></span>Library</button>
+    <button type="button" data-action="boards" ${page === 'Modules' && moduleView === 'Canvas' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /> <circle cx="8.5" cy="9.5" r="1.5" /> <circle cx="15.5" cy="14.5" r="1.5" /> <path d="M9.6 10.6l4.8 2.8" /></svg></span>Boards</button>
     <button type="button" data-create-codex><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg></span>Create with AI</button>
     <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
     <button type="button" data-community-launch aria-haspopup="dialog"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
@@ -515,6 +518,7 @@ document.addEventListener('click',event=>{
         return true;
       });
     }
+    case 'boards': resetOrganizeBrowse(); moduleView = 'Canvas'; showCanvasIndex(); return go('Modules');
     case 'module': resetOrganizeBrowse(); moduleView = 'Module'; return go('Modules', value);
     case 'module-view':
       if (value === 'Canvas' && moduleView !== 'Canvas') showCanvasIndex();
