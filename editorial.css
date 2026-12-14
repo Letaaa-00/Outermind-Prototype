@@ -711,3 +711,4 @@ body.standalone #om-workspace.sidebar-collapsed .workspace-sidebar { width: 0; p
 body.standalone #om-workspace.sidebar-collapsed #main { padding-left: 64px; }
 body.standalone #om-workspace.sidebar-collapsed .workspace-sidebar { box-shadow: none; background: none; border: 0; }
 body.standalone #om-workspace.sidebar-collapsed .workspace-shell { background: none; }
+body.standalone #om-workspace .library-heading p.com-by { display: block; margin: 6px 0 0; font-size: 13.5px; color: var(--ed-muted); }

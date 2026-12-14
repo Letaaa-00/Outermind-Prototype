@@ -62,7 +62,7 @@
 
   const tips = {
     'Import': 'Bring references in from Pinterest, Figma, Notion and other sources',
-    'Library': 'Everything you have saved, grouped by module',
+    'Library': 'Everything you have saved, grouped by collection',
     'Create with AI': 'Start a prototype or brief using your references as context',
     'Maintain': 'Keep your library current and review how your agent uses it',
     'Community': 'See libraries and workflows shared by other designers'

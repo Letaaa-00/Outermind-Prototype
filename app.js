@@ -337,9 +337,9 @@ function render() {
     <button type="button" data-action="boards" ${page === 'Modules' && moduleView === 'Canvas' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /> <circle cx="8.5" cy="9.5" r="1.5" /> <circle cx="15.5" cy="14.5" r="1.5" /> <path d="M9.6 10.6l4.8 2.8" /></svg></span>Boards</button>
     
     <button type="button" data-action="nav" data-value="Maintain" ${page === 'Maintain' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></span>Maintain</button>
-    <button type="button" data-community-launch aria-haspopup="dialog"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
+    <button type="button" data-action="nav" data-value="Community" ${page === 'Community' ? 'aria-current="page"' : ''}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>Community</button>
     </div>
-    <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p class="module-heading"><span>Modules</span><button type="button" class="module-add" data-action="add-module" aria-label="Add module" title="Add module"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M4.5 .5v8M.5 4.5h8"/></svg></button></p>${moduleFolders ? `<div class="workspace-folder-tree">${moduleFolders}</div>` : '<p class="sidebar-empty">No modules selected</p>'}</div>
+    <div id="workspace-modules" class="workspace-nav-group sidebar-section"><p class="module-heading"><span>Collections</span><button type="button" class="module-add" data-action="add-module" aria-label="Add collection" title="Add collection"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M4.5 .5v8M.5 4.5h8"/></svg></button></p>${moduleFolders ? `<div class="workspace-folder-tree">${moduleFolders}</div>` : '<p class="sidebar-empty">No modules selected</p>'}</div>
     ${db.refs.some(ref => !ref.starter) ? `<div class="workspace-nav-group sidebar-section"><p>Recent</p>${renderRecentReferences()}</div>` : ''}`;
   // No top-bar label: it repeated the page title (and called Import "Collect"). The sidebar shows location.
   let content;
@@ -348,6 +348,7 @@ function render() {
   else if (query || page==='Modules') content = library(query);
   else if (page==='Collect') content = collectView();
   else if (page==='Maintain') content = maintain.view();
+  else if (page==='Community') content = communityView();
   else if (page==='Projects') content = projects();
   else if (page==='Recipes') content = '<div class="heading"><h1>Recipes</h1></div><div class="stack">'+(db.recipes.map((item,i)=>'<article class="panel"><h2>'+escape(item.title)+'</h2><pre>'+escape(item.text)+'</pre>'+button('Copy recipe','copyrecipe',i)+'</article>').join('')||'<p class="panel muted">Save a prompt as a recipe from Gates.</p>')+'</div>';
   else content = '<div class="heading"><h1>Connections</h1></div><section class="panel stack"><h2>Connected tools</h2>' + connectedTools(setup) + '</section>';
@@ -496,6 +497,7 @@ document.addEventListener('click',event=>{
   const {action,value}=target.dataset;
   switch(action) {
     case 'nav':
+      if (value === 'Community') communityModuleId = '';
       if(value==='Maintain') maintain.reset();
       if (value === 'Collect') collectMode = null;
       if (value === 'Modules') { resetOrganizeBrowse(); moduleView = 'Module'; }
@@ -503,14 +505,14 @@ document.addEventListener('click',event=>{
     case 'add-module': {
       const taken = new Set(workspaceSetup().modules);
       const open = Object.entries(workspaceModules).filter(([id]) => !taken.has(id));
-      return dialog(`<div class="stack"><h2>Add a module</h2>
+      return dialog(`<div class="stack"><h2>Add a collection</h2>
         <label>Name<input name="name" required maxlength="40" list="module-suggestions" placeholder="Motion, Brand, Field notes" autocomplete="off"></label>
         <datalist id="module-suggestions">${open.map(([, [name]]) => `<option value="${escape(name)}"></option>`).join('')}</datalist>
-        <label>What goes in it <input name="desc" maxlength="90" placeholder="Optional, one line"></label>${dialogButtons('Add module')}</div>`, data => {
+        <label>What goes in it <input name="desc" maxlength="90" placeholder="Optional, one line"></label>${dialogButtons('Add collection')}</div>`, data => {
         const name = data.get('name').trim();
         if (!name) return false;
         const known = Object.entries(workspaceModules).find(([, [label]]) => label.toLowerCase() === name.toLowerCase());
-        if (known && taken.has(known[0])) { show('That module is already in the sidebar.'); return false; }
+        if (known && taken.has(known[0])) { show('That collection is already in the sidebar.'); return false; }
         const id = known ? known[0] : 'custom-' + (name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || Date.now());
         if (!known) workspaceModules[id] = [name, data.get('desc').trim() || 'Your own collection.'];
         const list = extraModules().filter(item => item?.id !== id);

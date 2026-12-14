@@ -201,7 +201,7 @@ function organizeModuleShelves(refs) {
 }
 
 function organizeLibraryGroups(refs, mode, shelves = false) {
-  if (mode === 'By module') return organizeModuleShelves(refs);
+  if (mode === 'By collection') return organizeModuleShelves(refs);
   if (mode === 'By move') return organizeMoveView(refs);
   if (mode === 'All saves') return `<section class="design-shelf all-saves">${organizeCards(refs,organizeAudience)}</section>`;
   const groups = new Map();
@@ -349,17 +349,17 @@ function resetOrganizeBrowse() {
 
 function organizeLibrary(refs, heading, query, design = false) {
   if (query) return heading + (refs.length ? organizeCards(refs) : '<p class="muted">No matching references.</p>');
-  const view = organizeGroup || (design ? 'By part' : 'By module');
+  const view = organizeGroup || (design ? 'By part' : 'By collection');
   const items = organizeSection ? refs.filter(ref => view === 'By part' ? referenceParts(ref).some(part => galleryPart(part.kind) === organizeSection) :
     (view === 'By why' ? ref.why || 'Without a reason category' : ref.use || 'Without a use category') === organizeSection) : refs;
   const options = `<details class="organize-view-options"><summary>View options</summary><div>
-    <label>Group by${select('organize-group',view,[...(design ? [] : ['By module']),'All saves','By part','By why','By use','By move'])}</label>
+    <label>Group by${select('organize-group',view,[...(design ? [] : ['By collection']),'All saves','By part','By why','By use','By move'])}</label>
 </div></details>`;
   return `${heading}<div class="organize-heading-row library-tools"><div class="row">${options}
     ${organizeAudience !== 'My view' ? `<small>Read as ${escape(organizeAudience)}</small>` : ''}</div>
     <div class="row">${button('+ Add','manual-reference')}</div></div>
     ${organizeSection ? `<div class="organize-section-header">${`<button type="button" class="back-link" data-organize="clear-group" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>All groups</span></button>`}<h2>${escape(organizeSection)}</h2></div>` : ''}
-    ${items.length || view === 'By module' ? organizeSection ? organizeCards(items,organizeAudience,view === 'By part' ? organizeSection : '') : organizeLibraryGroups(items,view,design && view === 'By part') : '<p class="muted">No saved references here yet.</p>'}`;
+    ${items.length || view === 'By collection' ? organizeSection ? organizeCards(items,organizeAudience,view === 'By part' ? organizeSection : '') : organizeLibraryGroups(items,view,design && view === 'By part') : '<p class="muted">No saved references here yet.</p>'}`;
 }
 
 document.addEventListener('change',event => {
@@ -480,9 +480,9 @@ function hasCanvasConnections() {
 function organizeTutorialTip() {
   if (!organizeTutorialStep || $('om-workspace').hidden) return null;
   const stages = [
-    {anchor:'workspace-modules',title:'Organize your library',copy:'OuterMind automatically files imports in the modules you set up during onboarding. In Library, use View more to open a module.',label:'Open Canvas'},
+    {anchor:'workspace-modules',title:'Organize your library',copy:'OuterMind automatically files imports in the collections you set up during onboarding. In Library, use View more to open a collection.',label:'Open Canvas'},
     {anchor:'board-add',title:'Add anywhere on the canvas',copy:'Click a blank spot on the canvas to add a reference or plain text. You can also open the Library with +.',label:'Show add menu'},
-    {anchor:'board-library',title:'Drag in your references',copy:'Browse the four modules. Drag any two references onto the canvas, or click a reference to place it.',label:'Continue'},
+    {anchor:'board-library',title:'Drag in your references',copy:'Browse the four collections. Drag any two references onto the canvas, or click a reference to place it.',label:'Continue'},
     {anchor:'board-connect',title:'Connect two cards',copy:'Click a starting card, then an ending card. Keep choosing pairs to draw more arrows. Click an arrow to label it, or switch to Select to move cards.',label:hasCanvasConnections() ? 'Show text tool' : 'Start connecting'},
     {anchor:'board-text',title:'Add plain text',copy:'Use T or click a blank spot and choose Add text. Text can be connected just like a reference.',label:'Add text'},
     {anchor:'board-composer',title:'Generate links from your text',copy:'Type to search. Use @ beside a saved reference to mention it, describe how two or more references relate, then choose Generate links.',label:'Try a sample'},
