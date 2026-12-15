@@ -242,7 +242,6 @@ function projectPage(p) {
   if (projectTab === 'Canvas') return head + cvsBoard();
   const { notes } = projectContents(p);
   const boardNodes = visibleCanvasNodes(cvsUpgrade(projectBoard(p) || { nodes: [], links: [] })).filter(n => n.refId);
-  const summary = roleSummaryLine(boardNodes);
   const cards = boardNodes.map(n => {
     const ref = db.refs.find(r => r.id === n.refId); if (!ref) return null;
     const role = nodeRole(n);
@@ -260,7 +259,6 @@ function projectPage(p) {
         <div><dt>Avoid</dt><dd>${projectTags('avoid', sum.avoid)}</dd></div>
       </dl>
       <section class="detail-section"><header class="organize-heading-row"><h2>On the canvas</h2></header>
-        ${summary ? `<p class="take-line">${escape(summary)}</p>` : ''}
         ${cards.length ? `<ul class="sample-list is-compact">${cards.map(c => `<li><span class="part-crop" style="${c.art}"></span><span><strong>${escape(c.title)}</strong><small>${escape(c.sub)}</small></span>${roleTag(c.role)}</li>`).join('')}</ul>`
           : '<p class="muted">Open the canvas and drag in a layout from one reference, colours from another.</p>'}</section>
       ${notes.length ? `<section class="detail-section"><h2>Notes on the canvas</h2>${notes.map(n => `<p>${escape(n.note)}</p>`).join('')}</section>` : ''}
