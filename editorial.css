@@ -922,3 +922,6 @@ body.standalone #om-workspace .style-md-head button { height: 26px; padding: 0 1
 body.standalone #om-workspace .style-md pre { background: transparent; }
 .md-h { color: var(--ed-ink); font-weight: 500; }
 .md-li, .md-rule { color: var(--ed-muted); }
+
+/* Colour now sits in the right column with the other traits. */
+body.standalone #om-workspace .colour-status { margin: 8px 0 0; font-size: 12px; line-height: 1.4; }

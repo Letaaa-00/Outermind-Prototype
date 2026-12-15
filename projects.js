@@ -248,7 +248,7 @@ function projectPage(p) {
         <div><dt>Avoid</dt><dd>${projectTags('avoid', sum.avoid)}</dd></div>
         <div><dt>Agent access</dt><dd>${escape(access)}</dd></div>
       </dl>
-      <section class="detail-section"><header class="organize-heading-row"><h2>On the canvas</h2><button type="button" data-proj="tab" data-value="Canvas">Open canvas</button></header>
+      <section class="detail-section"><header class="organize-heading-row"><h2>On the canvas</h2></header>
         ${summary ? `<p class="take-line">${escape(summary)}</p>` : ''}
         ${cards.length ? `<ul class="sample-list is-compact">${cards.map(c => `<li><span class="part-crop" style="${c.art}"></span><span><strong>${escape(c.title)}</strong><small>${escape(c.sub)}</small></span>${roleTag(c.role)}</li>`).join('')}</ul>`
           : '<p class="muted">Open the canvas and drag in a layout from one reference, colours from another.</p>'}</section>

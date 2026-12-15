@@ -208,13 +208,14 @@ function traitTag(ref, row, t) {
 
 function traitsBlock(ref) {
   const traits = ensureTraits(ref);
-  const rows = ref.photo && ref.kind !== 'Writing' ? traitRows.filter(row => row !== 'Colour') : traitRows;
+  const photo = ref.photo && ref.kind !== 'Writing';
+  const rows = [...traitRows].sort((x, y) => (y === 'Colour') - (x === 'Colour'));
   return `<dl class="detail-facts trait-facts">${rows.map(row => {
     const tags = traits[row].filter(t => !ref.hidden?.includes(traitKey(row, t.w))).map(t => traitTag(ref, row, t)).join('');
     const adding = detailAdding === row;
     return `<div><dt>${row}</dt><dd><div class="trait-tags">${tags}
       ${adding ? `<form class="trait-add-form" data-trait-form="${escape(row)}"><label class="visually-hidden" for="trait-add">Add to ${row}</label><input id="trait-add" name="w" maxlength="40" autocomplete="off" placeholder="${row === 'Colour' ? 'a colour name or #hex' : 'a word or two'}"></form>`
-        : `<button type="button" class="trait-plus" data-trait="add" data-row="${escape(row)}" aria-label="Add to ${row}">+</button>`}</div></dd></div>`;
+        : `<button type="button" class="trait-plus" data-trait="add" data-row="${escape(row)}" aria-label="Add to ${row}">+</button>`}${row === 'Colour' && photo ? colourExtras(ref).pick : ''}</div>${row === 'Colour' && photo && colourExtras(ref).status ? `<p class="colour-status muted">${colourExtras(ref).status}</p>` : ''}</dd></div>`;
   }).join('')}</dl>`;
 }
 
@@ -371,18 +372,14 @@ async function openAreaDialog(key) {
   } catch { const box = document.getElementById('area-swatches'); if (box) box.innerHTML = '<span class="muted">This image can’t be read for colours.</span>'; }
 }
 
-/** Colours sit under the image: tap one to see where it is, pick more from the image, or type a name or hex. */
-function colourBlock(ref) {
+/** What the Colour row adds on a photo: a line about the colour you tapped, and a way to pick more from the image. */
+function colourExtras(ref) {
   const traits = ensureTraits(ref);
-  const tags = traits.Colour.filter(t => !ref.hidden?.includes(traitKey('Colour', t.w))).map(t => traitTag(ref, 'Colour', t)).join('');
-  const adding = detailAdding === 'Colour';
   const picking = pickingFor === ref.id;
   const shown = detailShow?.row === 'Colour' && traits.Colour.find(t => t.w === detailShow.w);
   const share = shown?.c && maskShare.get(`${ref.id}:${shown.c}`);
-  return `<section class="colour-block" aria-labelledby="colour-title"><header><h2 id="colour-title">Colour</h2>
-      <span class="muted">${shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : ''}</span></header>
-    <div class="trait-tags">${tags}
-      <button type="button" class="pick-button ${picking ? 'is-on' : ''}" data-colour="${picking ? 'pick-done' : 'pick'}" aria-pressed="${picking}">${eyedropIcon}${picking ? 'Picking…' : 'Pick from image'}</button></div></section>`;
+  const status = shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : '';
+  return { status, pick: `<button type="button" class="pick-button ${picking ? 'is-on' : ''}" data-colour="${picking ? 'pick-done' : 'pick'}" aria-pressed="${picking}">${eyedropIcon}${picking ? 'Picking…' : 'Pick from image'}</button>` };
 }
 
 function sampleBar(ref) {
@@ -412,11 +409,10 @@ function organizeDetail(ref) {
     <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>All</span></button><span class="detail-bar-actions">${organizeButton('Edit reference', 'edit-reference')}</span></div>
     <div class="detail-grid reference-grid ${ref.kind === 'Writing' ? 'is-writing' : ''}">
       <div class="detail-media">${detailMedia(ref, preview)}
-        ${ref.photo && ref.kind !== 'Writing' ? samplesStrip(ref) + colourBlock(ref) : ''}</div>
+        ${ref.photo && ref.kind !== 'Writing' ? samplesStrip(ref) : ''}</div>
       <aside class="detail-side">
         <h1>${escape(ref.subject || ref.title)}</h1>
         <div class="detail-actions"><button type="button" class="primary" data-ref-project>Add to board</button>
-          ${ref.photo && samplingFor !== ref.id ? '<button type="button" data-sample="start">Sample</button>' : ''}
           ${ref.prototypeId && maintain.get(ref.prototypeId) ? '<button type="button" data-preview-project="' + escape(ref.prototypeId) + '">Open prototype</button>' : ''}</div>
         <dl class="detail-facts detail-source">
           ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(referenceWebUrl(ref)))}
