@@ -929,3 +929,6 @@ body.standalone #om-workspace .colour-status { margin: 8px 0 0; font-size: 12px;
 /* Reference page: Similar to follows the content closely instead of floating 80px below it. */
 body.standalone #om-workspace .reference-detail .detail-similar { margin-top: 40px; }
 body.standalone #om-workspace .reference-detail .detail-side { height: auto; min-height: 0; }
+
+/* "Use as inspo" sits in the selected row, sized like the other small row actions. */
+body.standalone #om-workspace #main .trait-tags button.trait-inspo { height: 26px; min-height: 0; padding: 0 10px; font-size: 12px; line-height: 1; border-radius: 4px; }

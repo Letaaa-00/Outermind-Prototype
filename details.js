@@ -213,9 +213,11 @@ function traitsBlock(ref) {
   return `<dl class="detail-facts trait-facts">${rows.map(row => {
     const tags = traits[row].filter(t => !ref.hidden?.includes(traitKey(row, t.w))).map(t => traitTag(ref, row, t)).join('');
     const adding = detailAdding === row;
+    const picked = detailShow?.row === row && traits[row].find(t => t.w === detailShow.w && t.region && !ref.hidden?.includes(traitKey(row, t.w)));
+    const inspo = picked ? `<button type="button" class="small-button trait-inspo" data-sample-inspo="${escape(ref.id + '|' + row + '|' + picked.w)}">Use as inspo</button>` : '';
     return `<div><dt>${row}</dt><dd><div class="trait-tags">${tags}
       ${adding ? `<form class="trait-add-form" data-trait-form="${escape(row)}"><label class="visually-hidden" for="trait-add">Add to ${row}</label><input id="trait-add" name="w" maxlength="40" autocomplete="off" placeholder="${row === 'Colour' ? 'a colour name or #hex' : 'a word or two'}"></form>`
-        : row === 'Colour' && photo ? '' : `<button type="button" class="trait-plus" data-trait="add" data-row="${escape(row)}" aria-label="Add to ${row}">+</button>`}${row === 'Colour' && photo ? colourExtras(ref).pick : ''}</div>${row === 'Colour' && photo && colourExtras(ref).status ? `<p class="colour-status muted">${colourExtras(ref).status}</p>` : ''}</dd></div>`;
+        : row === 'Colour' && photo ? '' : `<button type="button" class="trait-plus" data-trait="add" data-row="${escape(row)}" aria-label="Add to ${row}">+</button>`}${inspo}${row === 'Colour' && photo ? colourExtras(ref).pick : ''}</div>${row === 'Colour' && photo && colourExtras(ref).status ? `<p class="colour-status muted">${colourExtras(ref).status}</p>` : ''}</dd></div>`;
   }).join('')}</dl>`;
 }
 
@@ -248,13 +250,6 @@ function styleRow(ref) {
   return `<div><dt>Style</dt><dd class="style-line">
     ${mine.length ? `<span>Adds to ${mine.map(s => `<button type="button" class="text-link" data-styles="open" data-value="${escape(s.id)}">${escape(s.name)}</button>`).join(', ')}</span>` : '<span class="muted">Not in a style yet</span>'}
     <span class="style-line-actions">${options}${mine.length ? `<button type="button" class="small-button" data-styles="download" data-value="${escape(mine[0].id)}">Download .md</button>` : ''}</span></dd></div>`;
-}
-
-function culturalRow(ref) {
-  const readings = (ref.readings || []).map((r, i) => ({ ...r, i })).filter(r => r.audience && r.audience !== 'My view');
-  if (!readings.length) return '';
-  return `<div><dt>Cultural note</dt><dd>${readings.map(r => `<p class="cultural">${escape(r.audience)} · ${escape(r.text)} <span class="muted">${r.reviewed ? 'Reviewed' : escape(/AI/.test(r.credit || '') ? 'Suggested, unreviewed' : 'Unreviewed')} · </span>
-      ${r.reviewed ? '' : '<button type="button" class="text-link" data-organize="ask-reading" data-value="">Ask someone</button> · '}<button type="button" class="text-link" data-organize="reading" data-value="${r.i}">Edit</button></p>`).join('')}</dd></div>`;
 }
 
 const rowWeight = { Subject: 3, Composition: 2, Mood: 1.5, Light: 1, Texture: 1 };
@@ -403,7 +398,6 @@ function organizeDetail(ref) {
   const origin = ref.sourceContext || ref.credit || '';
   const row = (label, value) => value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : '';
   const similar = similarRefs(ref);
-  const showing = detailShow && detailShow.row !== 'Colour' && (ref.traits?.[detailShow.row] || []).find(t => t.w === detailShow.w && t.region);
   const styles = (db.styles || []).filter(s => s.refs.includes(ref.id));
   return `<div class="organize-detail detail-page reference-detail">
     <div class="detail-bar"><button type="button" class="back-link" data-organize="back" data-value=""><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>All</span></button><span class="detail-bar-actions">${organizeButton('Edit reference', 'edit-reference')}</span></div>
@@ -417,13 +411,9 @@ function organizeDetail(ref) {
         <dl class="detail-facts detail-source">
           ${row('Source', escape(origin || (ref.source && ref.source !== 'OuterMind starter' ? ref.source : '')) + collectSourceLink(referenceWebUrl(ref)))}
         </dl>
-        <section class="detail-section trait-section">${showing ? `<header class="organize-heading-row"><small>Showing “${escape(showing.w)}” on the image</small></header>` : ''}
-          ${traitsBlock(ref)}</section>
-        ${showing ? `<dl class="detail-facts"><div><dt>This part</dt><dd class="style-line"><span>${showing.c ? escape(showing.c.toUpperCase()) + ' · ' : ''}${escape(showing.w)}${styles.length ? ` <span class="muted">· in ${escape(styles[0].name)}</span>` : ''}</span>
-          <span class="style-line-actions"><button type="button" class="small-button" data-sample-inspo="${escape(ref.id + '|' + detailShow.row + '|' + showing.w)}">Use as inspo</button></span></dd></div></dl>` : ''}
+        <section class="detail-section trait-section">${traitsBlock(ref)}</section>
         <dl class="detail-facts">
           ${noteRow(ref)}
-          ${culturalRow(ref)}
           ${row('Tags', `<div class="detail-tags">${referenceParts(ref).map((part, i) => `<button type="button" class="detail-tag" data-organize="part" data-value="${i}" title="${escape(part.note || 'Edit tag')}">${escape(part.kind)}</button>`).join('')}<button type="button" class="trait-plus" data-organize="part" data-value="" aria-label="Add tag">+</button></div>`)}
           ${uses.length ? row('Used in', uses.map(p => `<button type="button" class="text-link" data-proj="open" data-id="${escape(p.id)}">${escape(p.title)}</button>`).join(', ')) : ''}
         </dl>
