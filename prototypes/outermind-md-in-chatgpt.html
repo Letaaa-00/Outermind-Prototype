@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OuterMind .md file in ChatGPT · user journey prototype</title>
+<!-- ChatGPT's own design tokens, from OpenAI's Apps SDK UI kit (vendor/apps-sdk-ui, MIT). -->
+<link rel="stylesheet" href="vendor/apps-sdk-ui/variables-primitive.css">
+<link rel="stylesheet" href="vendor/apps-sdk-ui/variables-semantic.css">
+<link rel="stylesheet" href="vendor/apps-sdk-ui/variables-components.css">
+<style>
+/* The kit declares these inside a Tailwind-only @theme block, which browsers skip. Same values, plain CSS. */
+:root {
+  --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", "Noto Sans", "Helvetica", "Arial", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Monaco", "Consolas", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+  --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700;
+  --radius-2xs: .125rem; --radius-xs: .25rem; --radius-sm: .375rem; --radius-md: .5rem; --radius-lg: .625rem; --radius-xl: .75rem; --radius-2xl: 1rem; --radius-3xl: 1.25rem; --radius-4xl: 1.5rem; --radius-full: 9999px;
+  --spacing: .25rem;
+  /* OuterMind's brand accent (black, from the logo). The guidelines allow it on primary buttons only. */
+  --om-accent: #111111;
+}
+/* OuterMind's own app is not inside ChatGPT, so it can use OuterMind's fonts. */
+@font-face { font-family: "Aspekta"; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/aspekta-latin-wght-normal.woff2") format("woff2"); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--font-sans); font-size: var(--font-text-md-size); line-height: var(--font-text-md-line-height); color: var(--color-text); background: var(--color-surface); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.ico { width: 20px; height: 20px; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+
+/* ChatGPT buttons, from the kit's primary solid / outline / ghost tokens */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: var(--radius-full); border: 1px solid transparent; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); text-decoration: none; white-space: nowrap; }
+.btn-solid { background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); }
+.btn-solid:hover { background: var(--color-background-primary-solid-hover); }
+.btn-outline { background: transparent; border-color: var(--color-border-primary-outline); }
+.btn-outline:hover { background: var(--color-background-primary-outline-hover); border-color: var(--color-border-primary-outline-hover); }
+.btn-ghost { background: transparent; }
+.btn-ghost:hover { background: var(--color-background-primary-ghost-hover); }
+.btn:disabled { opacity: .45; cursor: default; }
+.icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: var(--radius-full); background: none; color: var(--color-text-secondary); }
+.icon-btn:hover { background: var(--color-background-primary-ghost-hover); color: var(--color-text); }
+
+/* Cue: a soft ring on what to click next, so the journey runs without a guide */
+.is-cue { position: relative; z-index: 2; animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0%, 100% { box-shadow: 0 0 0 2px var(--color-ring); } 50% { box-shadow: 0 0 0 2px var(--color-ring), 0 0 0 8px color-mix(in oklab, var(--color-ring) 18%, transparent); } }
+
+/* ── ChatGPT window ────────────────────────────────────────────────────── */
+.host { display: grid; grid-template-columns: 260px 1fr; height: 100vh; min-width: 0; position: relative; }
+.side { background: var(--color-surface-secondary); border-right: 1px solid var(--color-border-subtle); display: flex; flex-direction: column; min-height: 0; position: relative; }
+.side-top { padding: 10px 8px 4px; }
+.side-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 7px 10px; border-radius: var(--radius-lg); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); text-align: left; }
+.side-item:hover { background: var(--color-background-primary-ghost-hover); }
+.side-item[aria-current="true"] { background: var(--color-background-primary-soft-alpha); }
+.side-label { padding: 18px 18px 6px; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.side-scroll { overflow: auto; padding: 0 8px; flex: 1; }
+.side-foot { padding: 8px; border-top: 1px solid var(--color-border-subtle); }
+.avatar { width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--color-background-primary-soft); display: grid; place-items: center; font-size: 12px; font-weight: var(--font-weight-medium); }
+.menu { position: absolute; left: 8px; right: 8px; bottom: 58px; padding: 6px; background: var(--color-surface-elevated); border-radius: var(--menu-radius); box-shadow: var(--shadow-400), var(--shadow-hairline); z-index: 50; display: none; }
+.menu.is-on { display: block; }
+.menu button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 8px 10px; border: 0; border-radius: var(--radius-md); background: none; font-size: var(--font-text-sm-size); text-align: left; }
+.menu button:hover { background: var(--menu-item-background-color); }
+.menu hr { border: 0; border-top: 1px solid var(--color-border); margin: 6px 4px; }
+.app-icon { width: 20px; height: 20px; border-radius: 6px; background: #fff url(assets/outermind-mark.png) center / 100% no-repeat; box-shadow: inset 0 0 0 1px var(--color-border); flex: none; display: inline-block; }
+.app-icon.md { width: 40px; height: 40px; border-radius: 10px; }
+.app-icon.xl { width: 64px; height: 64px; border-radius: 16px; }
+.ph-icon { width: 20px; height: 20px; border-radius: 6px; background: var(--color-background-primary-soft); flex: none; }
+
+.main { position: relative; min-width: 0; overflow: hidden; background: var(--color-surface); }
+.bar { position: absolute; inset: 0 0 auto 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; background: var(--color-surface); z-index: 5; }
+.bar-model { display: flex; align-items: center; gap: 4px; font-size: var(--font-heading-sm-size); font-weight: var(--font-weight-normal); border: 0; background: none; padding: 6px 10px; border-radius: var(--radius-lg); }
+.bar-model:hover { background: var(--color-background-primary-ghost-hover); }
+
+.thread { position: absolute; inset: 52px 0 0 0; overflow: auto; padding: 20px var(--chat-gutter) 200px; transition: padding-top .2s; }
+body[data-mode="pip"] .thread { top: 384px; padding-top: 12px; }
+.col { max-width: 768px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.empty { position: absolute; inset: 52px 0 160px 0; display: grid; place-items: center; pointer-events: none; }
+.empty h2 { margin: 0; font-size: var(--font-heading-lg-size); line-height: var(--font-heading-lg-line-height); font-weight: var(--font-weight-normal); }
+.msg-user { align-self: flex-end; max-width: 70%; background: var(--user-message-background-color); color: var(--user-message-text-color); padding: 10px 16px; border-radius: var(--radius-3xl); }
+.mention { color: var(--link-primary-text-color); }
+.msg-ai p { margin: 0 0 12px; } .msg-ai p:last-child { margin-bottom: 0; }
+.msg-ai .follow { margin-top: 16px; }
+.app-label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.app-label .app-icon { width: 20px; height: 20px; border-radius: 6px; }
+.pip-ghost { padding: 12px 16px; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-2xl); font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.typing { display: inline-flex; gap: 4px; padding: 8px 0; }
+.typing i { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-text); animation: blink 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* Composer: kit tokens for radius, colour and gutter */
+.dock { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(768px, calc(100% - 2 * var(--chat-gutter))); z-index: 40; transition: left .2s, width .2s; }
+body.sheet-on .dock { left: calc((100% - 400px) / 2); width: min(640px, calc(100% - 400px - 2 * var(--chat-gutter))); }
+body:not([data-mode="fullscreen"]) .dock::before { content: ""; position: absolute; inset: -28px calc(-1 * var(--chat-gutter)) -16px; background: linear-gradient(to bottom, transparent, var(--color-surface) 28px); z-index: -1; }
+.snippet { display: none; align-items: center; gap: 10px; width: fit-content; max-width: 100%; margin: 0 auto 10px; padding: 8px 14px; border: 0; border-radius: var(--radius-full); background: var(--color-surface-elevated); box-shadow: var(--shadow-300), var(--shadow-hairline); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); text-align: left; animation: rise .25s cubic-bezier(.2,.7,.2,1); }
+.snippet.is-on { display: flex; }
+.snippet span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 520px; }
+.snippet small { flex: none; color: var(--color-text-secondary); font-size: var(--font-text-xs-size); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.composer { position: relative; display: flex; align-items: center; gap: 4px; padding: 10px 10px 10px 8px; border-radius: var(--composer-radius); background: var(--composer-background-color); box-shadow: var(--shadow-200), var(--shadow-hairline); overflow: hidden; }
+.composer input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; padding: 6px 6px; background: none; color: var(--color-text); }
+.composer input::placeholder { color: var(--color-text-tertiary); }
+.send { width: 36px; height: 36px; border-radius: var(--radius-full); border: 0; display: grid; place-items: center; background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); flex: none; }
+.send:disabled { background: var(--color-background-primary-soft-active); color: var(--color-text-primary-solid); cursor: default; }
+.composer.is-busy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--color-text) 7%, transparent) 50%, transparent 80%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; pointer-events: none; }
+.composer.is-busy input::placeholder { color: var(--color-text-secondary); }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.note-under { margin-top: 8px; text-align: center; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.plus-menu { position: absolute; bottom: calc(100% + 8px); left: 0; width: 260px; padding: 6px; background: var(--color-surface-elevated); border-radius: var(--menu-radius); box-shadow: var(--shadow-400), var(--shadow-hairline); display: none; }
+
+/* Settings dialog */
+.scrim { position: absolute; inset: 0; background: var(--modal-backdrop-background); display: none; place-items: center; z-index: 60; }
+.scrim.is-on { display: grid; animation: fade .18s; }
+@keyframes fade { from { opacity: 0; } }
+.settings { position: relative; width: min(720px, calc(100% - 48px)); height: min(520px, calc(100% - 48px)); display: grid; grid-template-columns: 200px 1fr; background: var(--color-surface-elevated); border-radius: var(--radius-2xl); box-shadow: var(--shadow-400), var(--shadow-hairline); overflow: hidden; }
+.settings nav { padding: 12px 8px; border-right: 1px solid var(--color-border-subtle); }
+.settings nav .icon-btn { margin: 0 0 8px 2px; }
+.settings nav button.tab { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: var(--radius-lg); background: none; font-size: var(--font-text-sm-size); text-align: left; }
+.settings nav button.tab:hover { background: var(--color-background-primary-ghost-hover); }
+.settings nav button.tab[aria-current="true"] { background: var(--color-background-primary-soft-alpha); }
+.settings section { padding: 22px 24px; overflow: auto; }
+.settings h2 { margin: 0 0 14px; font-size: var(--font-heading-sm-size); line-height: var(--font-heading-sm-line-height); font-weight: var(--font-weight-semibold); }
+.set-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border-subtle); font-size: var(--font-text-sm-size); }
+.set-row span:last-child { color: var(--color-text-secondary); }
+.search { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--input-outline-border-color); border-radius: var(--radius-lg); font: inherit; font-size: var(--font-text-sm-size); background: none; margin-bottom: 8px; }
+.plug { display: flex; width: 100%; align-items: center; gap: 12px; padding: 10px 8px; border: 0; border-radius: var(--radius-lg); background: none; text-align: left; }
+.plug:hover { background: var(--color-background-primary-ghost-hover); }
+.plug strong { display: block; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.plug small { display: block; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.plug em { margin-left: auto; font-style: normal; font-size: var(--font-text-xs-size); color: var(--color-text-secondary); }
+.plug.filler { opacity: .5; pointer-events: none; }
+.plug.filler strong { width: 110px; height: 10px; border-radius: 4px; background: var(--color-background-primary-soft); margin: 4px 0 6px; }
+.plug.filler small { width: 170px; height: 8px; border-radius: 4px; background: var(--color-background-primary-soft); }
+.back-link { border: 0; background: none; padding: 0; margin-bottom: 14px; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.detail-head { display: flex; gap: 16px; align-items: center; }
+.detail-head h3 { margin: 0; font-size: var(--font-heading-md-size); line-height: var(--font-heading-md-line-height); font-weight: var(--font-weight-semibold); }
+.detail-head small { color: var(--color-text-secondary); font-size: var(--font-text-sm-size); }
+.detail-head .btn { margin-left: auto; }
+.detail p { margin: 16px 0 0; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); color: var(--color-text-secondary); }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.shots i { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); background: var(--color-surface-secondary) center / cover; }
+.connected { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: var(--font-text-sm-size); color: var(--color-text-success); font-weight: var(--font-weight-medium); }
+
+/* OuterMind's sign-in page (OAuth). Ours, outside ChatGPT. */
+.oauth { position: absolute; z-index: 70; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 420px; background: #fff; border-radius: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; display: none; font-family: "Aspekta", var(--font-sans); color: #111; }
+.oauth.is-on { display: block; animation: rise .2s; }
+.oauth-chrome { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #f1f0f3; font-family: var(--font-sans); font-size: 12px; color: #6b6774; }
+.oauth-chrome i { width: 10px; height: 10px; border-radius: 50%; background: #d4d2d8; }
+.oauth-chrome span { margin-left: 8px; padding: 3px 10px; background: #fff; border-radius: 6px; flex: 1; }
+.oauth-body { padding: 26px 28px 24px; }
+.oauth-logo { display: block; height: 26px; width: auto; }
+.oauth-body h3 { margin: 20px 0 4px; font-size: 20px; font-weight: 500; line-height: 1.3; }
+.oauth-body > p { margin: 0; font-size: 14px; color: #6b6774; }
+.oauth-body ul { list-style: none; margin: 18px 0 0; padding: 0; }
+.oauth-body li { padding: 10px 0; border-top: 1px solid #ece9f1; font-size: 14px; line-height: 1.45; }
+.oauth-body li small { display: block; color: #6b6774; font-size: 12.5px; }
+.oauth-acct { margin-top: 16px; font-size: 13px; color: #6b6774; }
+.oauth-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.oauth-actions button { height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #dedae6; background: #fff; font-family: inherit; font-size: 14px; }
+.oauth-actions .ok { background: #111; border-color: #111; color: #fff; }
+
+/* Full screen: ChatGPT draws the close control and app name; the rest is OuterMind */
+.fs { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--color-surface); z-index: 30; }
+body[data-mode="fullscreen"] .fs { display: flex; }
+.fs-head { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px; flex: none; }
+.fs-head strong { font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.fs-body { position: relative; flex: 1; min-height: 0; }
+.sheet { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; background: var(--color-surface); border-left: 1px solid var(--color-border); z-index: 35; display: none; flex-direction: column; }
+body.sheet-on .sheet { display: flex; animation: slide .22s cubic-bezier(.2,.7,.2,1); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 18px; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.sheet-body { flex: 1; overflow: auto; padding: 8px 18px 120px; display: flex; flex-direction: column; gap: 18px; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); }
+.sheet-body .msg-user { max-width: 85%; }
+.mini-widget { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-xl); color: var(--color-text-secondary); }
+@keyframes slide { from { opacity: 0; transform: translateX(14px); } }
+
+/* Picture-in-picture: pinned to the top of the chat */
+.pip { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: min(768px, calc(100% - 2 * var(--chat-gutter))); height: 312px; display: none; background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-300), var(--shadow-hairline); z-index: 12; overflow: hidden; }
+body[data-mode="pip"] .pip { display: block; animation: rise .22s cubic-bezier(.2,.7,.2,1); }
+.pip-close { position: absolute; top: 8px; right: 8px; z-index: 20; background: var(--color-surface-elevated); box-shadow: var(--shadow-100), var(--shadow-hairline); }
+.pip-body { position: absolute; inset: 0; }
+
+/* ── OuterMind surfaces: system font, system colours, system radii ─────── */
+.role-tag { display: inline-block; padding: 2px 6px 1px; border: 1px solid var(--color-text); border-radius: var(--radius-xs); background: var(--color-surface); font-family: var(--font-mono); font-size: 10px; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; color: var(--color-text); }
+.role-tag.is-whole { border-color: var(--color-border-strong); color: var(--color-text-secondary); }
+.om-primary { background: var(--om-accent); color: #fff; }
+.om-primary:hover { background: color-mix(in oklab, var(--om-accent) 85%, white); }
+
+.widget { border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-surface); overflow: hidden; }
+.w-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; }
+.w-head strong { font-size: var(--font-heading-xs-size); line-height: var(--font-heading-xs-line-height); font-weight: var(--font-weight-semibold); }
+.w-head .meta { color: var(--color-text-secondary); font-size: var(--font-text-sm-size); }
+.w-head .icon-btn { margin-left: auto; width: 32px; height: 32px; }
+.w-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 0 16px; }
+.mini { border: 0; padding: 0; background: none; text-align: left; }
+.mini .art { display: block; position: relative; aspect-ratio: 1; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-secondary) center / cover; }
+.mini .role-tag { position: absolute; left: 6px; top: 6px; }
+.mini small { display: block; margin-top: 6px; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-saved { margin: 14px 16px 0; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--color-surface-secondary); }
+.w-saved strong { display: block; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); margin-bottom: 4px; }
+.w-saved ul { margin: 0; padding-left: 18px; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); color: var(--color-text-secondary); }
+.w-actions { display: flex; gap: 8px; padding: 14px 16px 16px; }
+
+/* ChatGPT's own reply: an image it made, then its text. Not an OuterMind card. */
+.gen-label { margin-bottom: 8px; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.gen { width: min(420px, 100%); aspect-ratio: 3 / 4; display: grid; place-items: center; border-radius: var(--radius-3xl); background: #ecebe8; overflow: hidden; }
+.gen { position: relative; }
+.gen .phone { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.76); }
+.follow ul { margin: 0 0 12px; padding-left: 20px; } .follow li { margin: 4px 0; }
+.sheet-body .gen { width: 200px; } .sheet-body .gen .phone { transform: translate(-50%, -50%) scale(.36); }
+.phone { width: 252px; padding: 8px; background: #1d1c1a; border-radius: 40px; }
+.ph { --ink: #141414; --tomato: #c0412b; --line: #ededed; border-radius: 32px; overflow: hidden; background: #fff; color: var(--ink); line-height: 1.3; padding-bottom: 10px; }
+.ph-status { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px 2px; font-size: 12px; font-weight: 600; }
+.ph-bars { display: inline-flex; gap: 2px; align-items: flex-end; } .ph-bars i { width: 3px; background: currentColor; border-radius: 1px; }
+.ph-bars i:nth-child(1) { height: 4px; } .ph-bars i:nth-child(2) { height: 6px; } .ph-bars i:nth-child(3) { height: 8px; } .ph-bars i:nth-child(4) { height: 10px; }
+.ph-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 0; font-size: 11px; }
+.ph-table { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; }
+.ph-call { color: var(--tomato); }
+.ph-hero { position: relative; margin: 12px 12px 0; aspect-ratio: 5 / 4; border-radius: 3px; background: #ddd center / cover; }
+.ph-hero span { position: absolute; left: 10px; bottom: 9px; color: #fff; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.ph-title { padding: 16px 16px 14px; }
+.ph-title small { display: block; font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: #8a8a8a; }
+.ph-title h5 { margin: 5px 0 0; font-family: ui-serif, "New York", Georgia, serif; font-size: 30px; line-height: 1; font-weight: 400; letter-spacing: -.015em; }
+.ph-tabs { display: flex; gap: 16px; padding: 0 16px 10px; font-size: 11.5px; color: #9a9a9a; }
+.ph-tabs .on { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.ph-scallop { height: 8px; margin: 0 12px; background: radial-gradient(circle at 5px -1px, transparent 4.2px, var(--ink) 4.7px, transparent 5.3px) 0 0 / 10px 8px repeat-x; opacity: .3; }
+.ph-items { list-style: none; margin: 4px 0 0; padding: 0 16px; }
+.ph-items li { display: grid; grid-template-columns: 42px 1fr auto 22px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ph-items li > i { width: 42px; height: 42px; border-radius: 3px; background: #ddd center / cover; }
+.ph-items strong { display: block; font-size: 12.5px; font-weight: 600; }
+.ph-items span { display: block; font-size: 10.5px; color: #8a8a8a; margin-top: 1px; }
+.ph-items em { font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ph-items b { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cfcfcf; display: grid; place-items: center; font-size: 13px; font-weight: 400; line-height: 1; }
+.ph-items b.on { background: var(--tomato); border-color: var(--tomato); color: #fff; font-size: 11px; font-weight: 600; }
+.ph-bar { display: flex; justify-content: space-between; align-items: center; margin: 12px 12px 0; padding: 7px 7px 7px 14px; background: var(--ink); color: #fff; border-radius: 999px; font-size: 11.5px; }
+.ph-bar .go { background: var(--tomato); padding: 6px 12px; border-radius: 999px; font-weight: 600; }
+
+/* OuterMind's board page inside full screen: Boards, the board's name, Overview | Canvas (as in the app) */
+.om { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.om-head { flex: none; padding: 0 32px; }
+.om-back { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.om-back:hover { color: var(--color-text); }
+.om-title { margin: 8px 0 12px; font-size: 30px; line-height: 1.15; font-weight: var(--font-weight-normal); letter-spacing: -.02em; }
+.om-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--color-border); }
+.om-tabs button { margin-bottom: -1px; padding: 6px 0 10px; border: 0; border-bottom: 1px solid transparent; background: none; font-size: var(--font-text-md-size); color: var(--color-text-secondary); }
+.om-tabs button:hover { color: var(--color-text); }
+.om-tabs button[aria-pressed="true"] { color: var(--color-text); border-bottom-color: var(--color-text); }
+.om-stage { position: relative; flex: 1; min-height: 0; }
+.om-page { position: absolute; inset: 0; overflow: auto; padding: 24px 32px 170px; }
+body.sheet-on .om-page { right: 400px; }
+.ov { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 40px; align-items: start; }
+body.sheet-on .ov { grid-template-columns: minmax(0, 1fr); }
+.ov-facts { margin: 0; }
+.ov-facts > div { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--color-border-subtle); }
+.ov-facts dt, .ov h3 { font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-secondary); font-weight: var(--font-weight-normal); }
+.ov-facts dd { margin: 0; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); }
+.ov-facts .muted { color: var(--color-text-tertiary); }
+.ov-sw { display: flex; gap: 6px; }
+.ov-sw i { width: 34px; height: 34px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--color-border); }
+.ov-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-tags span { padding: 3px 8px 2px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 10.5px; line-height: 16px; letter-spacing: .05em; text-transform: uppercase; }
+.ov h3 { margin: 28px 0 8px; }
+.ov-list { list-style: none; margin: 0; padding: 0; }
+.ov-list li { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--color-border-subtle); }
+.ov-list li > i { width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--color-surface-secondary) center / cover; }
+.ov-list strong { display: block; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.ov-list small { display: block; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.ov-md { border: 1px solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; }
+.ov-md header { padding: 12px 14px; border-bottom: 1px solid var(--color-border-subtle); }
+.ov-md header strong { display: block; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.ov-md header small { font-size: var(--font-text-xs-size); color: var(--color-text-secondary); }
+.ov-md pre { margin: 0; padding: 14px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; color: var(--color-text-secondary); }
+.ov-md pre b { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+.boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.board-card { border: 0; padding: 0; background: none; text-align: left; }
+.board-card .cover { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); overflow: hidden; background: var(--color-surface-secondary); }
+.board-card .cover i { background: center / cover; }
+.board-card .cover i:first-child:nth-last-child(odd) { grid-row: span 2; }
+.board-card strong { display: block; margin-top: 10px; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.board-card small { font-size: var(--font-text-xs-size); color: var(--color-text-secondary); }
+.board-card:hover .cover { box-shadow: 0 0 0 2px var(--color-text); }
+
+/* Canvas */
+.canvas { position: absolute; inset: 0; overflow: hidden; background: var(--color-surface-secondary); touch-action: none; user-select: none; }
+.canvas.is-panning { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.edges path { fill: none; stroke: var(--color-text-tertiary); stroke-width: 1.8; }
+.node { position: absolute; width: 220px; cursor: grab; }
+.node.ref { background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-200), var(--shadow-hairline); }
+.node.is-sel { box-shadow: 0 0 0 2px var(--color-text), var(--shadow-200); }
+.node.is-new { animation: land .45s cubic-bezier(.25,1.3,.4,1); }
+.node.is-cite { box-shadow: 0 0 0 2px var(--color-text), 0 0 0 9px color-mix(in oklab, var(--color-text) 12%, transparent); transition: box-shadow .2s; }
+@keyframes land { from { opacity: 0; transform: translateY(-14px) scale(1.04); } }
+.node.is-cue { animation: cue 1.6s ease-in-out infinite; }
+.node .tagline { padding: 10px 12px 8px; }
+.node .art { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--color-surface-tertiary) center / cover no-repeat; pointer-events: none; }
+.node .art.top { border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+.node .cap { padding: 10px 12px 12px; display: grid; gap: 1px; pointer-events: none; }
+.node .cap strong { font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.node .cap span { font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.node .cap.role-caption { display: flex; align-items: center; gap: 8px; }
+.role-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 12px 4px; }
+.role-swatches span { display: grid; gap: 4px; }
+.role-swatches i { display: block; aspect-ratio: 1; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--color-border); }
+.role-swatches small { font-size: 10.5px; line-height: 1.2; color: var(--color-text-secondary); }
+.role-mini { width: 28px; height: 28px; flex: none; border-radius: var(--radius-xs); background: center / cover var(--color-surface-tertiary); }
+.role-trace { background: var(--color-surface-tertiary) !important; }
+.role-trace .img { position: absolute; inset: 0; background: center / cover; opacity: .16; filter: grayscale(1); }
+.role-trace svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.role-trace rect { fill: rgba(255,255,255,.55); stroke: var(--color-text); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.role-trace .x { stroke: var(--color-text); stroke-opacity: .18; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.role-trace .g { stroke: var(--color-text); stroke-opacity: .4; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.node.text { width: auto; padding: 4px 8px; font-size: 22px; line-height: 1.3; border-radius: var(--radius-xs); white-space: nowrap; }
+.node.text.small { font-size: 15px; color: var(--color-text-secondary); }
+.node.text.is-sel { box-shadow: 0 0 0 1px var(--color-text); }
+.elabel { position: absolute; transform: translate(-50%, -50%); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); padding: 2px 12px; white-space: nowrap; z-index: 3; }
+.elabel:hover { border-color: var(--color-text); }
+.elabel.is-cue { z-index: 4; }
+.ctx { position: absolute; transform: translate(-50%, calc(-100% - 10px)); display: flex; gap: 2px; padding: 4px; background: var(--color-surface-elevated); border-radius: var(--radius-xl); box-shadow: var(--shadow-300), var(--shadow-hairline); z-index: 6; white-space: nowrap; }
+.ctx.is-below { transform: translate(-50%, 10px); }
+.ctx button { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-lg); background: transparent; font-size: var(--font-text-sm-size); }
+.ctx button:hover { background: var(--color-background-primary-ghost-hover); }
+.ctx .role-pick { display: inline-flex; margin-right: 4px; padding-right: 4px; border-right: 1px solid var(--color-border); }
+.ctx .role-pick button[aria-pressed="true"] { background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); }
+.ctx .step { padding: 0 10px; font-size: 18px; line-height: 1; color: var(--color-text-secondary); }
+.picker { position: absolute; transform: translate(-50%, -18px); transform-origin: 50% 0; width: 240px; padding: 6px; background: var(--color-surface-elevated); border-radius: var(--popover-radius); box-shadow: var(--shadow-400), var(--shadow-hairline); z-index: 7; }
+.picker input { width: 100%; margin: 0 0 6px; height: 34px; padding: 0 10px; border: 1px solid var(--input-outline-border-color); border-radius: var(--radius-md); outline: 0; font: inherit; font-size: var(--font-text-sm-size); background: none; }
+.picker input:focus { border-color: var(--color-text); }
+.picker ul { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; }
+.picker li { padding: 6px 10px; border-radius: var(--radius-md); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); cursor: pointer; }
+.picker li[aria-selected="true"], .picker li:hover { background: var(--menu-item-background-color); }
+.picker li.typed { color: var(--color-text-secondary); }
+.toolbar { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--color-surface-elevated); border-radius: var(--radius-2xl); box-shadow: var(--shadow-300), var(--shadow-hairline); white-space: nowrap; }
+.toolbar button { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--radius-lg); background: transparent; font-size: var(--font-text-sm-size); justify-content: center; }
+.toolbar button:hover { background: var(--color-background-primary-ghost-hover); }
+.toolbar button[aria-pressed="true"] { background: var(--color-background-primary-soft-alpha); }
+.toolbar svg { width: 18px; height: 18px; }
+.toolbar .div { width: 1px; height: 20px; background: var(--color-border); margin: 0 4px; }
+body.sheet-on .toolbar { left: calc((100% - 400px) / 2); }
+body.sheet-on .toolbar button > span { display: none; }
+.pip .toolbar, .pip .ctx, .pip .elabel, .pip .picker { display: none; }
+
+.toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); padding: 8px 14px; background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); border-radius: var(--radius-full); font-size: var(--font-text-sm-size); z-index: 90; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ── This version: two browser tabs, OuterMind and ChatGPT. No plugin. ─── */
+.browser { display: flex; flex-direction: column; height: 100vh; }
+.b-tabs { display: flex; align-items: flex-end; gap: 2px; height: 38px; padding: 0 10px; background: #e3e3e3; flex: none; }
+.b-dots { display: flex; gap: 8px; align-self: center; margin-right: 14px; } .b-dots i { width: 12px; height: 12px; border-radius: 50%; background: #c9c9c9; }
+.b-tab { display: flex; align-items: center; gap: 8px; width: 240px; height: 32px; padding: 0 12px; border: 0; border-radius: 10px 10px 0 0; background: transparent; font-size: 12.5px; color: #444; text-align: left; }
+.b-tab:hover { background: rgba(255,255,255,.45); }
+.b-tab[aria-selected="true"] { background: #fff; color: #111; }
+.b-tab .fav { width: 16px; height: 16px; border-radius: 4px; flex: none; background: #fff center / 100% no-repeat; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.b-tab .fav.fav-om { background-image: url(assets/outermind-mark.png); }
+.b-tab .fav.fav-chat { background: #111; border-radius: 50%; box-shadow: none; }
+.b-bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; background: #fff; border-bottom: 1px solid #e5e5e5; flex: none; position: relative; z-index: 80; }
+.b-url { flex: 1; height: 28px; display: flex; align-items: center; padding: 0 14px; border-radius: 14px; background: #f1f1f1; font-size: 13px; color: #444; }
+.b-dl { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #444; }
+.b-dl.is-on { color: #111; background: #f1f1f1; }
+.b-bubble { position: absolute; right: 10px; top: 42px; width: 300px; padding: 10px; background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.06); display: none; animation: rise .2s; }
+.b-bubble.is-on { display: block; }
+.b-bubble strong { display: block; padding: 2px 6px 8px; font-size: 13px; font-weight: 600; }
+.b-file { display: flex; gap: 10px; align-items: center; padding: 8px 6px; border-radius: 8px; font-size: 13px; }
+.b-file small { display: block; color: #777; font-size: 12px; }
+.doc-ico { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 6px; background: #f1f1f1; color: #555; }
+.b-page { position: relative; flex: 1; min-height: 0; }
+.b-page > * { position: absolute; inset: 0; }
+[hidden] { display: none !important; }
+.host { height: 100%; }
+.toast { position: fixed; }
+
+/* OuterMind's own app: it can use its own font, as it isn't inside ChatGPT */
+.om-app { background: #fff; font-family: "Aspekta", var(--font-sans); display: flex; flex-direction: column; }
+.om-app .om-head { padding: 18px 32px 0; }
+.om-bar { display: flex; justify-content: space-between; align-items: center; }
+.om-send { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: #24222b; color: #fff; font-size: 14px; }
+.om-app .om-title { margin: 22px 0 16px; font-size: 44px; line-height: 1.05; font-weight: 450; letter-spacing: -.035em; }
+.om-app .om-page { padding-bottom: 40px; }
+.om-app .ov-md header { display: flex; justify-content: flex-end; gap: 6px; padding: 10px; }
+.om-app .ov-md header button { height: 30px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-secondary); }
+.om-app .ov-md header button:hover { color: var(--color-text); border-color: var(--color-border-strong); }
+.om-app .ov-md pre { max-height: 520px; overflow: auto; }
+
+/* ChatGPT: + menu, the file picker, an attached file */
+.plus-menu.is-on { display: block; animation: rise .15s; }
+.plus-menu button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 8px 10px; border: 0; border-radius: var(--radius-md); background: none; font-size: var(--font-text-sm-size); text-align: left; }
+.plus-menu button:hover { background: var(--menu-item-background-color); }
+.composer.has-file { flex-wrap: wrap; padding-top: 10px; }
+.composer textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; font: inherit; line-height: 24px; padding: 6px; background: none; color: var(--color-text); max-height: 120px; }
+.composer textarea::placeholder { color: var(--color-text-tertiary); }
+.att { flex-basis: 100%; padding: 0 4px 4px; }
+.file-card { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-surface); text-align: left; }
+.file-card .doc-ico { width: 36px; height: 36px; border-radius: 8px; background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); }
+.file-card strong { display: block; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.file-card small { display: block; font-size: var(--font-text-xs-size); color: var(--color-text-secondary); }
+.msg-file { align-self: flex-end; margin-bottom: -16px; }
+
+.fp-scrim { background: rgba(0,0,0,.18); display: none; place-items: center; z-index: 90; }
+.fp-scrim.is-on { display: grid; }
+.fp { width: 660px; height: 420px; display: grid; grid-template-columns: 170px 1fr; grid-template-rows: 1fr auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.1); font-size: 13px; animation: rise .18s; }
+.fp-side { grid-row: span 2; padding: 14px 10px; background: #f3f3f3; border-right: 1px solid #e2e2e2; }
+.fp-side small { display: block; padding: 0 8px 6px; font-size: 11px; color: #888; font-weight: 600; }
+.fp-side span { display: block; padding: 5px 8px; border-radius: 6px; color: #333; }
+.fp-side span.on { background: #dcdcdc; }
+.fp-main { display: flex; flex-direction: column; min-height: 0; }
+.fp-head { padding: 12px 16px; font-weight: 600; border-bottom: 1px solid #ececec; }
+.fp-cols, .fp-row { display: grid; grid-template-columns: 1fr 110px 70px 90px; gap: 10px; padding: 6px 16px; }
+.fp-cols { color: #888; font-size: 11.5px; border-bottom: 1px solid #ececec; }
+.fp-row { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: #222; }
+.fp-row:nth-child(even) { background: #f7f7f7; }
+.fp-row.is-dim { color: #aaa; cursor: default; }
+.fp-row[aria-selected="true"] { background: #2f6fe4; color: #fff; }
+.fp-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid #ececec; }
+.fp-foot button { height: 28px; padding: 0 14px; border: 1px solid #d0d0d0; border-radius: 6px; background: #fff; font-size: 13px; }
+.fp-foot #fp-open { background: #2f6fe4; border-color: #2f6fe4; color: #fff; }
+.fp-foot #fp-open:disabled { opacity: .45; cursor: default; }
+</style>
+</head>
+<body>
+<div class="browser">
+  <div class="b-tabs" role="tablist" aria-label="Browser tabs">
+    <span class="b-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button type="button" class="b-tab" role="tab" id="tab-om" data-app="om"><span class="fav fav-om"></span>Restaurant menu · OuterMind</button>
+    <button type="button" class="b-tab" role="tab" id="tab-chatgpt" data-app="chat"><span class="fav fav-chat"></span>ChatGPT</button>
+  </div>
+  <div class="b-bar">
+    <span class="b-url" id="url"></span>
+    <button type="button" class="b-dl" id="dl" aria-label="Downloads" title="Downloads"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/></svg></button>
+    <div class="b-bubble" id="bubble" role="status"><strong>Recent download</strong><div class="b-file"><span class="doc-ico"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 2.5h6.5l3.5 3.5v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg></span><span>restaurant-menu.md<small id="dl-size"></small></span></div></div>
+  </div>
+  <div class="b-page">
+
+    <section class="om-app" id="om-app" aria-label="OuterMind">
+      <div class="om-head" id="om-head"></div>
+      <div class="om-stage" id="om-stage"><div class="om-page" id="om-page"></div></div>
+    </section>
+
+    <div class="host" id="chat-app">
+      <aside class="side" aria-label="ChatGPT sidebar">
+        <div class="side-top">
+          <button type="button" class="side-item"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5 16.5 5.5 9 13l-3 1 1-3z"/><path d="M15 11v4.5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1H9"/></svg>New chat</button>
+          <button type="button" class="side-item"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>Search chats</button>
+        </div>
+        <div class="side-label">Chats</div>
+        <div class="side-scroll" id="side-chats"></div>
+        <div class="side-foot"><button type="button" class="side-item"><span class="avatar">Y</span>You</button></div>
+      </aside>
+      <main class="main">
+        <div class="bar">
+          <button type="button" class="bar-model">ChatGPT <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4.5 3 3 3-3"/></svg></button>
+          <button type="button" class="btn btn-outline">Share</button>
+        </div>
+        <div class="empty" id="empty"><h2>What are you working on?</h2></div>
+        <div class="thread" id="thread"><div class="col" id="col"></div></div>
+        <div class="dock">
+          <div class="plus-menu" id="plus-menu" role="menu">
+            <button type="button" role="menuitem" id="plus-files"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 9.5-5.6 5.6a3.5 3.5 0 0 1-5-5l6-6a2.3 2.3 0 0 1 3.3 3.3l-6 6a1.2 1.2 0 0 1-1.7-1.7L12 6.2"/></svg>Add photos &amp; files</button>
+            <button type="button" role="menuitem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.5" y="3.5" width="13" height="13" rx="2"/><path d="m3.5 13 4-4 3 3 2-2 4 4"/></svg>Create image</button>
+            <button type="button" role="menuitem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>Deep research</button>
+            <button type="button" role="menuitem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.5"/><path d="M3.5 10h13M10 3.5c2 2 2 11 0 13M10 3.5c-2 2-2 11 0 13"/></svg>Web search</button>
+          </div>
+          <form class="composer" id="composer" autocomplete="off">
+            <div class="att" id="att" hidden></div>
+            <button type="button" class="icon-btn" id="plus" aria-label="Add files and more" title="Add files and more"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button>
+            <textarea id="input" rows="1" placeholder="Ask anything" aria-label="Message"></textarea>
+            <button type="submit" class="send" id="send" aria-label="Send" disabled><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9"/></svg></button>
+          </form>
+          <div class="note-under">ChatGPT can make mistakes. Check important info.</div>
+        </div>
+      </main>
+    </div>
+
+    <div class="fp-scrim" id="fp-scrim">
+      <div class="fp" role="dialog" aria-modal="true" aria-label="Open a file">
+        <div class="fp-side"><small>Favourites</small><span>Recents</span><span>Applications</span><span>Desktop</span><span>Documents</span><span class="on">Downloads</span></div>
+        <div class="fp-main"><div class="fp-head">Downloads</div>
+          <div class="fp-cols"><span>Name</span><span>Date modified</span><span>Size</span><span>Kind</span></div>
+          <div id="fp-list"></div></div>
+        <div class="fp-foot"><button type="button" id="fp-cancel">Cancel</button><button type="button" id="fp-open" disabled>Open</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+/* ── Real references from the OuterMind starter library ─────────────────── */
+const IMG = n => `../library-assets/refs/${n}.jpg`;
+const REFS = {
+  '36': { title: 'Soft Services', kind: 'Flow', colours: [['cream', '#efe4cf'], ['cocoa', '#4a2a20'], ['tomato', '#c0412b'], ['mint', '#b9d3c4']], mood: 'warm, unhurried', comp: 'full-bleed photo, script across it', texture: ['script lettering', { x: .25, y: .25, w: .5, h: .35 }],
+          wire: { boxes: [[0,0,1,.3],[.2,.28,.6,.3],[0,.62,1,.38]], v: [.5], h: [.3] } },
+  '38': { title: 'Flore Flore', kind: 'Flow', colours: [['ink', '#1d1c1a'], ['paper', '#f4f3ef'], ['wine', '#7a3b45']], mood: 'quiet, editorial', comp: 'one big photo, small type, lots of air', texture: ['black-and-white film', { x: .35, y: .3, w: .3, h: .35 }],
+          wire: { boxes: [[0,0,1,.04],[.46,.06,.08,.1],[0,.19,1,.81],[.02,.72,.17,.12],[.02,.9,.22,.06]], v: [.5], h: [.18] } },
+  '01': { title: 'Folded paper place cards', kind: 'Print', colours: [['paper', '#f2efe6'], ['poppy', '#d9452f'], ['leaf', '#4e7d4a'], ['sky', '#3d6fb5']], mood: 'quiet, handmade, a set table', comp: 'small objects in a row, lots of white', texture: ['folded card', { x: .3, y: .4, w: .3, h: .3 }],
+          wire: { boxes: [[.12,.42,.16,.26],[.33,.38,.17,.3],[.55,.4,.17,.28],[.75,.44,.14,.24]], v: [], h: [.68] } },
+  '33': { title: 'Printer\'s border specimens, 12 point', kind: 'Type', colours: [['paper', '#f1efe9'], ['ink', '#1b1b1b']], mood: 'orderly, old-fashioned', comp: 'two columns of framed labels', texture: ['scalloped borders', { x: .06, y: .04, w: .44, h: .2 }],
+          wire: { boxes: [[.06,.04,.42,.15],[.52,.04,.42,.15],[.06,.23,.42,.15],[.52,.23,.42,.15]], v: [.5], h: [] } }
+};
+const ROLES = { whole: 'Whole', layout: 'Layout', colours: 'Colours', texture: 'Texture', mood: 'Mood' };
+const ROLE_LINK = { layout: 'gives layout', colours: 'gives colour', texture: 'gives texture', mood: 'sets mood', whole: '' };
+const LINK_WORDS = ['gives layout', 'gives colour', 'gives texture', 'sets mood', 'sets light', 'pairs with', 'contrasts with', 'replaces', 'refines', 'builds on', 'leads to'];
+
+const fresh = () => ({
+  app: 'om', om: 'canvas', mode: 'fullscreen', sheet: false,
+  downloaded: false, file: '', bubble: false, plus: false, picker: false, pick: null, attached: false,
+  draft: '', busy: false, scrollTo: null,
+  nodes: [
+    { id: 'brief', type: 'text', text: 'Brief: in-restaurant mobile menu', x: 320, y: 250 },
+    { id: 'n36', ref: '36', role: 'colours', x: 0, y: 0 },
+    { id: 'n01', ref: '01', role: 'mood', x: 760, y: 0 },
+    { id: 'n38', ref: '38', role: 'whole', x: 760, y: 300 },
+    { id: 'n33t', ref: '33', role: 'texture', x: 0, y: 330 }
+  ],
+  links: [
+    { id: 'l1', from: 'n36', to: 'brief', label: 'gives colour' },
+    { id: 'l3', from: 'n01', to: 'brief', label: 'sets mood' },
+    { id: 'l4', from: 'n38', to: 'brief', label: 'black-and-white photos' },
+    { id: 'ln33t', from: 'n33t', to: 'brief', label: 'gives texture' }
+  ],
+  thread: [], sel: null, highlight: [], changes: []
+});
+let S = fresh();
+const view = { fullscreen: { x: 0, y: 0, z: 1 }, pip: { x: 0, y: 0, z: .4 } };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const node = id => S.nodes.find(n => n.id === id);
+const short = t => t.split(/,| with | beside | in a /)[0];
+const strip = h => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('is-on'), 2000); }
+const roleTag = role => `<span class="role-tag is-${role}">${ROLES[role]}</span>`;
+const X_ICON = '<svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
+
+/* ── OuterMind card pictures (as on the real canvas) ────────────────────── */
+function wireSvg(w) {
+  const r = w.boxes.map(([x, y, bw, bh]) => `<rect x="${x*100}" y="${y*100}" width="${bw*100}" height="${bh*100}"/><line class="x" x1="${x*100}" y1="${y*100}" x2="${(x+bw)*100}" y2="${(y+bh)*100}"/><line class="x" x1="${(x+bw)*100}" y1="${y*100}" x2="${x*100}" y2="${(y+bh)*100}"/>`).join('');
+  const g = w.v.map(v => `<line class="g" x1="${v*100}" y1="0" x2="${v*100}" y2="100"/>`).join('') + w.h.map(h => `<line class="g" x1="0" y1="${h*100}" x2="100" y2="${h*100}"/>`).join('');
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${g}${r}</svg>`;
+}
+function cropStyle(ref, c) { return `background-image:url('${IMG(ref)}');background-size:${100 / c.w}% ${100 / c.h}%;background-position:${c.x / (1 - c.w) * 100}% ${c.y / (1 - c.h) * 100}%`; }
+function cardHtml(n) {
+  const r = REFS[n.ref], from = `<span>From ${esc(r.title)}</span>`;
+  if (n.role === 'whole') return `<div class="art top" role="img" aria-label="${esc(r.title)}" style="background-image:url('${IMG(n.ref)}')"></div><div class="cap"><strong>${esc(r.title)}</strong><span>${esc(r.kind)}</span></div>`;
+  const tag = `<div class="tagline">${roleTag(n.role)}</div>`;
+  if (n.role === 'colours') return `${tag}<div class="role-swatches">${r.colours.map(([w, c]) => `<span><i style="background:${c}"></i><small>${esc(w)}</small></span>`).join('')}</div><div class="cap role-caption"><span class="role-mini" style="background-image:url('${IMG(n.ref)}')"></span>${from}</div>`;
+  if (n.role === 'layout') return `${tag}<div class="art role-trace"><span class="img" style="background-image:url('${IMG(n.ref)}')"></span>${wireSvg(r.wire)}</div><div class="cap"><strong>${esc(r.comp)}</strong>${from}</div>`;
+  if (n.role === 'texture') return `${tag}<div class="art" style="${cropStyle(n.ref, r.texture[1])}"></div><div class="cap"><strong>${esc(r.texture[0])}</strong>${from}</div>`;
+  return `${tag}<div class="art" role="img" aria-label="${esc(r.title)}" style="background-image:url('${IMG(n.ref)}')"></div><div class="cap"><strong>${esc(r.mood)}</strong>${from}</div>`;
+}
+function miniArt(n) {
+  const r = REFS[n.ref];
+  if (n.role === 'colours') return `<span class="art" style="display:grid;grid-template-columns:1fr 1fr">${r.colours.slice(0, 4).map(([, c]) => `<i style="background:${c}"></i>`).join('')}${roleTag(n.role)}</span>`;
+  if (n.role === 'layout') return `<span class="art role-trace"><span class="img" style="background-image:url('${IMG(n.ref)}')"></span>${wireSvg(r.wire)}${roleTag(n.role)}</span>`;
+  if (n.role === 'texture') return `<span class="art" style="${cropStyle(n.ref, r.texture[1])}">${roleTag(n.role)}</span>`;
+  return `<span class="art" style="background-image:url('${IMG(n.ref)}')">${roleTag(n.role)}</span>`;
+}
+
+/* ── Canvas ─────────────────────────────────────────────────────────────── */
+const icon = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const canvas = document.createElement('div');
+canvas.className = 'canvas';
+canvas.innerHTML = `<div class="toolbar" role="toolbar" aria-label="OuterMind tools">
+  <button type="button" aria-pressed="true" title="Select (V)" aria-label="Select">${icon('<path d="M4 2.5v10l2.8-2.6 1.8 4 1.6-.7-1.8-3.9H12z"/>')}</button>
+  <button type="button" title="Hand (H)" aria-label="Hand">${icon('<path d="M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V3a1 1 0 0 1 2 0v4M9.5 7.2V4a1 1 0 0 1 2 0v5.5c0 2.5-1.6 4-3.8 4-1.7 0-2.6-.8-3.5-2.2L2.8 9a1 1 0 0 1 1.7-1L5.5 9.3"/>')}</button>
+  <button type="button" title="Arrow (A)" aria-label="Arrow">${icon('<path d="M3 13 13 3M7 3h6v6"/>')}</button>
+  <button type="button" title="Text (T)" aria-label="Text">${icon('<path d="M3.5 3.5h9M8 3.5v9"/>')}</button>
+  <span class="div"></span>
+  <button type="button" title="Add references">${icon('<path d="M8 3.5v9M3.5 8h9"/>')}<span>References</span></button>
+  <button type="button" id="save-style" title="Save the board as a style">${icon('<path d="M3 4.5h10M3 8h10M3 11.5h6"/>')}<span>Save as style</span></button>
+</div><div class="world" id="world"><svg class="edges" id="edges" width="1" height="1"></svg><div id="nodes"></div><div id="labels"></div></div>`;
+const world = canvas.querySelector('#world');
+
+function renderCanvas() {
+  canvas.querySelector('#nodes').innerHTML = S.nodes.map(n => {
+    const cls = ['node', n.type === 'text' ? 'text' + (n.small ? ' small' : '') : 'ref', S.sel === n.id ? 'is-sel' : '', n.isNew ? 'is-new' : '', S.highlight.includes(n.id) ? 'is-cite' : ''].join(' ');
+    if (n.type === 'text') return `<div class="${cls}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">${esc(n.text)}</div>`;
+    return `<div class="${cls}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">${cardHtml(n)}</div>`;
+  }).join('');
+  S.nodes.forEach(n => delete n.isNew);
+  renderEdges();
+}
+function box(id) {
+  const n = node(id), el = canvas.querySelector(`.node[data-id="${id}"]`);
+  return { x: n.x, y: n.y, w: el ? el.offsetWidth : 220, h: el ? el.offsetHeight : 200 };
+}
+function edgePoint(b, tx, ty) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = tx - cx, dy = ty - cy;
+  const s = Math.min(Math.abs((b.w / 2 + 10) / (dx || 1e-6)), Math.abs((b.h / 2 + 10) / (dy || 1e-6)));
+  return [cx + dx * s, cy + dy * s];
+}
+function renderEdges() {
+  let paths = '<defs><marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1.5 1.5 8.5 5 1.5 8.5" fill="none" stroke="#8f8f8f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>', ls = '';
+  S.links.forEach(l => {
+    if (!node(l.from) || !node(l.to)) return;
+    const a = box(l.from), b = box(l.to);
+    const [x1, y1] = edgePoint(a, b.x + b.w / 2, b.y + b.h / 2), [x2, y2] = edgePoint(b, a.x + a.w / 2, a.y + a.h / 2);
+    paths += `<path d="M${x1} ${y1} L${x2} ${y2}" marker-end="url(#arr)"/>`;
+    ls += `<button type="button" class="elabel" data-link="${l.id}" style="left:${(x1 + x2) / 2}px;top:${(y1 + y2) / 2}px">${esc(l.label || 'Add label')}</button>`;
+  });
+  canvas.querySelector('#edges').innerHTML = paths; canvas.querySelector('#labels').innerHTML = ls;
+  placeCtx();
+}
+function placeCtx() {
+  canvas.querySelector('.ctx')?.remove();
+  const n = S.sel && node(S.sel);
+  if (!n || !n.ref || S.mode !== 'fullscreen' || S.om !== 'canvas') return;
+  const b = box(n.id), el = document.createElement('div'), below = b.y > 200;
+  el.className = 'ctx' + (below ? ' is-below' : ''); el.style.left = (b.x + b.w / 2) + 'px'; el.style.top = (below ? b.y + b.h : b.y) + 'px';
+  el.innerHTML = `<span class="role-pick" role="group" aria-label="Take from this card. Use ← and → to switch."><button type="button" class="step" data-step="-1" aria-label="Previous (←)" title="Previous (←)">‹</button>${Object.entries(ROLES).map(([k, v]) => `<button type="button" data-role="${k}" aria-pressed="${n.role === k}">${v}</button>`).join('')}<button type="button" class="step" data-step="1" aria-label="Next (→)" title="Next (→)">›</button></span><button type="button">Open</button><button type="button" data-remove>Remove</button>`;
+  world.appendChild(el);
+  const v = view.fullscreen, cw = canvas.offsetWidth - (S.sheet ? 400 : 0), w = el.offsetWidth * v.z;
+  const cx = v.x + (b.x + b.w / 2) * v.z, lo = 12 + w / 2, hi = cw - 12 - w / 2;
+  if (hi > lo) el.style.left = (Math.min(hi, Math.max(lo, cx)) - v.x) / v.z + 'px';
+}
+function applyView() { const v = view[S.mode === 'pip' ? 'pip' : 'fullscreen']; world.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.z})`; }
+function fit() {
+  const host = canvas.parentElement; if (!host || !host.offsetWidth) return;
+  let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+  S.nodes.forEach(n => { const b = box(n.id); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); });
+  const r = host.getBoundingClientRect(), pip = S.mode === 'pip';
+  const pad = pip ? 16 : 36, top = pip ? 0 : 56, bottom = pip ? 0 : 24, right = !pip && S.sheet ? 400 : 0;
+  const z = Math.min(1, (r.width - right - pad * 2) / (x2 - x1), (r.height - top - bottom - pad * 2) / (y2 - y1));
+  const v = view[pip ? 'pip' : 'fullscreen'];
+  v.z = z; v.x = (r.width - right - (x2 - x1) * z) / 2 - x1 * z; v.y = top + pad + (r.height - top - bottom - pad * 2 - (y2 - y1) * z) / 2 - y1 * z;
+  applyView();
+}
+function logChange(id, k, t) { const c = S.changes.find(c => c.id === id); if (c) c.t = t; else S.changes.push({ id, k, t }); }
+function setRole(id, role, dir = 0) {
+  const n = node(id); if (!n?.ref) return;
+  n.role = role;
+  S.links.forEach(l => { if (l.from === id && (!l.label || Object.values(ROLE_LINK).includes(l.label))) l.label = ROLE_LINK[role]; });
+  logChange(id + 'role', 'Changed', `${short(REFS[n.ref].title)} now gives ${ROLES[role].toLowerCase()}`);
+  render();
+  const el = canvas.querySelector(`.node[data-id="${id}"]`);
+  if (dir && el?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ transform: `translateX(${dir * 16}px)`, opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+}
+const stepRole = (id, dir) => { const n = node(id); if (!n?.ref) return; const k = Object.keys(ROLES); setRole(id, k[(k.indexOf(n.role) + dir + k.length) % k.length], dir); };
+function setLabel(linkId, w) {
+  const l = S.links.find(x => x.id === linkId); if (!l) return;
+  l.label = w;
+  logChange(linkId, 'Labelled', `${short(REFS[node(l.from).ref].title)} → brief: “${w}”`);
+  render();
+}
+
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if (e.target.closest('.ctx, .picker, .elabel, .toolbar')) return;
+  const el = e.target.closest('.node'), v = view[S.mode === 'pip' ? 'pip' : 'fullscreen'];
+  if (el) { const n = node(el.dataset.id); drag = { kind: 'node', n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, z: v.z }; el.setPointerCapture(e.pointerId); }
+  else { drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, ox: v.x, oy: v.y, v }; canvas.classList.add('is-panning'); }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  if (!drag.moved) return;
+  if (drag.kind === 'node') {
+    drag.n.x = Math.round(drag.ox + dx / drag.z); drag.n.y = Math.round(drag.oy + dy / drag.z);
+    const el = canvas.querySelector(`.node[data-id="${drag.n.id}"]`); el.style.left = drag.n.x + 'px'; el.style.top = drag.n.y + 'px';
+    renderEdges();
+  } else { drag.v.x = drag.ox + dx; drag.v.y = drag.oy + dy; applyView(); }
+});
+canvas.addEventListener('pointerup', () => {
+  if (!drag) return;
+  canvas.classList.remove('is-panning');
+  if (!drag.moved) {
+    if (S.mode === 'pip') { drag = null; return; }
+    if (drag.kind === 'node') { S.sel = drag.n.id; render(); }
+    else { S.sel = null; closePicker(); render(); }
+  }
+  drag = null;
+});
+canvas.addEventListener('click', e => {
+  const r = e.target.closest('[data-role]'), s = e.target.closest('[data-step]'), rm = e.target.closest('[data-remove]'), lb = e.target.closest('.elabel');
+  if (r) setRole(S.sel, r.dataset.role);
+  else if (s) stepRole(S.sel, Number(s.dataset.step));
+  else if (rm) { const id = S.sel; S.nodes = S.nodes.filter(n => n.id !== id); S.links = S.links.filter(l => l.from !== id && l.to !== id); S.sel = null; render(); }
+  else if (lb) openPicker(lb.dataset.link);
+  else if (e.target.closest('#save-style')) toast('Saved “Restaurant menu” as a style in OuterMind');
+});
+
+function closePicker() { canvas.querySelector('.picker')?.remove(); }
+function openPicker(linkId) {
+  closePicker();
+  const l = S.links.find(x => x.id === linkId), lab = canvas.querySelector(`.elabel[data-link="${linkId}"]`);
+  if (!lab) return;
+  const el = document.createElement('div');
+  el.className = 'picker'; el.style.left = lab.style.left; el.style.top = lab.style.top;
+  el.style.transform = `translate(-50%, -18px) scale(${1 / Math.max(view.fullscreen.z, .6)})`;
+  el.innerHTML = '<input placeholder="Search or type a label" aria-label="Connection label"><ul role="listbox" aria-label="Suggested labels"></ul>';
+  world.appendChild(el);
+  const input = el.querySelector('input'), list = el.querySelector('ul');
+  let active = Math.max(0, LINK_WORDS.indexOf(l.label)), typed = false;
+  const opts = () => { const q = typed ? input.value.trim().toLowerCase() : ''; if (!q) return LINK_WORDS; const hits = LINK_WORDS.filter(w => w.includes(q)); return LINK_WORDS.includes(q) ? hits : [...hits, input.value.trim()]; };
+  const paint = () => {
+    const o = opts(); active = Math.min(active, o.length - 1);
+    const custom = typed && input.value.trim() && !LINK_WORDS.includes(input.value.trim().toLowerCase());
+    list.innerHTML = o.map((w, i) => `<li role="option" data-w="${esc(w)}" aria-selected="${i === active}"${custom && i === o.length - 1 ? ' class="typed"' : ''}>${custom && i === o.length - 1 ? `Use “${esc(w)}”` : esc(w)}</li>`).join('');
+  };
+  const done = w => { closePicker(); if (w != null && w !== l.label) setLabel(linkId, w); else renderEdges(); };
+  input.value = l.label || '';
+  input.addEventListener('input', () => { typed = true; active = 0; paint(); });
+  input.addEventListener('keydown', e => {
+    e.stopPropagation();
+    const o = opts();
+    if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, o.length - 1); paint(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); paint(); }
+    else if (e.key === 'Enter') { e.preventDefault(); done(o[active] ?? input.value.trim()); }
+    else if (e.key === 'Escape') { e.preventDefault(); done(null); }
+  });
+  list.addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); done(li.dataset.w); } });
+  input.addEventListener('blur', () => setTimeout(() => el.isConnected && done(null), 150));
+  paint(); input.focus(); input.select();
+}
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input')) return;
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && S.app === 'om' && S.mode === 'fullscreen' && S.om === 'canvas' && S.sel && node(S.sel)?.ref) { e.preventDefault(); stepRole(S.sel, e.key === 'ArrowLeft' ? -1 : 1); }
+  else if (e.key === 'Escape') { if (S.sel) { S.sel = null; render(); } else if (S.menu) { S.menu = false; render(); } }
+});
+
+const FOOD = n => `assets/food/${n}.jpg`;
+function phoneHtml() {
+  const item = (img, name, desc, price, added) => `<li><i style="background-image:url('${FOOD(img)}')"></i><div><strong>${name}</strong><span>${desc}</span></div><em>${price}</em><b class="${added ? 'on' : ''}">${added ? '1' : '+'}</b></li>`;
+  return `<div class="phone" role="img" aria-label="Mobile screen: a white restaurant menu for table 12 with black-and-white food photos. Yoghurt and a cappuccino are in the order, which is ready to send to the kitchen.">
+    <div class="ph">
+      <div class="ph-status"><span>9:41</span><span class="ph-bars"><i></i><i></i><i></i><i></i></span></div>
+      <div class="ph-top"><span class="ph-table">Table 12</span><span class="ph-call">Call server</span></div>
+      <div class="ph-hero" style="background-image:url('${FOOD('hero')}')"><span>Granola, made here</span></div>
+      <div class="ph-title"><small>Served until 3pm</small><h5>Morning menu</h5></div>
+      <div class="ph-tabs"><span class="on">Breakfast</span><span>Lunch</span><span>Drinks</span></div>
+      <div class="ph-scallop"></div>
+      <ul class="ph-items">
+        ${item('granola', 'Granola', 'Oats, banana, milk', '11')}
+        ${item('yoghurt', 'Yoghurt &amp; fruit', 'Kiwi, seeds, honey', '10', true)}
+        ${item('charlotte', 'Apple charlotte', 'Apricot, cream', '8')}
+        ${item('coffee', 'Cappuccino', 'Oat milk on request', '5', true)}
+      </ul>
+      <div class="ph-bar"><span>2 items · $15</span><span class="go">Send to kitchen</span></div>
+    </div></div>`;
+}
+
+/* ── OuterMind's board page (the real app, in its own tab) ───────────────── */
+const BACK_ARROW = '<svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg>';
+const SEND_ARROW = '<svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5M6.8 1.3 9.5 4 6.8 6.7"/></svg>';
+const DOC_ICON = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 2.5h6.5l3.5 3.5v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/></svg>';
+const SOURCE = { '36': 'softservices.com', '38': 'flore-flore.com' };
+
+// The same file OuterMind's ".md" button writes (projects.js projectHandoff + library-canvas.js cvsHandoff).
+function handoffMd() {
+  const refs = S.nodes.filter(n => n.ref), title = n => REFS[n.ref].title, name = n => n.ref ? title(n) : n.text;
+  const take = n => {
+    const r = REFS[n.ref];
+    if (n.role === 'whole') return '';
+    if (n.role === 'colours') return 'Take: colours only. ' + r.colours.map(([w, c]) => `${c.toUpperCase()} ${w}`).join(', ');
+    if (n.role === 'texture') { const c = r.texture[1]; return `Take: texture only (${r.texture[0]}). Crop x=${c.x} y=${c.y} w=${c.w} h=${c.h}.`; }
+    return `Take: ${n.role} only (${n.role === 'layout' ? r.comp : r.mood}).`;
+  };
+  const parts = refs.filter(n => n.role !== 'whole').map(n => `the ${n.role} from "${title(n)}"`);
+  const L = ['# Restaurant menu', '', '## Brief', '', 'In-restaurant mobile menu', '',
+    'Design references laid out in OuterMind. Use them as context for the work below: study each one, and follow the connections between them.', ''];
+  if (parts.length) L.push('## What to take from where', '', 'Take ' + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]) + '. Take nothing else from those images.', '');
+  L.push('## References', '');
+  refs.forEach(n => { L.push(`### ${title(n)}${SOURCE[n.ref] ? ` (${SOURCE[n.ref]})` : ''}`, `Kind: ${REFS[n.ref].kind}`); const t = take(n); if (t) L.push(t); L.push(''); });
+  L.push('## Connections', '', ...S.links.map(l => `- ${name(node(l.from))} → ${name(node(l.to))}${l.label ? ` (${l.label})` : ''}`));
+  return L.join('\n').trim() + '\n';
+}
+const mdHtml = t => t.split('\n').map(l => /^#{1,6} /.test(l) ? `<b>${esc(l)}</b>` : esc(l)).join('\n');
+function takes(n) {
+  const r = REFS[n.ref];
+  return { whole: r.kind, colours: r.colours.map(c => c[0]).join(', '), layout: r.comp, texture: r.texture[0], mood: r.mood }[n.role];
+}
+function overviewHtml() {
+  const refs = S.nodes.filter(n => n.ref);
+  const palette = refs.filter(n => n.role === 'colours').flatMap(n => REFS[n.ref].colours);
+  const keep = [...new Set(refs.flatMap(n => ({ mood: REFS[n.ref].mood.split(', '), layout: REFS[n.ref].comp.split(', '), texture: [REFS[n.ref].texture[0]] }[n.role] || [])))];
+  const thumb = n => n.role === 'texture' ? cropStyle(n.ref, REFS[n.ref].texture[1]) : `background-image:url('${IMG(n.ref)}')`;
+  return `<div class="ov"><div>
+    <dl class="ov-facts">
+      <div><dt>Brief</dt><dd>In-restaurant mobile menu</dd></div>
+      <div><dt>Palette</dt><dd>${palette.length ? `<span class="ov-sw">${palette.map(([w, c]) => `<i style="background:${c}" title="${esc(w)}"></i>`).join('')}</span>` : '<span class="muted">Comes from the colours on the canvas.</span>'}</dd></div>
+      <div><dt>Keep</dt><dd><span class="ov-tags">${keep.map(k => `<span>${esc(k)}</span>`).join('')}</span></dd></div>
+    </dl>
+    <h3>On the canvas</h3>
+    <ul class="ov-list">${refs.map(n => `<li><i style="${thumb(n)}"></i><span><strong>${esc(REFS[n.ref].title)}</strong><small>${esc(takes(n))}</small></span>${roleTag(n.role)}</li>`).join('')}</ul>
+  </div>
+  <aside class="ov-md" aria-label="The board as markdown"><header><button type="button" id="md-copy">Copy</button><button type="button" id="md-download">.md</button></header><pre>${mdHtml(handoffMd())}</pre></aside></div>`;
+}
+function renderOm() {
+  $('#om-app').hidden = S.app !== 'om';
+  if (S.app !== 'om') return;
+  $('#om-head').innerHTML = `<div class="om-bar"><button type="button" class="om-back" id="om-boards">${BACK_ARROW}<span>Boards</span></button><button type="button" class="om-send" id="om-send">Send to agent${SEND_ARROW}</button></div>
+    <h1 class="om-title">Restaurant menu</h1>
+    <div class="om-tabs" role="group" aria-label="View">${['overview', 'canvas'].map(t => `<button type="button" id="tab-${t}" data-om="${t}" aria-pressed="${S.om === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>`;
+  const page = $('#om-page');
+  page.hidden = S.om === 'canvas';
+  if (S.om !== 'canvas') page.innerHTML = overviewHtml();
+}
+function setOm(v) { S.om = v; S.sel = null; closePicker(); mountCanvas(); render(); if (v === 'canvas') requestAnimationFrame(fit); }
+function mountCanvas() { if (S.app === 'om' && S.om === 'canvas') $('#om-stage').appendChild(canvas); else canvas.remove(); }
+function download() {
+  S.file = handoffMd(); S.downloaded = true; S.bubble = true;
+  render(); clearTimeout(download.t); download.t = setTimeout(() => { S.bubble = false; render(); }, 3500);
+}
+
+/* ── ChatGPT ────────────────────────────────────────────────────────────── */
+const PROMPT = 'Design the mobile menu guests open at the table. Follow the board in this file, and use black-and-white food photos.';
+const fileCard = () => `<span class="file-card"><span class="doc-ico">${DOC_ICON}</span><span><strong>restaurant-menu.md</strong><small>File</small></span></span>`;
+function menuReply() {
+  // ChatGPT only has the file's text: names, colours and words. It never sees the reference images.
+  const n = id => node(id), take = { layout: 'Layout', colours: 'Colour', texture: 'Texture', mood: 'Mood' };
+  const say = {
+    n38: n('n38')?.role === 'layout' ? 'one big photo, small type, lots of air. The photos are black and white, as you asked' : '',
+    n01: n('n01')?.role === 'mood' ? 'quiet, handmade, a set table, so the page stays white and calm' : '',
+    n36: n('n36')?.role === 'colours' ? 'I used only the tomato (#C0412B), for adding a dish and sending the order' : '',
+    n33t: n('n33t')?.role === 'texture' ? 'scalloped borders, as the edge between sections' : ''
+  };
+  const items = Object.entries(say).filter(([, w]) => w).map(([id, w]) => `<li><b>${take[n(id).role]}</b> from ${esc(REFS[n(id).ref].title)}: ${w}</li>`).join('');
+  return `<p>Here's the table menu, following the board in your file:</p><ul>${items}</ul>
+    <p>Your file describes the references in words and colours, but doesn't include the images, so I worked from those descriptions. Want a dinner version with the wine list?</p>`;
+}
+function msgHtml(m) {
+  if (m.who === 'user') return `${m.file ? `<div class="msg-file">${fileCard()}</div>` : ''}<div class="msg-user">${esc(m.text)}</div>`;
+  if (m.typing) return `<div class="msg-ai"><div class="typing" aria-label="Thinking"><i></i><i></i><i></i></div></div>`;
+  return `<div class="msg-ai" id="menu-reply"><div class="gen-label">Image created</div><div class="gen">${phoneHtml()}</div><div class="follow">${m.html}</div></div>`;
+}
+function renderChat() {
+  $('#chat-app').hidden = S.app !== 'chat';
+  $('#side-chats').innerHTML = (S.thread.length ? ['Restaurant menu'] : []).concat(['Opening night poster', 'Wine list copy', 'Supplier emails'])
+    .map((c, i) => `<button type="button" class="side-item"${i === 0 && S.thread.length ? ' aria-current="true"' : ''}>${esc(c)}</button>`).join('');
+  $('#col').innerHTML = S.thread.map(msgHtml).join('');
+  $('#empty').style.display = S.thread.length ? 'none' : '';
+  const asks = $('#col').querySelectorAll('.msg-file, .msg-user'), target = S.scrollTo ? $(S.scrollTo) : asks[asks.length - 2] || asks[0];
+  $('#thread').scrollTop = target ? target.offsetTop - 16 : 0;
+  $('#plus-menu').classList.toggle('is-on', S.plus);
+  $('#att').hidden = !S.attached; $('#att').innerHTML = S.attached ? fileCard() : '';
+  $('#composer').classList.toggle('has-file', S.attached);
+  $('#fp-scrim').classList.toggle('is-on', S.picker);
+  const files = [['md', 'restaurant-menu.md', 'Today', S.file ? (S.file.length / 1024).toFixed(1) + ' KB' : '', 'Markdown'], ['', 'IMG_2041.HEIC', 'Yesterday', '2.4 MB', 'HEIF image'], ['', 'supplier-invoice-oct.pdf', '3 Dec', '180 KB', 'PDF document'], ['', 'wine-list-draft.docx', '28 Nov', '42 KB', 'Word document']]
+    .filter(f => f[0] !== 'md' || S.downloaded);
+  $('#fp-list').innerHTML = files.map(([k, ...c]) => `<button type="button" class="fp-row${k ? '' : ' is-dim'}" data-f="${k}" aria-selected="${k && S.pick === k}">${c.map(x => `<span>${esc(x)}</span>`).join('')}</button>`).join('');
+  $('#fp-open').disabled = !S.pick;
+}
+function send(text, quick = false) {
+  S.thread.push({ who: 'user', text, file: S.attached });
+  S.attached = false; S.draft = ''; S.scrollTo = null;
+  const finish = () => { S.thread = S.thread.filter(m => !m.typing); S.thread.push({ who: 'ai', html: menuReply() }); S.busy = false; if (!quick) render(); };
+  if (quick) return finish();
+  S.busy = true; S.thread.push({ who: 'ai', typing: true }); render();
+  setTimeout(finish, 1600);
+}
+
+/* ── Events ─────────────────────────────────────────────────────────────── */
+const grow = () => { const t = $('#input'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+$('#input').addEventListener('input', () => { S.draft = $('#input').value; grow(); $('#send').disabled = !S.draft.trim() || S.busy; });
+$('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#composer').requestSubmit(); } });
+$('#composer').addEventListener('submit', e => { e.preventDefault(); const v = $('#input').value.trim(); if (v && !S.busy) send(v); });
+document.addEventListener('click', e => {
+  const c = (sel, fn) => { if (e.target.closest(sel)) { fn(); return true; } };
+  const tab = e.target.closest('[data-app]');
+  if (tab) { S.app = tab.dataset.app; S.plus = false; mountCanvas(); render(); if (S.app === 'om' && S.om === 'canvas') requestAnimationFrame(fit); return; }
+  const om = e.target.closest('[data-om]'); if (om) return setOm(om.dataset.om);
+  if (c('#md-download, #om-send', download)) return;
+  if (c('#md-copy', () => toast('Copied the board as markdown'))) return;
+  if (c('#om-boards', () => toast('The Boards list isn\'t part of this prototype'))) return;
+  if (c('#dl', () => { S.bubble = !S.bubble && S.downloaded; render(); })) return;
+  if (c('#plus', () => { S.plus = !S.plus; render(); })) return;
+  if (c('#plus-files', () => { S.plus = false; S.picker = true; S.pick = null; render(); })) return;
+  const row = e.target.closest('.fp-row'); if (row) { if (row.dataset.f) { S.pick = row.dataset.f; render(); } return; }
+  if (c('#fp-cancel', () => { S.picker = false; render(); })) return;
+  if (c('#fp-open', () => { S.picker = false; S.attached = true; if (!S.draft) S.draft = PROMPT; render(); $('#input').focus(); })) return;
+  if (S.plus && !e.target.closest('#plus-menu')) { S.plus = false; render(); }
+});
+addEventListener('resize', () => { if (S.app === 'om' && S.om === 'canvas') fit(); });
+
+function render() {
+  document.querySelectorAll('[data-app]').forEach(t => t.setAttribute('aria-selected', t.dataset.app === S.app));
+  $('#url').textContent = S.app === 'om' ? 'saoumya-version-outermind.vercel.app/app' : 'chatgpt.com';
+  $('#bubble').classList.toggle('is-on', S.bubble);
+  $('#dl').classList.toggle('is-on', S.downloaded);
+  $('#dl-size').textContent = S.file ? `${(S.file.length / 1024).toFixed(1)} KB · Done` : '';
+  renderOm(); renderCanvas(); renderChat();
+  if ($('#input').value !== S.draft) $('#input').value = S.draft;
+  if (S.app === 'chat') grow();
+  $('#send').disabled = !S.draft.trim() || S.busy;
+  progress();
+}
+
+/* ── The journey ────────────────────────────────────────────────────────────
+   No guide on screen: a soft ring marks what to click next, and each step moves on by
+   itself once it's done. For a demo, Shift+→ does the current step and Shift+← goes back. */
+const STEPS = [
+  { t: 'In OuterMind, take only the layout from Flore Flore', cue: s => s.sel === 'n38' ? '.ctx [data-role="layout"]' : '.node[data-id="n38"]', done: () => node('n38')?.role !== 'whole',
+    act: q => { S.sel = 'n38'; if (q) node('n38').role = 'layout'; else setRole('n38', 'layout'); } },
+  { t: 'Say what the link means', enter: () => { S.sel = null; }, cue: '.elabel[data-link="l4"]', done: s => s.links.find(l => l.id === 'l4')?.label !== 'black-and-white photos',
+    act: q => { closePicker(); if (q) S.links.find(l => l.id === 'l4').label = 'gives layout'; else setLabel('l4', 'gives layout'); } },
+  { t: 'Open the Overview', cue: '#tab-overview', done: s => s.om === 'overview', act: q => { if (q) S.om = 'overview'; else setOm('overview'); } },
+  { t: 'Download the board as .md', cue: '#md-download', done: s => s.downloaded, act: q => { if (q) { S.file = handoffMd(); S.downloaded = true; } else download(); } },
+  { t: 'Go to ChatGPT', cue: '#tab-chatgpt', done: s => s.app === 'chat', act: () => { S.app = 'chat'; S.bubble = false; mountCanvas(); } },
+  { t: 'Attach the file', cue: s => s.picker ? (s.pick ? '#fp-open' : '.fp-row[data-f="md"]') : s.plus ? '#plus-files' : '#plus', done: s => s.attached,
+    act: () => { S.plus = false; S.picker = false; S.attached = true; S.draft = PROMPT; } },
+  { t: 'Ask for the design', enter: () => { if (!S.draft) S.draft = PROMPT; }, cue: '#send', done: s => s.thread.some(m => m.html), act: q => send(PROMPT, q) },
+  { t: 'Read what ChatGPT made', enter: () => { S.scrollTo = '#menu-reply'; }, done: () => false }
+];
+let cur = 0, advancing = false;
+function cueNow() {
+  document.querySelectorAll('.is-cue').forEach(el => el.classList.remove('is-cue'));
+  const s = STEPS[cur]; if (!s?.cue) return;
+  document.querySelector(typeof s.cue === 'function' ? s.cue(S) : s.cue)?.classList.add('is-cue');
+}
+function progress() {
+  cueNow();
+  if (!advancing && STEPS[cur]?.done(S)) { advancing = true; setTimeout(() => { advancing = false; enterStep(cur + 1); }, 700); }
+}
+function enterStep(i) { cur = Math.max(0, Math.min(i, STEPS.length - 1)); STEPS[cur].enter?.(); render(); }
+function goTo(i) {
+  i = Math.max(0, Math.min(i, STEPS.length - 1));
+  S = fresh(); advancing = true;
+  for (let k = 0; k < i; k++) { STEPS[k].enter?.(); STEPS[k].act?.(true); }
+  S.draft = ''; S.busy = false; S.bubble = false; S.nodes.forEach(n => delete n.isNew);
+  advancing = false;
+  mountCanvas(); enterStep(i);
+  if (S.app === 'om' && S.om === 'canvas') requestAnimationFrame(fit);
+}
+function next() {
+  if (cur === STEPS.length - 1) return goTo(0);
+  const s = STEPS[cur];
+  if (s.done(S)) return enterStep(cur + 1);
+  const isSend = s.cue === '#send';
+  advancing = true; s.act?.(false);
+  if (!isSend) { mountCanvas(); render(); }
+  setTimeout(() => { advancing = false; enterStep(cur + 1); }, isSend ? 1900 : 450);
+}
+document.addEventListener('keydown', e => {
+  if (!e.shiftKey || e.target.closest('input, textarea')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
+});
+
+goTo(0);
+</script>
+</body>
+</html>
