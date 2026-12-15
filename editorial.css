@@ -939,3 +939,9 @@ body.standalone #om-workspace .cvs .cvs-panel { height: auto; max-height: calc(1
 
 /* Samples page: the word, then its category as a tag underneath. */
 body.standalone #om-workspace .sample-line > span:last-child { display: grid; gap: 6px; justify-items: start; }
+
+/* A shelf with only a few references: lay them out left to right in the same
+   four columns, instead of letting column balancing spread them apart. */
+body.standalone #om-workspace .module-shelf.is-sparse .organize-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-count: auto; gap: 0 24px; align-items: start; }
+@media (max-width: 1100px) { body.standalone #om-workspace .module-shelf.is-sparse .organize-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { body.standalone #om-workspace .module-shelf.is-sparse .organize-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

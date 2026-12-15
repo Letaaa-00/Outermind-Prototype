@@ -197,7 +197,7 @@ function organizeModuleShelves(refs) {
     if (!groups.has(id)) groups.set(id,[]);
     groups.get(id).push(ref);
   }
-  return [...groups].map(([id,entries]) => `<section class="organize-section module-shelf" data-module-shelf="${escape(id)}">
+  return [...groups].map(([id,entries]) => `<section class="organize-section module-shelf${entries.length < 4 ? ' is-sparse' : ''}" data-module-shelf="${escape(id)}">
     <header><h2>${escape(workspaceModules[id]?.[0] || 'Other references')} <small>${entries.length}</small></h2>
     ${id ? `<button type="button" data-action="module" data-value="${id}" aria-label="View more in ${escape(workspaceModules[id][0])}">View more</button>` : ''}</header>
     ${entries.length ? organizeCards(entries,organizeAudience) : '<p class="muted">No references yet</p>'}</section>`).join('');
