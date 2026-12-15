@@ -251,3 +251,11 @@ body.standalone #om-workspace .cvs-board-card.cvs-new small { color: var(--ed-mu
 body.standalone #om-workspace .cvs-board-card small em { color: var(--ed-muted); }
 body.standalone #om-workspace .cvs-index { margin-top: 20px; }
 body.standalone #om-workspace .cvs-index .cvs-grid { margin-top: 0; }
+
+/* Connection labels: a searchable list of useful words, like a node menu */
+body.standalone #om-workspace .cvs-label-picker { position: absolute; transform-origin: 50% 0; z-index: 30; width: 230px; padding: 8px; border: 1px solid var(--ed-line-2, #e4e1ea); border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgba(20, 16, 30, .16); pointer-events: auto; }
+body.standalone #om-workspace .cvs-label-picker .cvs-label-input { position: static; transform: none; width: 100%; text-align: left; margin: 0 0 6px; }
+body.standalone #om-workspace .cvs-label-picker ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+body.standalone #om-workspace .cvs-label-picker li { padding: 7px 10px; border-radius: 6px; font-size: 14px; color: var(--ed-ink, #1b1a20); cursor: pointer; }
+body.standalone #om-workspace .cvs-label-picker li[aria-selected="true"], body.standalone #om-workspace .cvs-label-picker li:hover { background: var(--ed-matte, #f1eff4); }
+body.standalone #om-workspace .cvs-label-picker li.is-typed { color: var(--ed-muted, #6f6a78); }

@@ -494,7 +494,10 @@ function roleCardHtml(node) {
 
 function roleContextHtml(node) {
   const role = nodeRole(node);
-  return `<span class="role-pick" role="group" aria-label="Take from this card">${Object.entries(ROLES).map(([key, label]) => `<button type="button" data-cvs="role:${key}" aria-pressed="${role === key}">${label}</button>`).join('')}</span><button type="button" data-cvs="take-another">Take another</button>`;
+  return `<span class="role-pick" role="group" aria-label="Take from this card. Use the left and right arrow keys to switch.">`
+    + `<button type="button" class="role-step" data-cvs="role-step" data-dir="-1" aria-label="Previous (←)" title="Previous (←)">‹</button>`
+    + Object.entries(ROLES).map(([key, label]) => `<button type="button" data-cvs="role:${key}" aria-pressed="${role === key}">${label}</button>`).join('')
+    + `<button type="button" class="role-step" data-cvs="role-step" data-dir="1" aria-label="Next (→)" title="Next (→)">›</button></span><button type="button" data-cvs="take-another">Take another</button>`;
 }
 
 async function textureCrop(ref) {
@@ -514,6 +517,19 @@ async function setNodeRole(id, role) {
     links: cvs.board.links.map(l => l.from === id && (!l.label || Object.values(ROLES).some(r => r.toLowerCase() === l.label)) ? { ...l, label: role === 'whole' ? '' : role } : l) });
   cvsRenderAll();
   cvs.sel = new Set([id]); cvsPaintSelection(); cvsPlaceContext();
+}
+
+/** ← / → on a selected card: step through Whole, Layout, Colours, Texture, Mood, with a short slide. */
+async function stepNodeRole(id, dir) {
+  const node = cvsNode(id);
+  if (!node?.refId || node.sample) return false;
+  const keys = Object.keys(ROLES);
+  const next = keys[(keys.indexOf(nodeRole(node)) + dir + keys.length) % keys.length];
+  await setNodeRole(id, next);
+  const el = cvs.nodeEls.get(id);
+  if (el?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    el.animate([{ transform: `translateX(${dir * 18}px)`, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  return true;
 }
 
 function takeAnother(id) {
@@ -541,9 +557,11 @@ async function addPartToCanvas(part, position = null) {
 
 function roleLinkLabel(node) {
   if (!node) return '';
-  const role = nodeRole(node);
-  return role === 'whole' ? '' : role;
+  return { layout: 'gives layout', colours: 'gives colour', texture: 'gives texture', mood: 'sets mood' }[nodeRole(node)] || '';
 }
+
+// Words offered when you label a connection, like a node menu: what one card does for another.
+const linkWords = ['gives layout', 'gives colour', 'gives texture', 'sets mood', 'sets light', 'pairs with', 'contrasts with', 'replaces', 'refines', 'builds on', 'leads to'];
 
 function roleSummaryLine(nodes) {
   const parts = nodes.filter(n => n.refId).map(n => {

@@ -378,3 +378,5 @@ body.standalone #om-workspace .cvs-traits-toggle {
 body.standalone #om-workspace .cvs-node:hover .cvs-traits-toggle, body.standalone #om-workspace .cvs-node.is-selected .cvs-traits-toggle,
 body.standalone #om-workspace .cvs-traits-toggle[aria-pressed="false"] { opacity: 1; }
 body.standalone #om-workspace .cvs-traits-toggle:hover { color: var(--ed-ink); border-color: var(--ed-ink); }
+body.standalone #om-workspace .cvs-context .role-pick .role-step { min-width: 0; padding: 0 10px; font-size: 18px; line-height: 1; color: var(--ed-muted); }
+body.standalone #om-workspace .cvs-context .role-pick .role-step:hover { color: var(--ed-ink); }
