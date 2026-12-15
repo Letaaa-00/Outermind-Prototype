@@ -53,7 +53,7 @@ const starterTraitHistory = {
       { date: '2026-12-14', label: 'After Codex made the landing page', added: ['Mood:quiet'], dropped: [] }
     ],
     readings: [{ audience: 'Mexico', text: 'The white embroidered dress is similar to a Yucatec huipil.', credit: 'Suggested by AI', reviewed: false }],
-    source: 'Pinterest, board “Market”. Photographer not found.'
+    source: 'Pinterest'
   }
 };
 

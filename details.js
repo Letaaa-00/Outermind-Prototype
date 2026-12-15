@@ -106,6 +106,7 @@ const stopWords = new Set('a an the and or of in on at to for with from by into 
 // Colours are named for the colour, never for skin. Older saved references get the new names the next time they open.
 const colourRenames = { 'skin tan': 'warm tan', 'skin pink': 'blush' };
 function ensureTraits(ref) {
+  if (ref.sourceContext === 'Pinterest, board “Market”. Photographer not found.') ref.sourceContext = 'Pinterest';
   if (ref.traits) {
     for (const t of ref.traits.Colour || []) {
       const to = colourRenames[t.w];

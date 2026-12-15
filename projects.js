@@ -212,7 +212,7 @@ function projectsView() {
       <small>${refs.length} ${refs.length === 1 ? 'reference' : 'references'}${updated ? `<em>${cvsAgo(updated)}</em>` : ''}</small></button>`;
   }).join('');
   return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Boards</h1></div><button type="button" class="header-add" data-proj="new">+ New board</button></div>
-    <div class="project-grid">${cards || ''}<button type="button" class="project-card is-new" data-proj="new"><span class="project-cover is-new" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width=".5" stroke-linecap="round"><path d="M4.5 .5v8M.5 4.5h8"/></svg></span><strong>New board</strong><small>A brief and a blank canvas</small></button></div>`;
+    <div class="project-grid">${cards || ''}<button type="button" class="project-card is-new" data-proj="new"><span class="project-cover is-new" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width=".5" stroke-linecap="round"><path d="M4.5 .5v8M.5 4.5h8"/></svg></span><strong>New board</strong></button></div>`;
 }
 
 function projectPage(p) {
