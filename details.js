@@ -209,13 +209,13 @@ function traitTag(ref, row, t) {
 function traitsBlock(ref) {
   const traits = ensureTraits(ref);
   const photo = ref.photo && ref.kind !== 'Writing';
-  const rows = [...traitRows].sort((x, y) => (y === 'Colour') - (x === 'Colour'));
+  const rows = photo ? ['Mood', 'Composition', 'Light', 'Texture', 'Colour', 'Subject'] : traitRows;   // on a photo, colour sits with the look of the image, before what it shows
   return `<dl class="detail-facts trait-facts">${rows.map(row => {
     const tags = traits[row].filter(t => !ref.hidden?.includes(traitKey(row, t.w))).map(t => traitTag(ref, row, t)).join('');
     const adding = detailAdding === row;
     return `<div><dt>${row}</dt><dd><div class="trait-tags">${tags}
       ${adding ? `<form class="trait-add-form" data-trait-form="${escape(row)}"><label class="visually-hidden" for="trait-add">Add to ${row}</label><input id="trait-add" name="w" maxlength="40" autocomplete="off" placeholder="${row === 'Colour' ? 'a colour name or #hex' : 'a word or two'}"></form>`
-        : `<button type="button" class="trait-plus" data-trait="add" data-row="${escape(row)}" aria-label="Add to ${row}">+</button>`}${row === 'Colour' && photo ? colourExtras(ref).pick : ''}</div>${row === 'Colour' && photo && colourExtras(ref).status ? `<p class="colour-status muted">${colourExtras(ref).status}</p>` : ''}</dd></div>`;
+        : row === 'Colour' && photo ? '' : `<button type="button" class="trait-plus" data-trait="add" data-row="${escape(row)}" aria-label="Add to ${row}">+</button>`}${row === 'Colour' && photo ? colourExtras(ref).pick : ''}</div>${row === 'Colour' && photo && colourExtras(ref).status ? `<p class="colour-status muted">${colourExtras(ref).status}</p>` : ''}</dd></div>`;
   }).join('')}</dl>`;
 }
 

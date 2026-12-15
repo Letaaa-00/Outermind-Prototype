@@ -925,3 +925,7 @@ body.standalone #om-workspace .style-md pre { background: transparent; }
 
 /* Colour now sits in the right column with the other traits. */
 body.standalone #om-workspace .colour-status { margin: 8px 0 0; font-size: 12px; line-height: 1.4; }
+
+/* Reference page: Similar to follows the content closely instead of floating 80px below it. */
+body.standalone #om-workspace .reference-detail .detail-similar { margin-top: 40px; }
+body.standalone #om-workspace .reference-detail .detail-side { height: auto; min-height: 0; }
