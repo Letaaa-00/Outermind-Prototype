@@ -311,7 +311,7 @@ function detailMedia(ref, preview) {
   const picking = pickingFor === ref.id;
   const sugg = sampleSuggest.refId === ref.id ? sampleSuggest.items : [];
   return `<div class="sample-stage ${sampling ? 'is-sampling' : ''} ${picking ? 'is-picking' : ''} ${shownTrait || shownColour ? 'is-showing' : ''}" ${sampling ? `data-sample-stage="${escape(ref.id)}"` : ''} ${picking ? `data-pick-stage="${escape(ref.id)}"` : ''}>
-      <img src="${escape(ref.photo)}" alt="${escape(ref.title)}" draggable="false">
+      <img src="${escape(ref.detailPhoto || ref.photo)}" alt="${escape(ref.title)}" draggable="false">
       ${shownTrait ? `<div class="sample-shade" aria-hidden="true"></div>${box(shownTrait.region, 'is-shown', '')}` : ''}
       ${shownColour ? `<canvas class="sample-mask" data-mask="${escape(shownColour.c)}" aria-hidden="true"></canvas>` : ''}
       ${picking ? '<span class="pick-loupe" aria-hidden="true" hidden><i></i><b></b></span>' : ''}

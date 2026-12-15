@@ -64,8 +64,9 @@
 
   // Interface flows: live sites saved as screens. Credit is the site itself.
   mine.push(
-    { id: 'ref-36', title: 'Soft Services', kind: 'Flow', source: 'softservices.com', year: '', photo: 'library-assets/refs/36.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true },
-    { id: 'ref-37', title: 'Flamingo Estate', kind: 'Flow', source: 'flamingoestate.com', year: '', photo: 'library-assets/refs/37.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true }
+    { id: 'ref-36', title: 'Soft Services', kind: 'Flow', source: 'softservices.com', year: '', photo: 'library-assets/refs/36.jpg', detailPhoto: 'library-assets/refs/36-full.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true },
+    { id: 'ref-37', title: 'Flamingo Estate', kind: 'Flow', source: 'flamingoestate.com', year: '', photo: 'library-assets/refs/37.jpg', detailPhoto: 'library-assets/refs/37-full.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true },
+    { id: 'ref-38', title: 'Flore Flore', kind: 'Flow', source: 'flore-flore.com', year: '', photo: 'library-assets/refs/38.jpg', detailPhoto: 'library-assets/refs/38-full.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true }
   );
 
   // Everything keeps its original order; these two are slotted in near the top
@@ -88,7 +89,7 @@
         delete db.starterLibraryVersion;
       }
       db.refs = db.refs.map(ref => byId.has(ref.id) && ref.starter
-        ? {...ref, title: byId.get(ref.id).title, kind: byId.get(ref.id).kind, source: byId.get(ref.id).source, year: byId.get(ref.id).year, photo: byId.get(ref.id).photo, text: byId.get(ref.id).text, pull: byId.get(ref.id).pull} : ref);
+        ? {...ref, title: byId.get(ref.id).title, kind: byId.get(ref.id).kind, source: byId.get(ref.id).source, year: byId.get(ref.id).year, photo: byId.get(ref.id).photo, text: byId.get(ref.id).text, pull: byId.get(ref.id).pull, detailPhoto: byId.get(ref.id).detailPhoto} : ref);
       // Add any references that were added to the list after this library was first saved.
       const have = new Set(db.refs.map(ref => ref.id));
       db.refs.push(...mine.filter(ref => !have.has(ref.id)));
