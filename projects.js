@@ -520,9 +520,14 @@ async function setNodeRole(id, role) {
 }
 
 /** ← / → on a selected card: step through Whole, Layout, Colours, Texture, Mood, with a short slide. */
+let steppingRole = false;
 async function stepNodeRole(id, dir) {
   const node = cvsNode(id);
-  if (!node?.refId || node.sample) return false;
+  if (!node?.refId || node.sample || steppingRole) return false;   // ignore keys that arrive while a switch is still finishing
+  steppingRole = true;
+  try { return await stepNodeRoleNow(id, dir, node); } finally { steppingRole = false; }
+}
+async function stepNodeRoleNow(id, dir, node) {
   const keys = Object.keys(ROLES);
   const next = keys[(keys.indexOf(nodeRole(node)) + dir + keys.length) % keys.length];
   await setNodeRole(id, next);

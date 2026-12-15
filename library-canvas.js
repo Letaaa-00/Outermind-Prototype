@@ -658,30 +658,48 @@ function cvsEditLabel(id) {
   // A searchable list of useful words, like a node menu; anything typed works too.
   const words = typeof linkWords !== 'undefined' ? linkWords : [];
   const from = cvsNode(link.from), first = typeof roleLinkLabel === 'function' ? roleLinkLabel(from) : '';
+  const ordered = [...new Set([first, ...words].filter(Boolean))];
   const box = document.createElement('div');
   box.className = 'cvs-label-picker';
   box.style.left = line.mx + 'px'; box.style.top = line.my + 'px';
-  // Stay readable at any zoom, and keep the link's own menu out of the way while picking.
-  box.style.transform = `translate(-50%, -18px) scale(${1 / (cvs.view?.z || 1)})`;
   const bar = cvs.root.querySelector('#cvs-context'); if (bar) bar.hidden = true;
-  box.innerHTML = '<input class="cvs-label-input" maxlength="100" placeholder="Search or type a label" aria-label="Connection label"><ul role="listbox" aria-label="Suggested labels"></ul>';
+  box.innerHTML = '<input class="cvs-label-input" maxlength="100" placeholder="Search or type a label" aria-label="Connection label" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="cvs-label-list"><ul id="cvs-label-list" role="listbox" aria-label="Suggested labels"></ul>';
   const input = box.querySelector('input'), list = box.querySelector('ul');
   input.value = link.label || '';
   cvs.labelsEl.append(box);
   cvs.editing = 'label';
-  let active = 0, done = false, typed = false;
+  let active = 0, done = false, typed = false, navigated = false;
+  // What the list shows. Typed words that aren't on the list come first, so Enter keeps what you typed.
   const options = () => {
-    const q = typed ? input.value.trim().toLowerCase() : '';
-    const ordered = [...new Set([first, ...words].filter(Boolean))];
+    const text = typed ? input.value.trim() : '', q = text.toLowerCase();
     if (!q) return ordered;
     const hits = ordered.filter(w => w.includes(q));
-    return ordered.includes(q) ? hits : [...hits, input.value.trim()];
+    return ordered.includes(q) ? hits : [text, ...hits];
+  };
+  const isCustom = (i, opts) => typed && i === 0 && !ordered.includes(opts[0]?.toLowerCase());
+  // Stay readable at any zoom; sit below the connection, or above it when there isn't room.
+  const place = () => {
+    const z = cvs.view?.z || 1, stage = cvs.stage.getBoundingClientRect();
+    list.style.maxHeight = '';
+    box.style.transformOrigin = '50% 0';
+    box.style.transform = `translate(-50%, -18px) scale(${1 / z})`;
+    let r = box.getBoundingClientRect();
+    const below = stage.bottom - r.top - 8, above = r.top - stage.top - 8;
+    if (r.height > below && above > below) {
+      box.style.transformOrigin = '50% 100%';
+      box.style.transform = `translate(-50%, calc(-100% + 18px)) scale(${1 / z})`;
+    }
+    r = box.getBoundingClientRect();
+    const room = r.height > below && above <= below ? below : (box.style.transformOrigin === '50% 100%' ? above : below);
+    if (r.height > room) list.style.maxHeight = Math.max(90, (room - (r.height - list.getBoundingClientRect().height)) * z) + 'px';
   };
   const paint = () => {
     const opts = options();
     active = Math.max(0, Math.min(active, opts.length - 1));
-    const text = typed ? input.value.trim() : '', custom = text && !words.includes(text) && text !== first, last = opts.length - 1;
-    list.innerHTML = opts.map((w, i) => `<li role="option" data-w="${escape(w)}" aria-selected="${i === active}"${custom && i === last ? ' class="is-typed"' : ''}>${custom && i === last ? `Use “${escape(w)}”` : escape(w)}</li>`).join('');
+    list.innerHTML = opts.map((w, i) => `<li role="option" id="cvs-label-opt-${i}" data-w="${escape(w)}" aria-selected="${i === active}"${isCustom(i, opts) ? ' class="is-typed"' : ''}>${isCustom(i, opts) ? `Use “${escape(w)}”` : escape(w)}</li>`).join('');
+    input.setAttribute('aria-activedescendant', opts.length ? `cvs-label-opt-${active}` : '');
+    list.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
+    place();
   };
   const finish = (commit, value = input.value.trim()) => {
     if (done) return; done = true; cvs.editing = null;
@@ -690,14 +708,19 @@ function cvsEditLabel(id) {
     cvsRenderEdges(); cvsSyncChrome();
   };
   list.addEventListener('pointerdown', event => { const li = event.target.closest('li'); if (!li) return; event.preventDefault(); finish(true, li.dataset.w); });
-  input.addEventListener('input', () => { typed = true; active = 0; paint(); });
+  input.addEventListener('input', () => { typed = true; navigated = false; active = 0; paint(); });
   input.addEventListener('blur', () => finish(true));
   input.addEventListener('keydown', event => {
     event.stopPropagation();
     const opts = options();
-    if (event.key === 'ArrowDown') { event.preventDefault(); active = Math.min(active + 1, opts.length - 1); paint(); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); active = Math.max(active - 1, 0); paint(); }
-    else if (event.key === 'Enter') { event.preventDefault(); finish(true, opts[active] ?? input.value.trim()); }
+    if (event.key === 'ArrowDown') { event.preventDefault(); navigated = true; active = Math.min(active + 1, opts.length - 1); paint(); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); navigated = true; active = Math.max(active - 1, 0); paint(); }
+    else if (event.key === 'Enter') {
+      event.preventDefault();
+      // An emptied box clears the label, as before. Otherwise take the highlighted line.
+      if (typed && !input.value.trim() && !navigated) finish(true, '');
+      else finish(true, opts[active] ?? input.value.trim());
+    }
     else if (event.key === 'Escape') { event.preventDefault(); finish(false); }
   });
   active = Math.max(0, options().indexOf(link.label || first));
