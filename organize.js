@@ -217,7 +217,7 @@ function organizeLibraryGroups(refs, mode, shelves = false) {
   const partOrder = ['Palette','Layout','Type','Motion','Texture','Pattern','Interface','Image','Flow'];
   const sections = [...groups];
   if (mode === 'By part') sections.sort(([a],[b]) => (partOrder.indexOf(a) + 1 || 99) - (partOrder.indexOf(b) + 1 || 99));
-  return sections.map(([key, entries]) => `<section class="organize-section ${shelves ? 'design-shelf' : ''}">
+  return sections.map(([key, entries]) => `<section class="organize-section ${shelves ? 'design-shelf' : ''}${entries.length < 4 ? ' is-sparse' : ''}">
     <header><h2>${escape(names[key] || key)} <small>${entries.length}</small></h2>${organizeButton('See all','see-all',key)}</header>
     ${organizeCards(entries.slice(0,7),organizeAudience,mode === 'By part' ? key : '')}</section>`).join('');
 }
