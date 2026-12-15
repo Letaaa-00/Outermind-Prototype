@@ -1,0 +1,6 @@
+Food photos: Wikimedia Commons, public domain or CC0. Converted to black and white and cropped.
+granola.jpg     https://commons.wikimedia.org/wiki/File:Healthy_Breakfast_(Unsplash).jpg  (CC0)
+hero.jpg        same photo as granola.jpg, cropped wider
+yoghurt.jpg     https://commons.wikimedia.org/wiki/File:Porridge-muesli-fruits.jpg  (CC0)
+coffee.jpg      https://commons.wikimedia.org/wiki/File:Cup_of_coffee_in_Café_Butter_-_Prenzlauer_Berg,_Berlin.jpg  (CC0)
+charlotte.jpg   https://commons.wikimedia.org/wiki/File:Apple_&_Apricot_Charlotte_-_Sugardough_2025-07-01.jpg  (CC0)

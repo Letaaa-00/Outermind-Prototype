@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OuterMind in ChatGPT · user journey prototype</title>
+<!-- ChatGPT's own design tokens, from OpenAI's Apps SDK UI kit (vendor/apps-sdk-ui, MIT). -->
+<link rel="stylesheet" href="vendor/apps-sdk-ui/variables-primitive.css">
+<link rel="stylesheet" href="vendor/apps-sdk-ui/variables-semantic.css">
+<link rel="stylesheet" href="vendor/apps-sdk-ui/variables-components.css">
+<style>
+/* The kit declares these inside a Tailwind-only @theme block, which browsers skip. Same values, plain CSS. */
+:root {
+  --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", "Noto Sans", "Helvetica", "Arial", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Monaco", "Consolas", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+  --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700;
+  --radius-2xs: .125rem; --radius-xs: .25rem; --radius-sm: .375rem; --radius-md: .5rem; --radius-lg: .625rem; --radius-xl: .75rem; --radius-2xl: 1rem; --radius-3xl: 1.25rem; --radius-4xl: 1.5rem; --radius-full: 9999px;
+  --spacing: .25rem;
+  /* OuterMind's brand accent (black, from the logo). The guidelines allow it on primary buttons only. */
+  --om-accent: #111111;
+}
+/* OuterMind's own sign-in page is not inside ChatGPT, so it can use OuterMind's fonts. */
+@font-face { font-family: "Aspekta"; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/aspekta-latin-wght-normal.woff2") format("woff2"); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--font-sans); font-size: var(--font-text-md-size); line-height: var(--font-text-md-line-height); color: var(--color-text); background: var(--color-surface); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.ico { width: 20px; height: 20px; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+
+/* ChatGPT buttons, from the kit's primary solid / outline / ghost tokens */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: var(--radius-full); border: 1px solid transparent; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); text-decoration: none; white-space: nowrap; }
+.btn-solid { background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); }
+.btn-solid:hover { background: var(--color-background-primary-solid-hover); }
+.btn-outline { background: transparent; border-color: var(--color-border-primary-outline); }
+.btn-outline:hover { background: var(--color-background-primary-outline-hover); border-color: var(--color-border-primary-outline-hover); }
+.btn-ghost { background: transparent; }
+.btn-ghost:hover { background: var(--color-background-primary-ghost-hover); }
+.btn:disabled { opacity: .45; cursor: default; }
+.icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: var(--radius-full); background: none; color: var(--color-text-secondary); }
+.icon-btn:hover { background: var(--color-background-primary-ghost-hover); color: var(--color-text); }
+
+/* Cue: a soft ring on what to click next, so the journey runs without a guide */
+.is-cue { position: relative; z-index: 2; animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0%, 100% { box-shadow: 0 0 0 2px var(--color-ring); } 50% { box-shadow: 0 0 0 2px var(--color-ring), 0 0 0 8px color-mix(in oklab, var(--color-ring) 18%, transparent); } }
+
+/* ── ChatGPT window ────────────────────────────────────────────────────── */
+.host { display: grid; grid-template-columns: 260px 1fr; height: 100vh; min-width: 0; position: relative; }
+.side { background: var(--color-surface-secondary); border-right: 1px solid var(--color-border-subtle); display: flex; flex-direction: column; min-height: 0; position: relative; }
+.side-top { padding: 10px 8px 4px; }
+.side-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 7px 10px; border-radius: var(--radius-lg); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); text-align: left; }
+.side-item:hover { background: var(--color-background-primary-ghost-hover); }
+.side-item[aria-current="true"] { background: var(--color-background-primary-soft-alpha); }
+.side-label { padding: 18px 18px 6px; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.side-scroll { overflow: auto; padding: 0 8px; flex: 1; }
+.side-foot { padding: 8px; border-top: 1px solid var(--color-border-subtle); }
+.avatar { width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--color-background-primary-soft); display: grid; place-items: center; font-size: 12px; font-weight: var(--font-weight-medium); }
+.menu { position: absolute; left: 8px; right: 8px; bottom: 58px; padding: 6px; background: var(--color-surface-elevated); border-radius: var(--menu-radius); box-shadow: var(--shadow-400), var(--shadow-hairline); z-index: 50; display: none; }
+.menu.is-on { display: block; }
+.menu button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 8px 10px; border: 0; border-radius: var(--radius-md); background: none; font-size: var(--font-text-sm-size); text-align: left; }
+.menu button:hover { background: var(--menu-item-background-color); }
+.menu hr { border: 0; border-top: 1px solid var(--color-border); margin: 6px 4px; }
+.app-icon { width: 20px; height: 20px; border-radius: 6px; background: #fff url(assets/outermind-mark.png) center / 100% no-repeat; box-shadow: inset 0 0 0 1px var(--color-border); flex: none; display: inline-block; }
+.app-icon.md { width: 40px; height: 40px; border-radius: 10px; }
+.app-icon.xl { width: 64px; height: 64px; border-radius: 16px; }
+.ph-icon { width: 20px; height: 20px; border-radius: 6px; background: var(--color-background-primary-soft); flex: none; }
+
+.main { position: relative; min-width: 0; overflow: hidden; background: var(--color-surface); }
+.bar { position: absolute; inset: 0 0 auto 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; background: var(--color-surface); z-index: 5; }
+.bar-model { display: flex; align-items: center; gap: 4px; font-size: var(--font-heading-sm-size); font-weight: var(--font-weight-normal); border: 0; background: none; padding: 6px 10px; border-radius: var(--radius-lg); }
+.bar-model:hover { background: var(--color-background-primary-ghost-hover); }
+
+.thread { position: absolute; inset: 52px 0 0 0; overflow: auto; padding: 20px var(--chat-gutter) 200px; transition: padding-top .2s; }
+body[data-mode="pip"] .thread { top: 384px; padding-top: 12px; }
+.col { max-width: 768px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.empty { position: absolute; inset: 52px 0 160px 0; display: grid; place-items: center; pointer-events: none; }
+.empty h2 { margin: 0; font-size: var(--font-heading-lg-size); line-height: var(--font-heading-lg-line-height); font-weight: var(--font-weight-normal); }
+.msg-user { align-self: flex-end; max-width: 70%; background: var(--user-message-background-color); color: var(--user-message-text-color); padding: 10px 16px; border-radius: var(--radius-3xl); }
+.mention { color: var(--link-primary-text-color); }
+.msg-ai p { margin: 0 0 12px; } .msg-ai p:last-child { margin-bottom: 0; }
+.msg-ai .follow { margin-top: 16px; }
+.app-label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.app-label .app-icon { width: 20px; height: 20px; border-radius: 6px; }
+.pip-ghost { padding: 12px 16px; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-2xl); font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.typing { display: inline-flex; gap: 4px; padding: 8px 0; }
+.typing i { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-text); animation: blink 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* Composer: kit tokens for radius, colour and gutter */
+.dock { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(768px, calc(100% - 2 * var(--chat-gutter))); z-index: 40; transition: left .2s, width .2s; }
+body.sheet-on .dock { left: calc((100% - 400px) / 2); width: min(640px, calc(100% - 400px - 2 * var(--chat-gutter))); }
+body:not([data-mode="fullscreen"]) .dock::before { content: ""; position: absolute; inset: -28px calc(-1 * var(--chat-gutter)) -16px; background: linear-gradient(to bottom, transparent, var(--color-surface) 28px); z-index: -1; }
+.snippet { display: none; align-items: center; gap: 10px; width: fit-content; max-width: 100%; margin: 0 auto 10px; padding: 8px 14px; border: 0; border-radius: var(--radius-full); background: var(--color-surface-elevated); box-shadow: var(--shadow-300), var(--shadow-hairline); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); text-align: left; animation: rise .25s cubic-bezier(.2,.7,.2,1); }
+.snippet.is-on { display: flex; }
+.snippet span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 520px; }
+.snippet small { flex: none; color: var(--color-text-secondary); font-size: var(--font-text-xs-size); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.composer { position: relative; display: flex; align-items: center; gap: 4px; padding: 10px 10px 10px 8px; border-radius: var(--composer-radius); background: var(--composer-background-color); box-shadow: var(--shadow-200), var(--shadow-hairline); overflow: hidden; }
+.composer input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; padding: 6px 6px; background: none; color: var(--color-text); }
+.composer input::placeholder { color: var(--color-text-tertiary); }
+.send { width: 36px; height: 36px; border-radius: var(--radius-full); border: 0; display: grid; place-items: center; background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); flex: none; }
+.send:disabled { background: var(--color-background-primary-soft-active); color: var(--color-text-primary-solid); cursor: default; }
+.composer.is-busy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--color-text) 7%, transparent) 50%, transparent 80%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; pointer-events: none; }
+.composer.is-busy input::placeholder { color: var(--color-text-secondary); }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.note-under { margin-top: 8px; text-align: center; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.plus-menu { position: absolute; bottom: calc(100% + 8px); left: 0; width: 260px; padding: 6px; background: var(--color-surface-elevated); border-radius: var(--menu-radius); box-shadow: var(--shadow-400), var(--shadow-hairline); display: none; }
+
+/* Settings dialog */
+.scrim { position: absolute; inset: 0; background: var(--modal-backdrop-background); display: none; place-items: center; z-index: 60; }
+.scrim.is-on { display: grid; animation: fade .18s; }
+@keyframes fade { from { opacity: 0; } }
+.settings { position: relative; width: min(720px, calc(100% - 48px)); height: min(520px, calc(100% - 48px)); display: grid; grid-template-columns: 200px 1fr; background: var(--color-surface-elevated); border-radius: var(--radius-2xl); box-shadow: var(--shadow-400), var(--shadow-hairline); overflow: hidden; }
+.settings nav { padding: 12px 8px; border-right: 1px solid var(--color-border-subtle); }
+.settings nav .icon-btn { margin: 0 0 8px 2px; }
+.settings nav button.tab { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: var(--radius-lg); background: none; font-size: var(--font-text-sm-size); text-align: left; }
+.settings nav button.tab:hover { background: var(--color-background-primary-ghost-hover); }
+.settings nav button.tab[aria-current="true"] { background: var(--color-background-primary-soft-alpha); }
+.settings section { padding: 22px 24px; overflow: auto; }
+.settings h2 { margin: 0 0 14px; font-size: var(--font-heading-sm-size); line-height: var(--font-heading-sm-line-height); font-weight: var(--font-weight-semibold); }
+.set-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border-subtle); font-size: var(--font-text-sm-size); }
+.set-row span:last-child { color: var(--color-text-secondary); }
+.search { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--input-outline-border-color); border-radius: var(--radius-lg); font: inherit; font-size: var(--font-text-sm-size); background: none; margin-bottom: 8px; }
+.plug { display: flex; width: 100%; align-items: center; gap: 12px; padding: 10px 8px; border: 0; border-radius: var(--radius-lg); background: none; text-align: left; }
+.plug:hover { background: var(--color-background-primary-ghost-hover); }
+.plug strong { display: block; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.plug small { display: block; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.plug em { margin-left: auto; font-style: normal; font-size: var(--font-text-xs-size); color: var(--color-text-secondary); }
+.plug.filler { opacity: .5; pointer-events: none; }
+.plug.filler strong { width: 110px; height: 10px; border-radius: 4px; background: var(--color-background-primary-soft); margin: 4px 0 6px; }
+.plug.filler small { width: 170px; height: 8px; border-radius: 4px; background: var(--color-background-primary-soft); }
+.back-link { border: 0; background: none; padding: 0; margin-bottom: 14px; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.detail-head { display: flex; gap: 16px; align-items: center; }
+.detail-head h3 { margin: 0; font-size: var(--font-heading-md-size); line-height: var(--font-heading-md-line-height); font-weight: var(--font-weight-semibold); }
+.detail-head small { color: var(--color-text-secondary); font-size: var(--font-text-sm-size); }
+.detail-head .btn { margin-left: auto; }
+.detail p { margin: 16px 0 0; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); color: var(--color-text-secondary); }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.shots i { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); background: var(--color-surface-secondary) center / cover; }
+.connected { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: var(--font-text-sm-size); color: var(--color-text-success); font-weight: var(--font-weight-medium); }
+
+/* OuterMind's sign-in page (OAuth). Ours, outside ChatGPT. */
+.oauth { position: absolute; z-index: 70; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 420px; background: #fff; border-radius: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; display: none; font-family: "Aspekta", var(--font-sans); color: #111; }
+.oauth.is-on { display: block; animation: rise .2s; }
+.oauth-chrome { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #f1f0f3; font-family: var(--font-sans); font-size: 12px; color: #6b6774; }
+.oauth-chrome i { width: 10px; height: 10px; border-radius: 50%; background: #d4d2d8; }
+.oauth-chrome span { margin-left: 8px; padding: 3px 10px; background: #fff; border-radius: 6px; flex: 1; }
+.oauth-body { padding: 26px 28px 24px; }
+.oauth-logo { display: block; height: 26px; width: auto; }
+.oauth-body h3 { margin: 20px 0 4px; font-size: 20px; font-weight: 500; line-height: 1.3; }
+.oauth-body > p { margin: 0; font-size: 14px; color: #6b6774; }
+.oauth-body ul { list-style: none; margin: 18px 0 0; padding: 0; }
+.oauth-body li { padding: 10px 0; border-top: 1px solid #ece9f1; font-size: 14px; line-height: 1.45; }
+.oauth-body li small { display: block; color: #6b6774; font-size: 12.5px; }
+.oauth-acct { margin-top: 16px; font-size: 13px; color: #6b6774; }
+.oauth-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.oauth-actions button { height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #dedae6; background: #fff; font-family: inherit; font-size: 14px; }
+.oauth-actions .ok { background: #111; border-color: #111; color: #fff; }
+
+/* Full screen: ChatGPT draws the close control and app name; the rest is OuterMind */
+.fs { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--color-surface); z-index: 30; }
+body[data-mode="fullscreen"] .fs { display: flex; }
+.fs-head { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px; flex: none; }
+.fs-head strong { font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.fs-body { position: relative; flex: 1; min-height: 0; }
+.sheet { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; background: var(--color-surface); border-left: 1px solid var(--color-border); z-index: 35; display: none; flex-direction: column; }
+body.sheet-on .sheet { display: flex; animation: slide .22s cubic-bezier(.2,.7,.2,1); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 18px; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.sheet-body { flex: 1; overflow: auto; padding: 8px 18px 120px; display: flex; flex-direction: column; gap: 18px; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); }
+.sheet-body .msg-user { max-width: 85%; }
+.mini-widget { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-xl); color: var(--color-text-secondary); }
+@keyframes slide { from { opacity: 0; transform: translateX(14px); } }
+
+/* Picture-in-picture: pinned to the top of the chat */
+.pip { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); width: min(768px, calc(100% - 2 * var(--chat-gutter))); height: 312px; display: none; background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-300), var(--shadow-hairline); z-index: 12; overflow: hidden; }
+body[data-mode="pip"] .pip { display: block; animation: rise .22s cubic-bezier(.2,.7,.2,1); }
+.pip-close { position: absolute; top: 8px; right: 8px; z-index: 20; background: var(--color-surface-elevated); box-shadow: var(--shadow-100), var(--shadow-hairline); }
+.pip-body { position: absolute; inset: 0; }
+
+/* ── OuterMind surfaces: system font, system colours, system radii ─────── */
+.role-tag { display: inline-block; padding: 2px 6px 1px; border: 1px solid var(--color-text); border-radius: var(--radius-xs); background: var(--color-surface); font-family: var(--font-mono); font-size: 10px; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; color: var(--color-text); }
+.role-tag.is-whole { border-color: var(--color-border-strong); color: var(--color-text-secondary); }
+.om-primary { background: var(--om-accent); color: #fff; }
+.om-primary:hover { background: color-mix(in oklab, var(--om-accent) 85%, white); }
+
+.widget { border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-surface); overflow: hidden; }
+.w-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; }
+.w-head strong { font-size: var(--font-heading-xs-size); line-height: var(--font-heading-xs-line-height); font-weight: var(--font-weight-semibold); }
+.w-head .meta { color: var(--color-text-secondary); font-size: var(--font-text-sm-size); }
+.w-head .icon-btn { margin-left: auto; width: 32px; height: 32px; }
+.w-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 0 16px; }
+.mini { border: 0; padding: 0; background: none; text-align: left; }
+.mini .art { display: block; position: relative; aspect-ratio: 1; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-secondary) center / cover; }
+.mini .role-tag { position: absolute; left: 6px; top: 6px; }
+.mini small { display: block; margin-top: 6px; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-saved { margin: 14px 16px 0; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--color-surface-secondary); }
+.w-saved strong { display: block; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); margin-bottom: 4px; }
+.w-saved ul { margin: 0; padding-left: 18px; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); color: var(--color-text-secondary); }
+.w-actions { display: flex; gap: 8px; padding: 14px 16px 16px; }
+
+/* ChatGPT's own reply: an image it made, then its text. Not an OuterMind card. */
+.gen-label { margin-bottom: 8px; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.gen { width: min(420px, 100%); aspect-ratio: 3 / 4; display: grid; place-items: center; border-radius: var(--radius-3xl); background: #ecebe8; overflow: hidden; }
+.gen { position: relative; }
+.gen .phone { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.76); }
+.follow ul { margin: 0 0 12px; padding-left: 20px; } .follow li { margin: 4px 0; }
+.sheet-body .gen { width: 200px; } .sheet-body .gen .phone { transform: translate(-50%, -50%) scale(.36); }
+.phone { width: 252px; padding: 8px; background: #1d1c1a; border-radius: 40px; }
+.ph { --ink: #141414; --tomato: #c0412b; --line: #ededed; border-radius: 32px; overflow: hidden; background: #fff; color: var(--ink); line-height: 1.3; padding-bottom: 10px; }
+.ph-status { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px 2px; font-size: 12px; font-weight: 600; }
+.ph-bars { display: inline-flex; gap: 2px; align-items: flex-end; } .ph-bars i { width: 3px; background: currentColor; border-radius: 1px; }
+.ph-bars i:nth-child(1) { height: 4px; } .ph-bars i:nth-child(2) { height: 6px; } .ph-bars i:nth-child(3) { height: 8px; } .ph-bars i:nth-child(4) { height: 10px; }
+.ph-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 0; font-size: 11px; }
+.ph-table { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; }
+.ph-call { color: var(--tomato); }
+.ph-hero { position: relative; margin: 12px 12px 0; aspect-ratio: 5 / 4; border-radius: 3px; background: #ddd center / cover; }
+.ph-hero span { position: absolute; left: 10px; bottom: 9px; color: #fff; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.ph-title { padding: 16px 16px 14px; }
+.ph-title small { display: block; font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: #8a8a8a; }
+.ph-title h5 { margin: 5px 0 0; font-family: ui-serif, "New York", Georgia, serif; font-size: 30px; line-height: 1; font-weight: 400; letter-spacing: -.015em; }
+.ph-tabs { display: flex; gap: 16px; padding: 0 16px 10px; font-size: 11.5px; color: #9a9a9a; }
+.ph-tabs .on { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.ph-scallop { height: 8px; margin: 0 12px; background: radial-gradient(circle at 5px -1px, transparent 4.2px, var(--ink) 4.7px, transparent 5.3px) 0 0 / 10px 8px repeat-x; opacity: .3; }
+.ph-items { list-style: none; margin: 4px 0 0; padding: 0 16px; }
+.ph-items li { display: grid; grid-template-columns: 42px 1fr auto 22px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ph-items li > i { width: 42px; height: 42px; border-radius: 3px; background: #ddd center / cover; }
+.ph-items strong { display: block; font-size: 12.5px; font-weight: 600; }
+.ph-items span { display: block; font-size: 10.5px; color: #8a8a8a; margin-top: 1px; }
+.ph-items em { font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ph-items b { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cfcfcf; display: grid; place-items: center; font-size: 13px; font-weight: 400; line-height: 1; }
+.ph-items b.on { background: var(--tomato); border-color: var(--tomato); color: #fff; font-size: 11px; font-weight: 600; }
+.ph-bar { display: flex; justify-content: space-between; align-items: center; margin: 12px 12px 0; padding: 7px 7px 7px 14px; background: var(--ink); color: #fff; border-radius: 999px; font-size: 11.5px; }
+.ph-bar .go { background: var(--tomato); padding: 6px 12px; border-radius: 999px; font-weight: 600; }
+
+/* OuterMind's board page inside full screen: Boards, the board's name, Overview | Canvas (as in the app) */
+.om { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.om-head { flex: none; padding: 0 32px; }
+.om-back { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; font-size: var(--font-text-sm-size); color: var(--color-text-secondary); }
+.om-back:hover { color: var(--color-text); }
+.om-title { margin: 8px 0 12px; font-size: 30px; line-height: 1.15; font-weight: var(--font-weight-normal); letter-spacing: -.02em; }
+.om-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--color-border); }
+.om-tabs button { margin-bottom: -1px; padding: 6px 0 10px; border: 0; border-bottom: 1px solid transparent; background: none; font-size: var(--font-text-md-size); color: var(--color-text-secondary); }
+.om-tabs button:hover { color: var(--color-text); }
+.om-tabs button[aria-pressed="true"] { color: var(--color-text); border-bottom-color: var(--color-text); }
+.om-stage { position: relative; flex: 1; min-height: 0; }
+.om-page { position: absolute; inset: 0; overflow: auto; padding: 24px 32px 170px; }
+body.sheet-on .om-page { right: 400px; }
+.ov { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 40px; align-items: start; }
+body.sheet-on .ov { grid-template-columns: minmax(0, 1fr); }
+.ov-facts { margin: 0; }
+.ov-facts > div { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--color-border-subtle); }
+.ov-facts dt, .ov h3 { font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-secondary); font-weight: var(--font-weight-normal); }
+.ov-facts dd { margin: 0; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); }
+.ov-facts .muted { color: var(--color-text-tertiary); }
+.ov-sw { display: flex; gap: 6px; }
+.ov-sw i { width: 34px; height: 34px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--color-border); }
+.ov-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-tags span { padding: 3px 8px 2px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 10.5px; line-height: 16px; letter-spacing: .05em; text-transform: uppercase; }
+.ov h3 { margin: 28px 0 8px; }
+.ov-list { list-style: none; margin: 0; padding: 0; }
+.ov-list li { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--color-border-subtle); }
+.ov-list li > i { width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--color-surface-secondary) center / cover; }
+.ov-list strong { display: block; font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.ov-list small { display: block; font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.ov-md { border: 1px solid var(--color-border); border-radius: var(--radius-xl); overflow: hidden; }
+.ov-md header { padding: 12px 14px; border-bottom: 1px solid var(--color-border-subtle); }
+.ov-md header strong { display: block; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.ov-md header small { font-size: var(--font-text-xs-size); color: var(--color-text-secondary); }
+.ov-md pre { margin: 0; padding: 14px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; color: var(--color-text-secondary); }
+.ov-md pre b { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+.boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.board-card { border: 0; padding: 0; background: none; text-align: left; }
+.board-card .cover { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); overflow: hidden; background: var(--color-surface-secondary); }
+.board-card .cover i { background: center / cover; }
+.board-card .cover i:first-child:nth-last-child(odd) { grid-row: span 2; }
+.board-card strong { display: block; margin-top: 10px; font-size: var(--font-text-sm-size); font-weight: var(--font-weight-medium); }
+.board-card small { font-size: var(--font-text-xs-size); color: var(--color-text-secondary); }
+.board-card:hover .cover { box-shadow: 0 0 0 2px var(--color-text); }
+
+/* Canvas */
+.canvas { position: absolute; inset: 0; overflow: hidden; background: var(--color-surface-secondary); touch-action: none; user-select: none; }
+.canvas.is-panning { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.edges path { fill: none; stroke: var(--color-text-tertiary); stroke-width: 1.8; }
+.node { position: absolute; width: 220px; cursor: grab; }
+.node.ref { background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-200), var(--shadow-hairline); }
+.node.is-sel { box-shadow: 0 0 0 2px var(--color-text), var(--shadow-200); }
+.node.is-new { animation: land .45s cubic-bezier(.25,1.3,.4,1); }
+.node.is-cite { box-shadow: 0 0 0 2px var(--color-text), 0 0 0 9px color-mix(in oklab, var(--color-text) 12%, transparent); transition: box-shadow .2s; }
+@keyframes land { from { opacity: 0; transform: translateY(-14px) scale(1.04); } }
+.node.is-cue { animation: cue 1.6s ease-in-out infinite; }
+.node .tagline { padding: 10px 12px 8px; }
+.node .art { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--color-surface-tertiary) center / cover no-repeat; pointer-events: none; }
+.node .art.top { border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+.node .cap { padding: 10px 12px 12px; display: grid; gap: 1px; pointer-events: none; }
+.node .cap strong { font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); font-weight: var(--font-weight-medium); }
+.node .cap span { font-size: var(--font-text-xs-size); line-height: var(--font-text-xs-line-height); color: var(--color-text-secondary); }
+.node .cap.role-caption { display: flex; align-items: center; gap: 8px; }
+.role-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 12px 4px; }
+.role-swatches span { display: grid; gap: 4px; }
+.role-swatches i { display: block; aspect-ratio: 1; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--color-border); }
+.role-swatches small { font-size: 10.5px; line-height: 1.2; color: var(--color-text-secondary); }
+.role-mini { width: 28px; height: 28px; flex: none; border-radius: var(--radius-xs); background: center / cover var(--color-surface-tertiary); }
+.role-trace { background: var(--color-surface-tertiary) !important; }
+.role-trace .img { position: absolute; inset: 0; background: center / cover; opacity: .16; filter: grayscale(1); }
+.role-trace svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.role-trace rect { fill: rgba(255,255,255,.55); stroke: var(--color-text); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.role-trace .x { stroke: var(--color-text); stroke-opacity: .18; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.role-trace .g { stroke: var(--color-text); stroke-opacity: .4; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.node.text { width: auto; padding: 4px 8px; font-size: 22px; line-height: 1.3; border-radius: var(--radius-xs); white-space: nowrap; }
+.node.text.small { font-size: 15px; color: var(--color-text-secondary); }
+.node.text.is-sel { box-shadow: 0 0 0 1px var(--color-text); }
+.elabel { position: absolute; transform: translate(-50%, -50%); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); padding: 2px 12px; white-space: nowrap; z-index: 3; }
+.elabel:hover { border-color: var(--color-text); }
+.elabel.is-cue { z-index: 4; }
+.ctx { position: absolute; transform: translate(-50%, calc(-100% - 10px)); display: flex; gap: 2px; padding: 4px; background: var(--color-surface-elevated); border-radius: var(--radius-xl); box-shadow: var(--shadow-300), var(--shadow-hairline); z-index: 6; white-space: nowrap; }
+.ctx.is-below { transform: translate(-50%, 10px); }
+.ctx button { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-lg); background: transparent; font-size: var(--font-text-sm-size); }
+.ctx button:hover { background: var(--color-background-primary-ghost-hover); }
+.ctx .role-pick { display: inline-flex; margin-right: 4px; padding-right: 4px; border-right: 1px solid var(--color-border); }
+.ctx .role-pick button[aria-pressed="true"] { background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); }
+.ctx .step { padding: 0 10px; font-size: 18px; line-height: 1; color: var(--color-text-secondary); }
+.picker { position: absolute; transform: translate(-50%, -18px); transform-origin: 50% 0; width: 240px; padding: 6px; background: var(--color-surface-elevated); border-radius: var(--popover-radius); box-shadow: var(--shadow-400), var(--shadow-hairline); z-index: 7; }
+.picker input { width: 100%; margin: 0 0 6px; height: 34px; padding: 0 10px; border: 1px solid var(--input-outline-border-color); border-radius: var(--radius-md); outline: 0; font: inherit; font-size: var(--font-text-sm-size); background: none; }
+.picker input:focus { border-color: var(--color-text); }
+.picker ul { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; }
+.picker li { padding: 6px 10px; border-radius: var(--radius-md); font-size: var(--font-text-sm-size); line-height: var(--font-text-sm-line-height); cursor: pointer; }
+.picker li[aria-selected="true"], .picker li:hover { background: var(--menu-item-background-color); }
+.picker li.typed { color: var(--color-text-secondary); }
+.toolbar { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--color-surface-elevated); border-radius: var(--radius-2xl); box-shadow: var(--shadow-300), var(--shadow-hairline); white-space: nowrap; }
+.toolbar button { display: inline-flex; align-items: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--radius-lg); background: transparent; font-size: var(--font-text-sm-size); justify-content: center; }
+.toolbar button:hover { background: var(--color-background-primary-ghost-hover); }
+.toolbar button[aria-pressed="true"] { background: var(--color-background-primary-soft-alpha); }
+.toolbar svg { width: 18px; height: 18px; }
+.toolbar .div { width: 1px; height: 20px; background: var(--color-border); margin: 0 4px; }
+body.sheet-on .toolbar { left: calc((100% - 400px) / 2); }
+body.sheet-on .toolbar button > span { display: none; }
+.pip .toolbar, .pip .ctx, .pip .elabel, .pip .picker { display: none; }
+
+.toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); padding: 8px 14px; background: var(--color-background-primary-solid); color: var(--color-text-primary-solid); border-radius: var(--radius-full); font-size: var(--font-text-sm-size); z-index: 90; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-mode="inline">
+<div class="host">
+  <aside class="side" aria-label="ChatGPT sidebar">
+    <div class="side-top">
+      <button type="button" class="side-item"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5 16.5 5.5 9 13l-3 1 1-3z"/><path d="M15 11v4.5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1H9"/></svg>New chat</button>
+      <button type="button" class="side-item"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>Search chats</button>
+    </div>
+    <div class="side-label">Chats</div>
+    <div class="side-scroll" id="side-chats"></div>
+    <div class="menu" id="menu" role="menu">
+      <button type="button" role="menuitem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 16.5c1-3 3.3-4.5 6-4.5s5 1.5 6 4.5"/></svg>Personalization</button>
+      <button type="button" role="menuitem" id="menu-settings"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>Settings</button>
+      <hr><button type="button" role="menuitem"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 4.5H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M12 7l3 3-3 3M15 10H8"/></svg>Log out</button>
+    </div>
+    <div class="side-foot"><button type="button" class="side-item" id="profile" aria-haspopup="menu"><span class="avatar">Y</span>You</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="bar">
+      <button type="button" class="bar-model">ChatGPT <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4.5 3 3 3-3"/></svg></button>
+      <button type="button" class="btn btn-outline">Share</button>
+    </div>
+    <div class="empty" id="empty"><h2>What are you working on?</h2></div>
+    <div class="thread" id="thread"><div class="col" id="col"></div></div>
+
+    <section class="pip" aria-label="OuterMind, picture-in-picture">
+      <button type="button" class="icon-btn pip-close" id="pip-close" aria-label="Close" title="Close"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>
+      <div class="pip-body" id="pip-body"></div>
+    </section>
+
+    <section class="fs" aria-label="OuterMind, full screen">
+      <div class="fs-head">
+        <button type="button" class="icon-btn" data-go-mode="inline" aria-label="Close" title="Close"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>
+        <span class="app-icon"></span><strong>OuterMind</strong>
+      </div>
+      <div class="fs-body" id="fs-body">
+        <div class="om">
+          <div class="om-head" id="om-head"></div>
+          <div class="om-stage" id="om-stage"><div class="om-page" id="om-page"></div></div>
+        </div>
+        <aside class="sheet" aria-label="Chat">
+          <div class="sheet-head">Chat<button type="button" class="icon-btn" id="sheet-close" aria-label="Close chat" title="Close chat"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
+          <div class="sheet-body" id="sheet-body"></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="dock">
+      <button type="button" class="snippet" id="snippet"><span id="snippet-text"></span><small>Open</small></button>
+      <form class="composer" id="composer" autocomplete="off">
+        <button type="button" class="icon-btn" aria-label="Add files and more" title="Add files and more"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button>
+        <input id="input" placeholder="Ask anything" aria-label="Message">
+        <button type="submit" class="send" id="send" aria-label="Send" disabled><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9"/></svg></button>
+      </form>
+      <div class="note-under">ChatGPT can make mistakes. Check important info.</div>
+    </div>
+
+    <div class="scrim" id="scrim"><div class="settings" role="dialog" aria-modal="true" aria-label="Settings" id="settings"></div></div>
+    <div class="oauth" id="oauth" role="dialog" aria-label="Sign in to OuterMind">
+      <div class="oauth-chrome"><i></i><i></i><i></i><span>OuterMind · Allow access</span></div>
+      <div class="oauth-body">
+        <img class="oauth-logo" src="assets/outermind-logo.png" alt="OuterMind">
+        <h3>ChatGPT wants to use your OuterMind account</h3>
+        <p>It will only use OuterMind when you ask it to in a chat.</p>
+        <ul>
+          <li>See your boards, references and styles</li>
+          <li>Add cards, labels and notes to your boards<small>Every change shows up in OuterMind too</small></li>
+          <li>Save a board as a style</li>
+        </ul>
+        <div class="oauth-acct">Signed in as you@studio</div>
+        <div class="oauth-actions"><button type="button" id="deny">Cancel</button><button type="button" class="ok" id="allow">Allow</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ── Real references from the OuterMind starter library ─────────────────── */
+const IMG = n => `../library-assets/refs/${n}.jpg`;
+const REFS = {
+  '36': { title: 'Soft Services', kind: 'Interface', colours: [['cream', '#efe4cf'], ['cocoa', '#4a2a20'], ['tomato', '#c0412b'], ['mint', '#b9d3c4']], mood: 'warm, unhurried', comp: 'full-bleed photo, script across it', texture: ['script lettering', { x: .25, y: .25, w: .5, h: .35 }],
+          wire: { boxes: [[0,0,1,.3],[.2,.28,.6,.3],[0,.62,1,.38]], v: [.5], h: [.3] } },
+  '38': { title: 'Flore Flore', kind: 'Interface', colours: [['ink', '#1d1c1a'], ['paper', '#f4f3ef'], ['wine', '#7a3b45']], mood: 'quiet, editorial', comp: 'one big photo, small type, lots of air', texture: ['black-and-white film', { x: .35, y: .3, w: .3, h: .35 }],
+          wire: { boxes: [[0,0,1,.04],[.46,.06,.08,.1],[0,.19,1,.81],[.02,.72,.17,.12],[.02,.9,.22,.06]], v: [.5], h: [.18] } },
+  '01': { title: 'Folded paper place cards', kind: 'Print', colours: [['paper', '#f2efe6'], ['poppy', '#d9452f'], ['leaf', '#4e7d4a'], ['sky', '#3d6fb5']], mood: 'quiet, handmade, a set table', comp: 'small objects in a row, lots of white', texture: ['folded card', { x: .3, y: .4, w: .3, h: .3 }],
+          wire: { boxes: [[.12,.42,.16,.26],[.33,.38,.17,.3],[.55,.4,.17,.28],[.75,.44,.14,.24]], v: [], h: [.68] } },
+  '33': { title: 'Printer\'s border specimens, 12 point', kind: 'Type', colours: [['paper', '#f1efe9'], ['ink', '#1b1b1b']], mood: 'orderly, old-fashioned', comp: 'two columns of framed labels', texture: ['scalloped borders', { x: .06, y: .04, w: .44, h: .2 }],
+          wire: { boxes: [[.06,.04,.42,.15],[.52,.04,.42,.15],[.06,.23,.42,.15],[.52,.23,.42,.15]], v: [.5], h: [] } }
+};
+const ROLES = { whole: 'Whole', layout: 'Layout', colours: 'Colours', texture: 'Texture', mood: 'Mood' };
+const ROLE_LINK = { layout: 'gives layout', colours: 'gives colour', texture: 'gives texture', mood: 'sets mood', whole: '' };
+const LINK_WORDS = ['gives layout', 'gives colour', 'gives texture', 'sets mood', 'sets light', 'pairs with', 'contrasts with', 'replaces', 'refines', 'builds on', 'leads to'];
+
+const fresh = () => ({
+  menu: false, dialog: false, tab: 'general', pview: 'list', installed: false, auth: false, connected: false,
+  mode: 'inline', om: 'canvas', draft: '', sheet: false, snippet: '', busy: false, ended: false, scrollTo: null,
+  nodes: [
+    { id: 'brief', type: 'text', text: 'Brief: in-restaurant mobile menu', x: 320, y: 250 },
+    { id: 'n36', ref: '36', role: 'colours', x: 0, y: 0 },
+    { id: 'n01', ref: '01', role: 'mood', x: 760, y: 0 },
+    { id: 'n38', ref: '38', role: 'whole', x: 760, y: 300 }
+  ],
+  links: [
+    { id: 'l1', from: 'n36', to: 'brief', label: 'gives colour' },
+    { id: 'l3', from: 'n01', to: 'brief', label: 'sets mood' },
+    { id: 'l4', from: 'n38', to: 'brief', label: 'black-and-white photos' }
+  ],
+  thread: [], sel: null, highlight: [], changes: []
+});
+let S = fresh();
+const view = { fullscreen: { x: 0, y: 0, z: 1 }, pip: { x: 0, y: 0, z: .4 } };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const node = id => S.nodes.find(n => n.id === id);
+const short = t => t.split(/,| with | beside | in a /)[0];
+const strip = h => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('is-on'), 2000); }
+const roleTag = role => `<span class="role-tag is-${role}">${ROLES[role]}</span>`;
+const X_ICON = '<svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
+
+/* ── OuterMind card pictures (as on the real canvas) ────────────────────── */
+function wireSvg(w) {
+  const r = w.boxes.map(([x, y, bw, bh]) => `<rect x="${x*100}" y="${y*100}" width="${bw*100}" height="${bh*100}"/><line class="x" x1="${x*100}" y1="${y*100}" x2="${(x+bw)*100}" y2="${(y+bh)*100}"/><line class="x" x1="${(x+bw)*100}" y1="${y*100}" x2="${x*100}" y2="${(y+bh)*100}"/>`).join('');
+  const g = w.v.map(v => `<line class="g" x1="${v*100}" y1="0" x2="${v*100}" y2="100"/>`).join('') + w.h.map(h => `<line class="g" x1="0" y1="${h*100}" x2="100" y2="${h*100}"/>`).join('');
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${g}${r}</svg>`;
+}
+function cropStyle(ref, c) { return `background-image:url('${IMG(ref)}');background-size:${100 / c.w}% ${100 / c.h}%;background-position:${c.x / (1 - c.w) * 100}% ${c.y / (1 - c.h) * 100}%`; }
+function cardHtml(n) {
+  const r = REFS[n.ref], from = `<span>From ${esc(r.title)}</span>`;
+  if (n.role === 'whole') return `<div class="art top" role="img" aria-label="${esc(r.title)}" style="background-image:url('${IMG(n.ref)}')"></div><div class="cap"><strong>${esc(r.title)}</strong><span>${esc(r.kind)}</span></div>`;
+  const tag = `<div class="tagline">${roleTag(n.role)}</div>`;
+  if (n.role === 'colours') return `${tag}<div class="role-swatches">${r.colours.map(([w, c]) => `<span><i style="background:${c}"></i><small>${esc(w)}</small></span>`).join('')}</div><div class="cap role-caption"><span class="role-mini" style="background-image:url('${IMG(n.ref)}')"></span>${from}</div>`;
+  if (n.role === 'layout') return `${tag}<div class="art role-trace"><span class="img" style="background-image:url('${IMG(n.ref)}')"></span>${wireSvg(r.wire)}</div><div class="cap"><strong>${esc(r.comp)}</strong>${from}</div>`;
+  if (n.role === 'texture') return `${tag}<div class="art" style="${cropStyle(n.ref, r.texture[1])}"></div><div class="cap"><strong>${esc(r.texture[0])}</strong>${from}</div>`;
+  return `${tag}<div class="art" role="img" aria-label="${esc(r.title)}" style="background-image:url('${IMG(n.ref)}')"></div><div class="cap"><strong>${esc(r.mood)}</strong>${from}</div>`;
+}
+function miniArt(n) {
+  const r = REFS[n.ref];
+  if (n.role === 'colours') return `<span class="art" style="display:grid;grid-template-columns:1fr 1fr">${r.colours.slice(0, 4).map(([, c]) => `<i style="background:${c}"></i>`).join('')}${roleTag(n.role)}</span>`;
+  if (n.role === 'layout') return `<span class="art role-trace"><span class="img" style="background-image:url('${IMG(n.ref)}')"></span>${wireSvg(r.wire)}${roleTag(n.role)}</span>`;
+  if (n.role === 'texture') return `<span class="art" style="${cropStyle(n.ref, r.texture[1])}">${roleTag(n.role)}</span>`;
+  return `<span class="art" style="background-image:url('${IMG(n.ref)}')">${roleTag(n.role)}</span>`;
+}
+
+/* ── Canvas ─────────────────────────────────────────────────────────────── */
+const icon = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const canvas = document.createElement('div');
+canvas.className = 'canvas';
+canvas.innerHTML = `<div class="toolbar" role="toolbar" aria-label="OuterMind tools">
+  <button type="button" aria-pressed="true" title="Select (V)" aria-label="Select">${icon('<path d="M4 2.5v10l2.8-2.6 1.8 4 1.6-.7-1.8-3.9H12z"/>')}</button>
+  <button type="button" title="Hand (H)" aria-label="Hand">${icon('<path d="M5.5 8V3.8a1 1 0 0 1 2 0V7.5M7.5 7V3a1 1 0 0 1 2 0v4M9.5 7.2V4a1 1 0 0 1 2 0v5.5c0 2.5-1.6 4-3.8 4-1.7 0-2.6-.8-3.5-2.2L2.8 9a1 1 0 0 1 1.7-1L5.5 9.3"/>')}</button>
+  <button type="button" title="Arrow (A)" aria-label="Arrow">${icon('<path d="M3 13 13 3M7 3h6v6"/>')}</button>
+  <button type="button" title="Text (T)" aria-label="Text">${icon('<path d="M3.5 3.5h9M8 3.5v9"/>')}</button>
+  <span class="div"></span>
+  <button type="button" title="Add references">${icon('<path d="M8 3.5v9M3.5 8h9"/>')}<span>References</span></button>
+  <button type="button" id="save-style" title="Save the board as a style">${icon('<path d="M3 4.5h10M3 8h10M3 11.5h6"/>')}<span>Save as style</span></button>
+  <span class="div"></span>
+  <button type="button" id="pop-out" title="Keep the board on top while you chat">${icon('<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><rect x="8" y="4.8" width="4.3" height="3.2" rx=".6" fill="currentColor" stroke="none"/>')}<span>Pop out</span></button>
+</div><div class="world" id="world"><svg class="edges" id="edges" width="1" height="1"></svg><div id="nodes"></div><div id="labels"></div></div>`;
+const world = canvas.querySelector('#world');
+
+function renderCanvas() {
+  canvas.querySelector('#nodes').innerHTML = S.nodes.map(n => {
+    const cls = ['node', n.type === 'text' ? 'text' + (n.small ? ' small' : '') : 'ref', S.sel === n.id ? 'is-sel' : '', n.isNew ? 'is-new' : '', S.highlight.includes(n.id) ? 'is-cite' : ''].join(' ');
+    if (n.type === 'text') return `<div class="${cls}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">${esc(n.text)}</div>`;
+    return `<div class="${cls}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">${cardHtml(n)}</div>`;
+  }).join('');
+  S.nodes.forEach(n => delete n.isNew);
+  renderEdges();
+}
+function box(id) {
+  const n = node(id), el = canvas.querySelector(`.node[data-id="${id}"]`);
+  return { x: n.x, y: n.y, w: el ? el.offsetWidth : 220, h: el ? el.offsetHeight : 200 };
+}
+function edgePoint(b, tx, ty) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = tx - cx, dy = ty - cy;
+  const s = Math.min(Math.abs((b.w / 2 + 10) / (dx || 1e-6)), Math.abs((b.h / 2 + 10) / (dy || 1e-6)));
+  return [cx + dx * s, cy + dy * s];
+}
+function renderEdges() {
+  let paths = '<defs><marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1.5 1.5 8.5 5 1.5 8.5" fill="none" stroke="#8f8f8f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>', ls = '';
+  S.links.forEach(l => {
+    if (!node(l.from) || !node(l.to)) return;
+    const a = box(l.from), b = box(l.to);
+    const [x1, y1] = edgePoint(a, b.x + b.w / 2, b.y + b.h / 2), [x2, y2] = edgePoint(b, a.x + a.w / 2, a.y + a.h / 2);
+    paths += `<path d="M${x1} ${y1} L${x2} ${y2}" marker-end="url(#arr)"/>`;
+    ls += `<button type="button" class="elabel" data-link="${l.id}" style="left:${(x1 + x2) / 2}px;top:${(y1 + y2) / 2}px">${esc(l.label || 'Add label')}</button>`;
+  });
+  canvas.querySelector('#edges').innerHTML = paths; canvas.querySelector('#labels').innerHTML = ls;
+  placeCtx();
+}
+function placeCtx() {
+  canvas.querySelector('.ctx')?.remove();
+  const n = S.sel && node(S.sel);
+  if (!n || !n.ref || S.mode !== 'fullscreen' || S.om !== 'canvas') return;
+  const b = box(n.id), el = document.createElement('div'), below = b.y > 200;
+  el.className = 'ctx' + (below ? ' is-below' : ''); el.style.left = (b.x + b.w / 2) + 'px'; el.style.top = (below ? b.y + b.h : b.y) + 'px';
+  el.innerHTML = `<span class="role-pick" role="group" aria-label="Take from this card. Use ← and → to switch."><button type="button" class="step" data-step="-1" aria-label="Previous (←)" title="Previous (←)">‹</button>${Object.entries(ROLES).map(([k, v]) => `<button type="button" data-role="${k}" aria-pressed="${n.role === k}">${v}</button>`).join('')}<button type="button" class="step" data-step="1" aria-label="Next (→)" title="Next (→)">›</button></span><button type="button">Open</button><button type="button" data-remove>Remove</button>`;
+  world.appendChild(el);
+  const v = view.fullscreen, cw = canvas.offsetWidth - (S.sheet ? 400 : 0), w = el.offsetWidth * v.z;
+  const cx = v.x + (b.x + b.w / 2) * v.z, lo = 12 + w / 2, hi = cw - 12 - w / 2;
+  if (hi > lo) el.style.left = (Math.min(hi, Math.max(lo, cx)) - v.x) / v.z + 'px';
+}
+function applyView() { const v = view[S.mode === 'pip' ? 'pip' : 'fullscreen']; world.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.z})`; }
+function fit() {
+  const host = canvas.parentElement; if (!host || !host.offsetWidth) return;
+  let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+  S.nodes.forEach(n => { const b = box(n.id); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); });
+  const r = host.getBoundingClientRect(), pip = S.mode === 'pip';
+  const pad = pip ? 16 : 36, top = pip ? 0 : 56, bottom = pip ? 0 : 120, right = !pip && S.sheet ? 400 : 0;
+  const z = Math.min(1, (r.width - right - pad * 2) / (x2 - x1), (r.height - top - bottom - pad * 2) / (y2 - y1));
+  const v = view[pip ? 'pip' : 'fullscreen'];
+  v.z = z; v.x = (r.width - right - (x2 - x1) * z) / 2 - x1 * z; v.y = top + pad + (r.height - top - bottom - pad * 2 - (y2 - y1) * z) / 2 - y1 * z;
+  applyView();
+}
+function logChange(id, k, t) { const c = S.changes.find(c => c.id === id); if (c) c.t = t; else S.changes.push({ id, k, t }); }
+function setRole(id, role, dir = 0) {
+  const n = node(id); if (!n?.ref) return;
+  n.role = role;
+  S.links.forEach(l => { if (l.from === id && (!l.label || Object.values(ROLE_LINK).includes(l.label))) l.label = ROLE_LINK[role]; });
+  logChange(id + 'role', 'Changed', `${short(REFS[n.ref].title)} now gives ${ROLES[role].toLowerCase()}`);
+  render();
+  const el = canvas.querySelector(`.node[data-id="${id}"]`);
+  if (dir && el?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ transform: `translateX(${dir * 16}px)`, opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+}
+const stepRole = (id, dir) => { const n = node(id); if (!n?.ref) return; const k = Object.keys(ROLES); setRole(id, k[(k.indexOf(n.role) + dir + k.length) % k.length], dir); };
+function setLabel(linkId, w) {
+  const l = S.links.find(x => x.id === linkId); if (!l) return;
+  l.label = w;
+  logChange(linkId, 'Labelled', `${short(REFS[node(l.from).ref].title)} → brief: “${w}”`);
+  render();
+}
+
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if (e.target.closest('.ctx, .picker, .elabel, .toolbar')) return;
+  const el = e.target.closest('.node'), v = view[S.mode === 'pip' ? 'pip' : 'fullscreen'];
+  if (el) { const n = node(el.dataset.id); drag = { kind: 'node', n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, z: v.z }; el.setPointerCapture(e.pointerId); }
+  else { drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, ox: v.x, oy: v.y, v }; canvas.classList.add('is-panning'); }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  if (!drag.moved) return;
+  if (drag.kind === 'node') {
+    drag.n.x = Math.round(drag.ox + dx / drag.z); drag.n.y = Math.round(drag.oy + dy / drag.z);
+    const el = canvas.querySelector(`.node[data-id="${drag.n.id}"]`); el.style.left = drag.n.x + 'px'; el.style.top = drag.n.y + 'px';
+    renderEdges();
+  } else { drag.v.x = drag.ox + dx; drag.v.y = drag.oy + dy; applyView(); }
+});
+canvas.addEventListener('pointerup', () => {
+  if (!drag) return;
+  canvas.classList.remove('is-panning');
+  if (!drag.moved) {
+    if (S.mode === 'pip') { drag = null; return; }
+    if (drag.kind === 'node') { S.sel = drag.n.id; render(); }
+    else { S.sel = null; closePicker(); render(); }
+  }
+  drag = null;
+});
+canvas.addEventListener('click', e => {
+  const r = e.target.closest('[data-role]'), s = e.target.closest('[data-step]'), rm = e.target.closest('[data-remove]'), lb = e.target.closest('.elabel');
+  if (r) setRole(S.sel, r.dataset.role);
+  else if (s) stepRole(S.sel, Number(s.dataset.step));
+  else if (rm) { const id = S.sel; S.nodes = S.nodes.filter(n => n.id !== id); S.links = S.links.filter(l => l.from !== id && l.to !== id); S.sel = null; render(); }
+  else if (lb) openPicker(lb.dataset.link);
+  else if (e.target.closest('#save-style')) toast('Saved “Restaurant menu” as a style in OuterMind');
+  else if (e.target.closest('#pop-out')) setMode('pip');
+});
+
+function closePicker() { canvas.querySelector('.picker')?.remove(); }
+function openPicker(linkId) {
+  closePicker();
+  const l = S.links.find(x => x.id === linkId), lab = canvas.querySelector(`.elabel[data-link="${linkId}"]`);
+  if (!lab) return;
+  const el = document.createElement('div');
+  el.className = 'picker'; el.style.left = lab.style.left; el.style.top = lab.style.top;
+  el.style.transform = `translate(-50%, -18px) scale(${1 / Math.max(view.fullscreen.z, .6)})`;
+  el.innerHTML = '<input placeholder="Search or type a label" aria-label="Connection label"><ul role="listbox" aria-label="Suggested labels"></ul>';
+  world.appendChild(el);
+  const input = el.querySelector('input'), list = el.querySelector('ul');
+  let active = Math.max(0, LINK_WORDS.indexOf(l.label)), typed = false;
+  const opts = () => { const q = typed ? input.value.trim().toLowerCase() : ''; if (!q) return LINK_WORDS; const hits = LINK_WORDS.filter(w => w.includes(q)); return LINK_WORDS.includes(q) ? hits : [...hits, input.value.trim()]; };
+  const paint = () => {
+    const o = opts(); active = Math.min(active, o.length - 1);
+    const custom = typed && input.value.trim() && !LINK_WORDS.includes(input.value.trim().toLowerCase());
+    list.innerHTML = o.map((w, i) => `<li role="option" data-w="${esc(w)}" aria-selected="${i === active}"${custom && i === o.length - 1 ? ' class="typed"' : ''}>${custom && i === o.length - 1 ? `Use “${esc(w)}”` : esc(w)}</li>`).join('');
+  };
+  const done = w => { closePicker(); if (w != null && w !== l.label) setLabel(linkId, w); else renderEdges(); };
+  input.value = l.label || '';
+  input.addEventListener('input', () => { typed = true; active = 0; paint(); });
+  input.addEventListener('keydown', e => {
+    e.stopPropagation();
+    const o = opts();
+    if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, o.length - 1); paint(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); paint(); }
+    else if (e.key === 'Enter') { e.preventDefault(); done(o[active] ?? input.value.trim()); }
+    else if (e.key === 'Escape') { e.preventDefault(); done(null); }
+  });
+  list.addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); done(li.dataset.w); } });
+  input.addEventListener('blur', () => setTimeout(() => el.isConnected && done(null), 150));
+  paint(); input.focus(); input.select();
+}
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input')) return;
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && S.mode === 'fullscreen' && S.om === 'canvas' && S.sel && node(S.sel)?.ref) { e.preventDefault(); stepRole(S.sel, e.key === 'ArrowLeft' ? -1 : 1); }
+  else if (e.key === 'Escape') { if (S.sel) { S.sel = null; render(); } else if (S.menu) { S.menu = false; render(); } }
+});
+
+/* ── OuterMind's board page in full screen: Boards › board, Overview | Canvas ── */
+const BOARDS = [
+  { id: 'menu', title: 'Restaurant menu' },
+  { id: 'poster', title: 'Opening night poster', refs: ['22', '14', '30'] },
+  { id: 'wine', title: 'Wine list copy', refs: ['24', '27'] }
+];
+const BACK_ARROW = '<svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg>';
+function takes(n) {
+  const r = REFS[n.ref];
+  return { whole: r.kind, colours: r.colours.map(c => c[0]).join(', '), layout: r.comp, texture: r.texture[0], mood: r.mood }[n.role];
+}
+function overviewHtml() {
+  const refs = S.nodes.filter(n => n.ref);
+  const palette = refs.filter(n => n.role === 'colours').flatMap(n => REFS[n.ref].colours);
+  const keep = [...new Set(refs.flatMap(n => ({ mood: REFS[n.ref].mood.split(', '), layout: REFS[n.ref].comp.split(', '), texture: [REFS[n.ref].texture[0]] }[n.role] || [])))];
+  const thumb = n => n.role === 'texture' ? cropStyle(n.ref, REFS[n.ref].texture[1]) : `background-image:url('${IMG(n.ref)}')`;
+  const md = ['<b># Restaurant menu</b>', '', '<b>## Brief</b>', 'In-restaurant mobile menu', '', '<b>## What to take from where</b>',
+    ...refs.map(n => { const r = REFS[n.ref]; return n.role === 'whole' ? `- “${esc(r.title)}”: the whole image` : `- ${ROLES[n.role]} from “${esc(r.title)}”: ${esc(n.role === 'colours' ? r.colours.map(([w, c]) => `${w} ${c}`).join(', ') : takes(n))}`; }),
+    '', '<b>## Connections</b>', ...S.links.filter(l => node(l.from)?.ref).map(l => `- ${esc(short(REFS[node(l.from).ref].title))} → brief: ${esc(l.label || 'no label')}`)].join('\n');
+  return `<div class="ov"><div>
+    <dl class="ov-facts">
+      <div><dt>Brief</dt><dd>In-restaurant mobile menu</dd></div>
+      <div><dt>Palette</dt><dd>${palette.length ? `<span class="ov-sw">${palette.map(([w, c]) => `<i style="background:${c}" title="${esc(w)}"></i>`).join('')}</span>` : '<span class="muted">Comes from the colours on the canvas.</span>'}</dd></div>
+      <div><dt>Keep</dt><dd><span class="ov-tags">${keep.map(k => `<span>${esc(k)}</span>`).join('')}</span></dd></div>
+    </dl>
+    <h3>On the canvas</h3>
+    <ul class="ov-list">${refs.map(n => `<li><i style="${thumb(n)}"></i><span><strong>${esc(REFS[n.ref].title)}</strong><small>${esc(takes(n))}</small></span>${roleTag(n.role)}</li>`).join('')}</ul>
+  </div>
+  <aside class="ov-md" aria-label="What ChatGPT reads"><header><strong>What ChatGPT reads</strong><small>Changes as you change the board</small></header><pre>${md}</pre></aside></div>`;
+}
+function boardsHtml() {
+  return `<div class="boards">${BOARDS.map(b => {
+    const refs = b.refs || S.nodes.filter(n => n.ref).map(n => n.ref);
+    return `<button type="button" class="board-card" data-board="${b.id}"><span class="cover">${refs.slice(0, 3).map(r => `<i style="background-image:url('${IMG(r)}')"></i>`).join('')}</span><strong>${esc(b.title)}</strong><small>${refs.length} references</small></button>`;
+  }).join('')}</div>`;
+}
+function renderOm() {
+  if (S.mode !== 'fullscreen') return;
+  $('#om-head').innerHTML = S.om === 'boards'
+    ? `<h2 class="om-title" style="margin-top:6px">Boards</h2>`
+    : `<button type="button" class="om-back" id="om-boards">${BACK_ARROW}<span>Boards</span></button><h2 class="om-title">Restaurant menu</h2>
+       <div class="om-tabs" role="group" aria-label="View">${['overview', 'canvas'].map(t => `<button type="button" id="tab-${t}" data-om="${t}" aria-pressed="${S.om === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>`;
+  const page = $('#om-page');
+  page.hidden = S.om === 'canvas';
+  if (S.om !== 'canvas') page.innerHTML = S.om === 'boards' ? boardsHtml() : overviewHtml();
+}
+function setOm(v) { S.om = v; S.sel = null; closePicker(); mountCanvas(); render(); if (v === 'canvas') requestAnimationFrame(fit); }
+
+/* ── Thread: app label, then the widget, then ChatGPT's follow-up ────────── */
+function boardWidget(compact) {
+  const refs = S.nodes.filter(n => n.ref);
+  const saved = S.ended && S.changes.length;
+  return `<div class="widget" id="board-widget">
+    <div class="w-head"><strong>Restaurant menu</strong><span class="meta">${refs.length} cards</span>
+      <button type="button" class="icon-btn" data-go-mode="fullscreen" aria-label="Expand" title="Expand"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 4.5h4v4M8.5 15.5h-4v-4M15.5 4.5 11 9M4.5 15.5 9 11"/></svg></button></div>
+    <div class="w-strip">${refs.slice(0, 4).map(n => `<button type="button" class="mini" data-open-node="${n.id}">${miniArt(n)}<small>${esc(short(REFS[n.ref].title))}</small></button>`).join('')}</div>
+    ${saved ? `<div class="w-saved"><strong>${S.changes.length} changes saved to OuterMind</strong><ul>${S.changes.map(c => `<li>${esc(c.t)}</li>`).join('')}</ul></div>` : ''}
+    <div class="w-actions">${saved
+      ? `<button type="button" class="btn om-primary" data-go-mode="fullscreen">Open canvas</button><a class="btn btn-outline" id="open-om" href="../app.html" target="_blank" rel="noopener">Open in OuterMind</a>`
+      : `<button type="button" class="btn om-primary" data-go-mode="fullscreen" id="open-canvas">Open canvas</button><button type="button" class="btn btn-outline" data-go-mode="pip">Pop out</button>`}</div>
+  </div>`;
+}
+const FOOD = n => `assets/food/${n}.jpg`;
+function phoneHtml() {
+  const item = (img, name, desc, price, added) => `<li><i style="background-image:url('${FOOD(img)}')"></i><div><strong>${name}</strong><span>${desc}</span></div><em>${price}</em><b class="${added ? 'on' : ''}">${added ? '1' : '+'}</b></li>`;
+  return `<div class="phone" role="img" aria-label="Mobile screen: a white restaurant menu for table 12 with black-and-white food photos. Yoghurt and a cappuccino are in the order, which is ready to send to the kitchen.">
+    <div class="ph">
+      <div class="ph-status"><span>9:41</span><span class="ph-bars"><i></i><i></i><i></i><i></i></span></div>
+      <div class="ph-top"><span class="ph-table">Table 12</span><span class="ph-call">Call server</span></div>
+      <div class="ph-hero" style="background-image:url('${FOOD('hero')}')"><span>Granola, made here</span></div>
+      <div class="ph-title"><small>Served until 3pm</small><h5>Morning menu</h5></div>
+      <div class="ph-tabs"><span class="on">Breakfast</span><span>Lunch</span><span>Drinks</span></div>
+      <div class="ph-scallop"></div>
+      <ul class="ph-items">
+        ${item('granola', 'Granola', 'Oats, banana, milk', '11')}
+        ${item('yoghurt', 'Yoghurt &amp; fruit', 'Kiwi, seeds, honey', '10', true)}
+        ${item('charlotte', 'Apple charlotte', 'Apricot, cream', '8')}
+        ${item('coffee', 'Cappuccino', 'Oat milk on request', '5', true)}
+      </ul>
+      <div class="ph-bar"><span>2 items · $15</span><span class="go">Send to kitchen</span></div>
+    </div></div>`;
+}
+function menuReply() {
+  const n = id => node(id), line = (id, role, what) => n(id) ? `<li><b>${role}</b> from ${esc(REFS[n(id).ref].title)}: ${what}</li>` : '';
+  return `<p>Here's the table menu, built from your Restaurant menu board:</p><ul>
+    ${n('n38')?.role === 'layout' ? line('n38', 'Layout', 'one big black-and-white photo, small type, lots of air') : ''}
+    ${line('n01', 'Mood', 'a white page, quiet like a set table')}
+    ${line('n36', 'Colour', 'tomato, only for adding a dish and sending the order')}
+    ${line('n33t', 'Texture', 'a scalloped edge between sections')}</ul>
+    <p>Want a dinner version with the wine list?</p>`;
+}
+function msgHtml(m, inSheet) {
+  if (m.who === 'user') return `<div class="msg-user">${esc(m.text).replace(/^@OuterMind/, '<span class="mention">@OuterMind</span>')}</div>`;
+  if (m.typing) return `<div class="msg-ai"><div class="typing" aria-label="Thinking"><i></i><i></i><i></i></div></div>`;
+  let w = '';
+  if (m.widget && inSheet) w = `<div class="mini-widget"><span class="app-icon"></span>OuterMind · Restaurant menu board</div>`;
+  else if (m.widget === 'board') w = S.mode === 'pip' ? `<div class="pip-ghost">The board is pinned to the top of the chat.</div>` : boardWidget();
+  if (m.image) return `<div class="msg-ai" id="menu-reply"><div class="gen-label">Image created</div><div class="gen">${phoneHtml()}</div><div class="follow">${m.html}</div></div>`;
+  return `<div class="msg-ai"${m.widget === 'board' ? ' id="board-msg"' : ''}>${m.widget ? `<div class="app-label"><span class="app-icon"></span>OuterMind</div>${w}` : ''}<div class="${m.widget ? 'follow' : ''}">${m.html || ''}</div></div>`;
+}
+function renderThread() {
+  $('#col').innerHTML = S.thread.map(m => msgHtml(m)).join('');
+  $('#empty').style.display = S.thread.length ? 'none' : '';
+  const t = $('#thread'), asks = $('#col').querySelectorAll('.msg-user'), lastAsk = asks[asks.length - 1];
+  const target = S.scrollTo === 'board' ? $('#board-msg') : S.scrollTo ? $(S.scrollTo) : lastAsk;
+  t.scrollTop = target ? target.offsetTop - 16 : 0;
+}
+function renderSheet() {
+  document.body.classList.toggle('sheet-on', S.sheet && S.mode === 'fullscreen');
+  if (!S.sheet) return;
+  const b = $('#sheet-body'); b.innerHTML = S.thread.map(m => msgHtml(m, true)).join(''); b.scrollTop = b.scrollHeight;
+}
+$('#snippet').addEventListener('click', () => { S.sheet = true; S.snippet = ''; render(); requestAnimationFrame(fit); });
+$('#sheet-close').addEventListener('click', () => { S.sheet = false; render(); requestAnimationFrame(fit); });
+
+/* ── Sidebar, Settings › Plugins, OuterMind sign-in ─────────────────────── */
+function renderSide() {
+  const chats = (S.thread.length ? ['Restaurant menu'] : []).concat(['Opening night poster', 'Wine list copy', 'Supplier emails']);
+  $('#side-chats').innerHTML = chats.map((c, i) => `<button type="button" class="side-item"${i === 0 && S.thread.length ? ' aria-current="true"' : ''}>${esc(c)}</button>`).join('');
+  $('#menu').classList.toggle('is-on', S.menu);
+}
+const TABS = ['General', 'Notifications', 'Personalization', 'Plugins', 'Data controls', 'Security', 'Account'];
+function renderSettings() {
+  $('#scrim').classList.toggle('is-on', S.dialog);
+  $('#oauth').classList.toggle('is-on', S.auth);
+  if (!S.dialog) return;
+  let pane;
+  if (S.tab !== 'plugins') pane = `<h2>General</h2><div class="set-row"><span>Theme</span><span>System</span></div><div class="set-row"><span>Language</span><span>Auto-detect</span></div><div class="set-row"><span>Spoken language</span><span>Auto-detect</span></div>`;
+  else if (S.pview === 'list') pane = `<h2>Plugins</h2><input class="search" placeholder="Search plugins" aria-label="Search plugins">
+      <button type="button" class="plug" id="plugin-om"><span class="app-icon md"></span><span><strong>OuterMind</strong><small>Boards and references for design work</small></span>${S.installed ? '<em>Installed</em>' : ''}</button>
+      ${'<div class="plug filler"><span class="ph-icon" style="width:40px;height:40px;border-radius:10px"></span><span><strong></strong><small></small></span></div>'.repeat(4)}`;
+  else pane = `<button type="button" class="back-link" id="plugins-back">‹ Plugins</button>
+      <div class="detail"><div class="detail-head"><span class="app-icon xl"></span><div><h3>OuterMind</h3><small>Design · Boards and references</small></div>
+        ${!S.installed ? '<button type="button" class="btn btn-solid" id="install">Install plugin</button>' : !S.connected ? '<button type="button" class="btn btn-solid" id="connect">Connect</button>' : '<span class="connected"><svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 10.5 3 3 7-7"/></svg>Connected</span>'}</div>
+        <p>See your boards in a chat, change what you take from each reference, and get designs from ChatGPT that follow the board.</p>
+        <div class="shots"><i style="background-image:url('${IMG('36')}')"></i><i style="background-image:url('${IMG('38')}')"></i><i style="background-image:url('${IMG('01')}')"></i></div>
+        ${S.connected ? '<div class="set-row" style="margin-top:16px"><span>Actions</span><span>Always ask ▾</span></div>' : ''}</div>`;
+  $('#settings').innerHTML = `<nav><button type="button" class="icon-btn" id="settings-close" aria-label="Close settings">${X_ICON}</button>${TABS.map(t => `<button type="button" class="tab"${t === 'Plugins' ? ' id="nav-plugins"' : ''} aria-current="${(S.tab === 'plugins') === (t === 'Plugins') && (t === 'Plugins' || t === 'General')}">${t}</button>`).join('')}</nav><section>${pane}</section>`;
+}
+$('#profile').addEventListener('click', () => { S.menu = !S.menu; render(); });
+$('#menu-settings').addEventListener('click', () => { S.menu = false; S.dialog = true; S.tab = 'general'; render(); });
+$('#scrim').addEventListener('click', e => {
+  if (e.target.closest('#nav-plugins')) { S.tab = 'plugins'; S.pview = 'list'; }
+  else if (e.target.closest('.tab')) { S.tab = 'general'; }
+  else if (e.target.closest('#plugin-om')) { S.pview = 'detail'; }
+  else if (e.target.closest('#plugins-back')) { S.pview = 'list'; }
+  else if (e.target.closest('#install')) { S.installed = true; toast('OuterMind installed'); }
+  else if (e.target.closest('#connect')) { S.auth = true; }
+  else if (e.target.closest('#settings-close') || e.target === $('#scrim')) { S.dialog = false; }
+  else return;
+  render();
+});
+$('#allow').addEventListener('click', () => { S.auth = false; S.connected = true; render(); toast('OuterMind connected'); });
+$('#deny').addEventListener('click', () => { S.auth = false; render(); });
+
+/* ── Composer and replies ───────────────────────────────────────────────── */
+$('#input').addEventListener('input', () => { S.draft = $('#input').value; $('#send').disabled = !S.draft.trim(); });
+$('#composer').addEventListener('submit', e => { e.preventDefault(); const v = $('#input').value.trim(); if (v && !S.busy) send(v); });
+function addRefNode(ref, role, label) {
+  const id = 'n' + ref + role[0];
+  if (node(id)) return id;
+  S.nodes.push({ id, ref, role, x: 0, y: 330, isNew: true });
+  S.links.push({ id: 'l' + id, from: id, to: 'brief', label });
+  logChange(id, 'Added', `Added ${ROLES[role].toLowerCase()} from ${short(REFS[ref].title)}`);
+  return id;
+}
+function reply(text) {
+  const t = text.toLowerCase();
+  if (/board|pull up/.test(t) && !S.thread.some(m => m.widget === 'board')) return { widget: 'board', html: `<p>You're taking colours from Soft Services, the mood of the place cards, and the whole Flore Flore screenshot. Want to change what you take from any of them before we design the menu?</p>` };
+  if (/divider|border|section/.test(t)) { addRefNode('33', 'texture', 'gives texture'); return { html: `<p>I added the printer's borders from your library as a texture card. Their scalloped edge would make a quiet divider between Breakfast, Lunch and Drinks.</p>` }; }
+  if (/menu|screen|mobile|design|\bui\b/.test(t)) return { image: 'menu', html: menuReply() };
+  S.nodes.push({ id: 'note' + S.nodes.length, type: 'text', small: true, text, x: 330, y: -70, isNew: true });
+  return { html: `<p>I put that on the board as a note above the brief.</p>` };
+}
+function send(text, quick = false) {
+  S.thread.push({ who: 'user', text });
+  S.draft = ''; S.scrollTo = null; S.snippet = '';
+  const finish = () => {
+    const r = reply(text);
+    S.thread = S.thread.filter(m => !m.typing);
+    S.thread.push({ who: 'ai', ...r });
+    S.busy = false;
+    if (S.mode === 'fullscreen' && !S.sheet) S.snippet = strip(r.html);
+    if (quick) return;
+    render();
+    if (S.mode !== 'inline') requestAnimationFrame(fit);
+  };
+  if (quick) return finish();
+  if (S.mode === 'fullscreen' && !S.sheet) S.busy = true; else S.thread.push({ who: 'ai', typing: true });
+  render();
+  setTimeout(finish, 1000);
+}
+/* ── Display modes ──────────────────────────────────────────────────────── */
+function setMode(m, quick = false) {
+  if (S.mode === 'pip' && m === 'inline') { S.ended = true; S.scrollTo = 'board'; }
+  if (m === 'fullscreen' && S.mode !== 'fullscreen') S.om = 'canvas';
+  S.mode = m; closePicker(); S.snippet = '';
+  if (m !== 'fullscreen') S.sheet = false;
+  if (m === 'pip') S.sel = null;
+  if (quick) return;
+  mountCanvas(); render();
+  if (m !== 'inline') requestAnimationFrame(fit);
+}
+function mountCanvas() {
+  if (S.mode === 'fullscreen') { if (S.om === 'canvas') $('#om-stage').appendChild(canvas); else canvas.remove(); }
+  else if (S.mode === 'pip') $('#pip-body').appendChild(canvas);
+  else canvas.remove();
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open-node]');
+  if (o) { setMode('fullscreen'); S.sel = o.dataset.openNode; render(); return; }
+  const m = e.target.closest('[data-go-mode]');
+  if (m) setMode(m.dataset.goMode);
+  if (e.target.closest('#pip-close')) setMode('inline');
+  const t = e.target.closest('[data-om]'); if (t) setOm(t.dataset.om);
+  if (e.target.closest('#om-boards')) setOm('boards');
+  const bd = e.target.closest('[data-board]');
+  if (bd) { if (bd.dataset.board === 'menu') setOm('overview'); else toast('Only the Restaurant menu board is in this prototype'); }
+  if (S.menu && !e.target.closest('#menu, #profile')) { S.menu = false; render(); }
+});
+addEventListener('resize', () => { if (S.mode !== 'inline') fit(); });
+
+function render() {
+  document.body.dataset.mode = S.mode;
+  renderSide(); renderSettings(); renderOm(); renderCanvas(); renderThread(); renderSheet();
+  if ($('#input').value !== S.draft) $('#input').value = S.draft;
+  $('#send').disabled = !S.draft.trim() || S.busy;
+  $('#composer').classList.toggle('is-busy', S.busy);
+  $('#input').placeholder = S.busy ? 'Working on it…' : 'Ask anything';
+  $('#snippet-text').textContent = S.snippet;
+  $('#snippet').classList.toggle('is-on', !!S.snippet && S.mode === 'fullscreen');
+  progress();
+}
+
+/* ── The journey ────────────────────────────────────────────────────────── */
+const PROMPTS = {
+  ask: '@OuterMind pull up my Restaurant menu board. I\'m designing the menu guests open at the table.',
+  warm: 'Find something for the section dividers',
+  screen: 'Design the mobile menu'
+};
+/* No guide on screen: each step puts a soft ring on what to click next, fills the message box
+   when it's time to send, and moves on by itself once the step is done.
+   For a demo, Shift+→ does the current step for you and Shift+← goes back one. */
+const STEPS = [
+  { t: 'Open Settings › Plugins', cue: s => s.dialog ? '#nav-plugins' : s.menu ? '#menu-settings' : '#profile', done: s => s.dialog && s.tab === 'plugins',
+    act: () => { S.menu = false; S.dialog = true; S.tab = 'plugins'; S.pview = 'list'; } },
+  { t: 'Install OuterMind', cue: s => s.pview === 'list' ? '#plugin-om' : '#install', done: s => s.installed, act: () => { S.pview = 'detail'; S.installed = true; } },
+  { t: 'Connect your OuterMind account', cue: s => s.auth ? '#allow' : '#connect', done: s => s.connected, act: () => { S.auth = false; S.connected = true; } },
+  { t: 'Ask for your board', enter: () => { S.dialog = false; S.auth = false; if (!S.thread.length) S.draft = PROMPTS.ask; },
+    cue: '#send', done: s => s.thread.some(m => m.widget === 'board'), act: q => send(PROMPTS.ask, q) },
+  { t: 'Open the board', cue: '#open-canvas', done: s => s.mode !== 'inline', act: q => setMode('fullscreen', q) },
+  { t: 'Take only the layout from Flore Flore', cue: s => s.sel === 'n38' ? '.ctx [data-role="layout"]' : '.node[data-id="n38"]', done: () => node('n38')?.role !== 'whole',
+    act: q => { S.om = 'canvas'; S.sel = 'n38'; if (q) { node('n38').role = 'layout'; logChange('n38role', 'Changed', 'Flore Flore now gives layout'); } else setRole('n38', 'layout'); } },
+  { t: 'Say what the link means', enter: () => { S.sel = null; }, cue: '.elabel[data-link="l4"]', done: s => s.links.find(l => l.id === 'l4')?.label !== 'black-and-white photos',
+    act: q => { closePicker(); if (q) { S.links.find(l => l.id === 'l4').label = 'gives layout'; logChange('l4', 'Labelled', 'Flore Flore → brief: “gives layout”'); } else setLabel('l4', 'gives layout'); } },
+  { t: 'Switch to the Overview', cue: '#tab-overview', done: s => s.om === 'overview', act: q => { if (q) S.om = 'overview'; else setOm('overview'); } },
+  { t: 'Ask ChatGPT while the board is open', enter: () => { if (!node('n33t')) S.draft = PROMPTS.warm; }, cue: s => s.snippet ? '#snippet' : '#send', done: s => !!node('n33t') && !s.busy && s.sheet,
+    act: q => { if (!node('n33t')) send(PROMPTS.warm, true); S.snippet = ''; S.sheet = true; if (!q) { render(); requestAnimationFrame(fit); } } },
+  { t: 'Back to the canvas, then pop it out', cue: s => s.om !== 'canvas' ? '#tab-canvas' : '#pop-out', done: s => s.mode === 'pip', act: q => { S.om = 'canvas'; setMode('pip', q); } },
+  { t: 'Get a design that follows the board', enter: () => { if (!S.thread.some(m => m.image)) S.draft = PROMPTS.screen; },
+    cue: '#send', done: s => s.thread.some(m => m.image), act: q => send(PROMPTS.screen, q) },
+  { t: 'Close the pinned board', enter: () => { S.scrollTo = '#menu-reply'; }, cue: '#pip-close', done: s => s.ended, act: q => setMode('inline', q) },
+  { t: 'It\'s all saved in OuterMind', cue: '#open-om', done: () => false }
+];
+let cur = 0, advancing = false;
+function cueNow() {
+  document.querySelectorAll('.is-cue').forEach(el => el.classList.remove('is-cue'));
+  const s = STEPS[cur]; if (!s?.cue) return;
+  const sel = typeof s.cue === 'function' ? s.cue(S) : s.cue;
+  document.querySelector(sel)?.classList.add('is-cue');
+}
+function progress() {
+  cueNow();
+  const s = STEPS[cur];
+  if (!advancing && s?.done(S)) { advancing = true; setTimeout(() => { advancing = false; enterStep(cur + 1); }, 700); }
+}
+function enterStep(i) {
+  cur = Math.max(0, Math.min(i, STEPS.length - 1));
+  STEPS[cur].enter?.();
+  render();
+}
+function goTo(i) {
+  // Replay the journey quietly up to step i, so any step can be opened directly.
+  i = Math.max(0, Math.min(i, STEPS.length - 1));
+  S = fresh(); advancing = true;
+  for (let k = 0; k < i; k++) { STEPS[k].enter?.(); STEPS[k].act?.(true); }
+  S.draft = ''; S.highlight = []; S.busy = false; S.nodes.forEach(n => delete n.isNew);
+  advancing = false;
+  mountCanvas();
+  enterStep(i);
+  if (S.mode !== 'inline') requestAnimationFrame(fit);
+}
+function next() {
+  if (cur === STEPS.length - 1) return goTo(0);
+  const s = STEPS[cur];
+  if (s.done(S)) return enterStep(cur + 1);
+  const isSend = s.cue === '#send';
+  advancing = true; s.act?.(false);
+  if (!isSend) render();
+  setTimeout(() => { advancing = false; enterStep(cur + 1); }, isSend ? 1350 : 450);
+}
+document.addEventListener('keydown', e => {
+  if (!e.shiftKey || e.target.closest('input')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
+});
+
+goTo(0);
+</script>
+</body>
+</html>
