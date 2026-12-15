@@ -1,7 +1,7 @@
 'use strict';
 
 const designReferenceKinds = new Set(['palette', 'color', 'colour', 'type', 'typography', 'motion', 'image', 'layout', 'interface', 'texture', 'pattern', 'illustration']);
-const starterModuleIds = ['flows','references','research','skills'];
+const starterModuleIds = ['references','flows','research','skills'];
 
 function moduleForReference(ref) {
   const kind = (ref.kind || '').toLowerCase();
