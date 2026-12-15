@@ -65,7 +65,6 @@
   // Interface flows: live sites saved as screens. Credit is the site itself.
   mine.push(
     { id: 'ref-36', title: 'Soft Services', kind: 'Flow', source: 'softservices.com', year: '', photo: 'library-assets/refs/36.jpg', detailPhoto: 'library-assets/refs/36-full.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true },
-    { id: 'ref-37', title: 'Flamingo Estate', kind: 'Flow', source: 'flamingoestate.com', year: '', photo: 'library-assets/refs/37.jpg', detailPhoto: 'library-assets/refs/37-full.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true },
     { id: 'ref-38', title: 'Flore Flore', kind: 'Flow', source: 'flore-flore.com', year: '', photo: 'library-assets/refs/38.jpg', detailPhoto: 'library-assets/refs/38-full.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true }
   );
 

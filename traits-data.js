@@ -39,7 +39,6 @@ const starterTraits = {
   'ref-32': { Colour: [['denim blue', '#2f3f63'], ['warm tan', '#b9825f'], ['black', '#141414']], Mood: ['tense', 'intimate'], Composition: ['tight crop', 'hands in focus'], Light: ['flash'], Texture: ['film'], Subject: ['hands', 'cigarette'] },
   'ref-33': { Colour: [['black', '#151515'], ['paper white', '#f2efe8']], Mood: ['orderly', 'decorative'], Composition: ['2-column grid', 'repeated frames'], Light: ['flat'], Texture: ['letterpress'], Subject: ['type specimen', 'borders'] },
   'ref-36': { Colour: [['oxblood', '#a3200f'], ['cream', '#f7f6f1'], ['chocolate', '#4a2a1d'], ['sage', '#a9cfc6']], Mood: ['playful', 'cosy', 'editorial'], Composition: ['sidebar and hero', 'rounded photo frame', 'script wordmark over image'], Light: ['warm studio'], Texture: ['soft plastic', 'faux fur'], Subject: ['homepage', 'skincare shelf'] },
-  'ref-37': { Colour: [['black', '#0a0a0a'], ['marigold', '#fbc95d'], ['cream', '#fbfaf5'], ['studio grey', '#dcdfe3']], Mood: ['celebratory', 'loud', 'warm'], Composition: ['split banner', 'oversized numerals', 'logo centred in nav'], Light: ['flat studio'], Texture: ['glass bottle'], Subject: ['homepage', 'daily promotion'] },
   'ref-38': { Colour: [['black', '#111111'], ['cream', '#fff9e6'], ['mulberry', '#7a3a46'], ['smoke grey', '#f4f4f4']], Mood: ['quiet', 'literary', 'intimate'], Composition: ['full-bleed photograph', 'logo centred in nav', 'caption bottom left'], Light: ['soft daylight'], Texture: ['film grain', 'velvet'], Subject: ['homepage', 'holiday collection'] }
 };
 
