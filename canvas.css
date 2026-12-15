@@ -267,5 +267,5 @@ body.standalone #om-workspace .role-trace { position: relative; overflow: hidden
 body.standalone #om-workspace .role-trace-lines { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .role-trace-lines rect { fill: rgba(255,255,255,.55); stroke: #1b1a20; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .role-trace-lines .x { stroke: #1b1a20; stroke-opacity: .18; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.role-trace-lines .g { stroke: #e0457b; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.role-trace-lines .g { stroke: #1b1a20; stroke-opacity: .4; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .role-trace-lines .m { stroke: #1b1a20; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
