@@ -260,3 +260,12 @@ body.standalone #om-workspace .cvs-label-picker ul { list-style: none; margin: 0
 body.standalone #om-workspace .cvs-label-picker li { padding: 7px 10px; border-radius: 6px; font-size: 13.5px; color: var(--ed-ink, #1b1a20); cursor: pointer; }
 body.standalone #om-workspace .cvs-label-picker li[aria-selected="true"], body.standalone #om-workspace .cvs-label-picker li:hover { background: var(--ed-matte, #f1eff4); }
 body.standalone #om-workspace .cvs-label-picker li.is-typed { color: var(--ed-muted, #6f6a78); }
+
+/* Layout role card: the image faded back with a wireframe of its structure over it */
+body.standalone #om-workspace .role-trace { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: #f4f2f6; }
+.role-trace-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .16; filter: grayscale(1); }
+body.standalone #om-workspace .role-trace-lines { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.role-trace-lines rect { fill: rgba(255,255,255,.55); stroke: #1b1a20; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.role-trace-lines .x { stroke: #1b1a20; stroke-opacity: .18; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.role-trace-lines .g { stroke: #e0457b; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.role-trace-lines .m { stroke: #1b1a20; stroke-width: 1.4; vector-effect: non-scaling-stroke; }

@@ -500,8 +500,114 @@ function roleCardHtml(node) {
     return `${roleTag(role)}<div class="cvs-art"><span class="sample-art is-board" style="${regionArt(ref, crop)}"></span></div>
       <div class="cvs-caption"><strong>${escape(roleWords(ref, 'Texture') || 'Texture')}</strong>${credit}</div>`;
   }
-  const words = roleWords(ref, role === 'layout' ? 'Composition' : 'Mood');
+  if (role === 'layout') {
+    // The image faded back with its structure drawn over it as a wireframe.
+    const trace = roleTrace(ref);
+    return `${roleTag(role)}<div class="cvs-art role-trace">${roleImageSrc(ref) ? `<span class="role-trace-img" style="background-image:url('${escape(roleImageSrc(ref))}')"></span>` : organizeArt(ref)}${trace}</div>
+      <div class="cvs-caption"><strong>${escape(roleWords(ref, 'Composition') || 'Layout')}</strong>${credit}</div>`;
+  }
+  const words = roleWords(ref, 'Mood');
   return `${roleTag(role)}<div class="cvs-art">${organizeArt(ref)}</div><div class="cvs-caption"><strong>${escape(words || ROLES[role])}</strong>${credit}</div>`;
+}
+
+// Layout traces: a wireframe of the image. Content blocks are found against the
+// background colour and drawn as boxes; edges that several blocks share become guides.
+// Photos with no plain background fall back to the strongest horizontal/vertical lines.
+const traceCache = new Map();
+function roleImageSrc(ref) {
+  if (ref?.photo) return ref.photo;
+  const preview = typeof referencePreview === 'function' ? referencePreview(ref) : null;
+  return preview && preview[3] !== 'video' ? 'library-assets/' + preview[0] : '';
+}
+function roleTrace(ref) {
+  const src = roleImageSrc(ref);
+  if (!src) return '';
+  if (traceCache.has(ref.id)) return traceCache.get(ref.id) || '';
+  traceCache.set(ref.id, '');
+  (async () => {
+    try {
+      const img = await loadPixels(ref.photo ? pixelSrc(ref) : src);
+      traceCache.set(ref.id, layoutWireframe(img));
+      if (cvs?.root?.isConnected) cvsRenderAll();
+    } catch { /* image can't be read; the card shows the faded image alone */ }
+  })();
+  return '';
+}
+
+function layoutWireframe(img) {
+  const W = 160, H = Math.max(40, Math.round(W * img.naturalHeight / img.naturalWidth));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, W, H);
+  const d = ctx.getImageData(0, 0, W, H).data;
+  // Background: median colour of the border pixels.
+  const border = [];
+  for (let x = 0; x < W; x++) border.push(x, (H - 1) * W + x);
+  for (let y = 0; y < H; y++) border.push(y * W, y * W + W - 1);
+  const med = ch => { const v = border.map(i => d[i * 4 + ch]).sort((a, b) => a - b); return v[v.length >> 1]; };
+  const bg = [med(0), med(1), med(2)];
+  const ink = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    const dr = d[i * 4] - bg[0], dg = d[i * 4 + 1] - bg[1], db = d[i * 4 + 2] - bg[2];
+    ink[i] = dr * dr + dg * dg + db * db > 30 * 30 ? 1 : 0;
+  }
+  // Join the parts of one block (lines of text, details) with a small dilation.
+  const R = 2, fat = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ink[y * W + x])
+    for (let yy = Math.max(0, y - R); yy <= Math.min(H - 1, y + R); yy++)
+      for (let xx = Math.max(0, x - R); xx <= Math.min(W - 1, x + R); xx++) fat[yy * W + xx] = 1;
+  // Connected blocks → bounding boxes.
+  const seen = new Uint8Array(W * H), boxes = [], stack = [];
+  for (let i = 0; i < W * H; i++) {
+    if (!fat[i] || seen[i]) continue;
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, n = 0; stack.push(i); seen[i] = 1;
+    while (stack.length) {
+      const k = stack.pop(), x = k % W, y = (k / W) | 0; n++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const j of [k - 1, k + 1, k - W, k + W]) {
+        if (j < 0 || j >= W * H || seen[j] || !fat[j]) continue;
+        if ((j === k - 1 && x === 0) || (j === k + 1 && x === W - 1)) continue;
+        seen[j] = 1; stack.push(j);
+      }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (bw * bh > W * H * .004 && bw > 3 && bh > 3) boxes.push({ x: x0, y: y0, w: bw, h: bh });
+  }
+  const big = boxes.filter(b => b.w * b.h > W * H * .7);
+  const svg = inner => `<svg class="role-trace-lines" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
+  const line = (x1, y1, x2, y2, cls) => `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  if (boxes.length && !big.length) {
+    const kept = boxes.sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 24);
+    // Guides: block edges that several blocks line up on.
+    const need = kept.length >= 6 ? 3 : 2;
+    const guides = (vals, len, vertical) => {
+      const out = [];
+      vals.sort((a, b) => a - b).forEach(v => {
+        const group = vals.filter(u => Math.abs(u - v) <= 2.5);
+        if (group.length >= need && !out.some(o => Math.abs(o - v) <= 5)) out.push(v);
+      });
+      return out.slice(0, 8).map(v => vertical ? line(v, 0, v, len, 'g') : line(0, v, len, v, 'g')).join('');
+    };
+    const xs = kept.flatMap(b => [b.x, b.x + b.w]);
+    const ys = kept.flatMap(b => [b.y, b.y + b.h]);
+    return svg(guides(xs, H, true) + guides(ys, W, false) +
+      kept.map(b => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>` + line(b.x, b.y, b.x + b.w, b.y + b.h, 'x') + line(b.x + b.w, b.y, b.x, b.y + b.h, 'x')).join(''));
+  }
+  // No plain background: draw only the clearly strongest straight lines.
+  const L = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
+  const col = new Float32Array(W), row = new Float32Array(H);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const k = y * W + x;
+    col[x] += Math.abs(L[k + 1] - L[k - 1]); row[y] += Math.abs(L[k + W] - L[k - W]);
+  }
+  const peaks = (arr, n, len) => {
+    const mean = arr.reduce((a, b) => a + b, 0) / len;
+    const out = [], idx = [...arr.keys()].filter(i => i > 3 && i < len - 4 && arr[i] > mean * 1.8).sort((a, b) => arr[b] - arr[a]);
+    for (const i of idx) { if (out.length >= n) break; if (!out.some(o => Math.abs(o - i) < len * .1)) out.push(i); }
+    return out;
+  };
+  return svg(peaks(col, 3, W).map(x => line(x, 0, x, H, 'm')).join('') + peaks(row, 3, H).map(y => line(0, y, W, y, 'm')).join(''));
 }
 
 function roleContextHtml(node) {
