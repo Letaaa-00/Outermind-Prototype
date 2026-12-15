@@ -477,7 +477,7 @@ body.standalone #om-workspace .organize-art.preview-writing {
   border: 1px solid var(--ed-line); border-radius: 8px;
 }
 body.standalone #om-workspace .preview-writing p {
-  margin: 0; font-size: 17px; line-height: 1.45; font-weight: 350; letter-spacing: -.012em; color: var(--ed-ink);
+  margin: 0; font-size: 13.5px; line-height: 1.5; font-weight: 400; letter-spacing: 0; color: var(--ed-ink);
   text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden;
 }
 body.standalone #om-workspace .preview-writing p::before { content: "\201C"; margin-right: 1px; color: var(--ed-muted); }
@@ -904,3 +904,21 @@ body.standalone #om-workspace .project-card.is-new small { color: var(--ed-muted
 body.standalone #om-workspace .project-cover.is-new { grid-template-rows: 1fr; place-items: center; color: var(--ed-muted); }
 body.standalone #om-workspace .project-cover.is-new svg { width: 20px; height: 20px; stroke-width: .45; }
 body.standalone #om-workspace .project-card.is-new:hover .project-cover.is-new { border-color: var(--ed-ink); color: var(--ed-ink); }
+
+/* A board's page already has Send to agent in its header, so the canvas toolbar doesn't repeat it. */
+body.standalone #om-workspace.project-canvas .cvs-toolbar [data-cvs="agent"] { display: none; }
+
+/* Type ramp fixes: current nav item stays 400, shelf counts track like the sidebar counts. */
+body.standalone #om-workspace .workspace-nav-group button[aria-current="page"],
+body.standalone #om-workspace .workspace-nav-group button[aria-current="true"],
+body.standalone #om-workspace .workspace-nav-group .sidebar-label { font-weight: 400; }
+body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header h2 small { letter-spacing: 0; line-height: normal; }
+
+/* The agent brief panel: a quiet file viewer with Copy and .md in its header. */
+body.standalone #om-workspace .style-md { background: var(--ed-matte, #f7f6fa); }
+body.standalone #om-workspace .style-md-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 16px; background: #fff; }
+body.standalone #om-workspace .style-md-head .row { display: flex; gap: 6px; }
+body.standalone #om-workspace .style-md-head button { height: 26px; padding: 0 10px; font-size: 12px; }
+body.standalone #om-workspace .style-md pre { background: transparent; }
+.md-h { color: var(--ed-ink); font-weight: 500; }
+.md-li, .md-rule { color: var(--ed-muted); }

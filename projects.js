@@ -116,9 +116,25 @@ function foldBoardsIntoProjects() {
 }
 
 // The worked example from the welcome animation: a flower market landing page, sent to Codex, ready for review.
+/** The built-in Flower market example is removed once the workspace has a board of its own. */
+function retireExampleBoard() {
+  if (db.omExampleRetired) return;
+  const sample = (db.omProjects || []).find(x => x.id === 'proj-flower-market');
+  if (!sample) { db.omExampleRetired = true; return save(); }
+  if ((db.omProjects || []).length < 2) return;   // never leave the workspace with no boards
+  db.omProjects = db.omProjects.filter(x => x !== sample);
+  const { [sample.boardKey]: _gone, ...canvases } = db.canvases || {};
+  db.canvases = canvases;
+  db.maintainedProjects = (db.maintainedProjects || []).filter(m => m.id !== sample.maintainId);
+  if (projectOpenId === sample.id) projectOpenId = '';
+  db.omExampleRetired = true;
+  save();
+}
+
 function seedExampleProject() {
   if (db.omProjectsSeeded) return;
   db.omProjectsSeeded = true;
+  return save();   // the Flower market example is retired: new workspaces start with just their own boards
   const key = 'board:flower-market';
   const has = id => db.refs.some(r => r.id === id);
   if (!has('ref-26')) { save(); return; }
@@ -203,15 +219,15 @@ function projectPage(p) {
   canvasBoardKey = p.boardKey;
   const style = projectStyle(p);
   const status = projectStatus(p);
+  const record = maintainRecord(p);
   const closed = status === 'Closed';
   const tabs = ['Overview', 'Canvas'].map(t => `<button type="button" data-proj="tab" data-value="${t}" aria-pressed="${projectTab === t}">${t}</button>`).join('');
   const head = `<div class="detail-bar"><button type="button" class="back-link" data-proj="back"><svg class="back-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H1.5M4.2 1.3 1.5 4l2.7 2.7"/></svg><span>Boards</span></button>
-      <span class="row">${closed ? (MAINTAIN_VISIBLE ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : '') : `<button type="button" data-proj="close">Close board</button><button type="button" class="primary send-with-arrow" data-proj="send">Send to agent<svg class="send-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5M6.8 1.3 9.5 4 6.8 6.7"/></svg></button>`}</span></div>
+      <span class="row">${closed ? (MAINTAIN_VISIBLE ? `<button type="button" data-proj="maintain">Open in Maintain</button>` : '') : `${record && maintain.activeTicket(record) ? '<button type="button" data-proj="close">Close board</button>' : ''}<button type="button" class="primary send-with-arrow" data-proj="send">Send to agent<svg class="send-arrow" width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4h8.5M6.8 1.3 9.5 4 6.8 6.7"/></svg></button>`}</span></div>
     <div class="project-head"><label class="visually-hidden" for="project-name">Board name</label><input id="project-name" class="style-title" data-proj-field="title" value="${escape(p.title)}">
       <div class="project-tabs" role="group" aria-label="View">${tabs}</div></div>`;
   if (projectTab === 'Canvas') return head + cvsBoard();
   const { notes } = projectContents(p);
-  const record = maintainRecord(p);
   const boardNodes = visibleCanvasNodes(cvsUpgrade(projectBoard(p) || { nodes: [], links: [] })).filter(n => n.refId);
   const summary = roleSummaryLine(boardNodes);
   const cards = boardNodes.map(n => {
@@ -238,9 +254,19 @@ function projectPage(p) {
           : '<p class="muted">Open the canvas and drag in a layout from one reference, colours from another.</p>'}</section>
       ${notes.length ? `<section class="detail-section"><h2>Notes on the canvas</h2>${notes.map(n => `<p>${escape(n.note)}</p>`).join('')}</section>` : ''}
     </div>
-    <div class="style-md"><div class="style-md-head"><span>What your agent gets</span></div><pre>${escape(projectHandoff(p))}</pre></div></div>`;
+    <div class="style-md"><div class="style-md-head"><span>What your agent gets</span><span class="row"><button type="button" data-proj="copy-md">Copy</button><button type="button" data-proj="download-md">.md</button></span></div><pre>${mdHtml(projectHandoff(p))}</pre></div></div>`;
 }
 
+/** Markdown for the panel, with headings and list marks picked out so it scans like a file. */
+function mdHtml(text) {
+  return text.split('\n').map(line => {
+    const e = escape(line);
+    if (/^#{1,6} /.test(line)) return `<span class="md-h">${e}</span>`;
+    if (/^- /.test(line)) return `<span class="md-li">-</span>${e.slice(1)}`;
+    if (/^---$/.test(line)) return `<span class="md-rule">${e}</span>`;
+    return e;
+  }).join('\n');
+}
 let projectTagAdding = '';
 /** Keep and Avoid as the same tags the reference page uses: a word, an × to take it out, a + to add one. */
 function projectTags(field, words) {
@@ -388,6 +414,14 @@ document.addEventListener('click', event => {
   if (action === 'tab') { projectTab = el.dataset.value; cvs = null; return render(); }
   if (action === 'send' && p) return sendProject(p);
   if (action === 'close' && p) return closeProject(p);
+  if (action === 'copy-md' && p) return copy(projectHandoff(p));
+  if (action === 'download-md' && p) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([projectHandoff(p)], { type: 'text/markdown' }));
+    a.download = slugify(p.title) + '.md'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
   if (action === 'maintain' && p) { maintain.open(p.maintainId); return go('Maintain'); }
 });
 
@@ -410,7 +444,7 @@ document.addEventListener('change', event => {
   }
   save();
   if (!['brief', 'rules', 'keep', 'avoid'].includes(field)) render();
-  else { const pre = document.querySelector('.project-overview .style-md pre'); if (pre) pre.textContent = projectHandoff(p); }
+  else { const pre = document.querySelector('.project-overview .style-md pre'); if (pre) pre.innerHTML = mdHtml(projectHandoff(p)); }
 });
 
 window.addEventListener('outermind:rendered', () => {
@@ -421,6 +455,7 @@ window.addEventListener('outermind:rendered', () => {
 
 foldBoardsIntoProjects();
 seedExampleProject();
+retireExampleBoard();
 
 document.addEventListener('click', event => {
   if (!event.target.closest('[data-ref-project]')) return;
