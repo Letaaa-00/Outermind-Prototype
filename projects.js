@@ -228,8 +228,8 @@ function projectPage(p) {
         <div><dt>Brief</dt><dd><textarea class="detail-note" data-proj-field="brief" rows="2" placeholder="What are you making?" aria-label="Brief">${escape(p.brief)}</textarea></dd></div>
         <div><dt>Rules</dt><dd><textarea class="detail-note" data-proj-field="rules" rows="2" placeholder="One per line, e.g. No stock photos" aria-label="Rules, one per line">${escape(p.rules.join('\n'))}</textarea></dd></div>
         <div><dt>Palette</dt><dd>${sum.palette.length ? swatchRow(sum.palette, true) : '<span class="muted">Comes from the colours of the references on the canvas.</span>'}</dd></div>
-        <div><dt>Keep</dt><dd><textarea class="detail-note" data-proj-field="keep" rows="3" aria-label="Keep, one per line" placeholder="Comes from the references on the canvas">${escape(sum.keep.join('\n'))}</textarea></dd></div>
-        <div><dt>Avoid</dt><dd><textarea class="detail-note" data-proj-field="avoid" rows="3" aria-label="Avoid, one per line" placeholder="Crossed-out traits land here">${escape(sum.avoid.join('\n'))}</textarea></dd></div>
+        <div><dt>Keep</dt><dd>${projectTags('keep', sum.keep)}</dd></div>
+        <div><dt>Avoid</dt><dd>${projectTags('avoid', sum.avoid)}</dd></div>
         <div><dt>Agent access</dt><dd>${escape(access)}</dd></div>
       </dl>
       <section class="detail-section"><header class="organize-heading-row"><h2>On the canvas</h2><button type="button" data-proj="tab" data-value="Canvas">Open canvas</button></header>
@@ -240,6 +240,44 @@ function projectPage(p) {
     </div>
     <div class="style-md"><div class="style-md-head"><span>What your agent gets</span></div><pre>${escape(projectHandoff(p))}</pre></div></div>`;
 }
+
+let projectTagAdding = '';
+/** Keep and Avoid as the same tags the reference page uses: a word, an × to take it out, a + to add one. */
+function projectTags(field, words) {
+  const tags = words.map(w => `<span class="trait"><span class="trait-word">${escape(w)}</span><button type="button" class="trait-x" data-proj-tag="remove" data-field="${field}" data-w="${escape(w)}" aria-label="Remove ${escape(w)}">×</button></span>`).join('');
+  const adding = projectTagAdding === field;
+  return `<div class="trait-tags">${tags}${adding
+    ? `<form class="trait-add-form" data-proj-tag-form="${field}"><label class="visually-hidden" for="proj-tag-add">Add to ${field}</label><input id="proj-tag-add" name="w" maxlength="40" autocomplete="off" placeholder="a word or two"></form>`
+    : `<button type="button" class="trait-plus" data-proj-tag="add" data-field="${field}" aria-label="Add to ${field}">+</button>`}</div>`;
+}
+function setProjectList(p, field, list) {
+  const auto = styleSummary({ ...projectStyle(p), keep: [], avoid: [], unkeep: [], unavoid: [] });
+  p[field] = list;
+  p[field === 'keep' ? 'unkeep' : 'unavoid'] = auto[field].filter(k => !list.includes(k));
+  save();
+}
+document.addEventListener('click', event => {
+  const el = event.target.closest('[data-proj-tag]');
+  if (!el) return;
+  const p = db.omProjects.find(x => x.id === projectOpenId);
+  if (!p) return;
+  const field = el.dataset.field;
+  if (el.dataset.projTag === 'add') { projectTagAdding = field; render(); return document.getElementById('proj-tag-add')?.focus(); }
+  if (el.dataset.projTag === 'remove') { setProjectList(p, field, styleSummary(projectStyle(p))[field].filter(w => w !== el.dataset.w)); render(); }
+});
+document.addEventListener('submit', event => {
+  const form = event.target.closest('[data-proj-tag-form]');
+  if (!form) return;
+  event.preventDefault();
+  const p = db.omProjects.find(x => x.id === projectOpenId);
+  const word = new FormData(form).get('w')?.toString().trim().toLowerCase();
+  projectTagAdding = '';
+  if (p && word) { const field = form.dataset.projTagForm; const now = styleSummary(projectStyle(p))[field]; if (!now.includes(word)) setProjectList(p, field, [...now, word]); }
+  render();
+});
+document.addEventListener('focusout', event => {
+  if (event.target.closest?.('[data-proj-tag-form]') && projectTagAdding) { projectTagAdding = ''; setTimeout(render, 0); }
+});
 
 function samplesView() {
   const items = allSamples();
