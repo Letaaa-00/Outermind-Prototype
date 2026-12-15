@@ -37,7 +37,9 @@ const starterTraits = {
   'ref-29': { Colour: [['wall blue', '#8eb9c4'], ['dress red', '#cf4a2a'], ['door green', '#4f6e57']], Mood: ['candid', 'lively'], Composition: ['doorway frame', 'two groups'], Light: ['hard sun'], Texture: ['peeling plaster'], Subject: ['street scene', 'red dress'] },
   'ref-30': { Colour: [['pale blue', '#a9c6cf'], ['signage red', '#c3302a'], ['cream', '#efe4cf']], Mood: ['busy', 'local'], Composition: ['tall facade', 'stacked signs'], Light: ['daylight'], Texture: ['painted wall'], Subject: ['shopfront', 'hand-painted type'] },
   'ref-32': { Colour: [['denim blue', '#2f3f63'], ['warm tan', '#b9825f'], ['black', '#141414']], Mood: ['tense', 'intimate'], Composition: ['tight crop', 'hands in focus'], Light: ['flash'], Texture: ['film'], Subject: ['hands', 'cigarette'] },
-  'ref-33': { Colour: [['black', '#151515'], ['paper white', '#f2efe8']], Mood: ['orderly', 'decorative'], Composition: ['2-column grid', 'repeated frames'], Light: ['flat'], Texture: ['letterpress'], Subject: ['type specimen', 'borders'] }
+  'ref-33': { Colour: [['black', '#151515'], ['paper white', '#f2efe8']], Mood: ['orderly', 'decorative'], Composition: ['2-column grid', 'repeated frames'], Light: ['flat'], Texture: ['letterpress'], Subject: ['type specimen', 'borders'] },
+  'ref-36': { Colour: [['oxblood', '#a3200f'], ['cream', '#f7f6f1'], ['chocolate', '#4a2a1d'], ['sage', '#a9cfc6']], Mood: ['playful', 'cosy', 'editorial'], Composition: ['sidebar and hero', 'rounded photo frame', 'script wordmark over image'], Light: ['warm studio'], Texture: ['soft plastic', 'faux fur'], Subject: ['homepage', 'skincare shelf'] },
+  'ref-37': { Colour: [['midnight navy', '#070a24'], ['marigold', '#f2c14e'], ['rose pink', '#f0a3bb'], ['cream', '#fbfaf5']], Mood: ['celebratory', 'warm', 'vintage'], Composition: ['full-bleed banner', 'centred product', 'logo centred in nav'], Light: ['flat'], Texture: ['glass jar', 'printed label'], Subject: ['homepage', 'limited drop'] }
 };
 
 // The flower seller carries a worked example: one trait crossed out on a later

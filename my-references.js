@@ -62,6 +62,12 @@
     photo: 'library-assets/refs/35.jpg', moduleId: 'skills', capture: 'Saved reference', starter: true
   });
 
+  // Interface flows: live sites saved as screens. Credit is the site itself.
+  mine.push(
+    { id: 'ref-36', title: 'Soft Services', kind: 'Flow', source: 'softservices.com', year: '', photo: 'library-assets/refs/36.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true },
+    { id: 'ref-37', title: 'Flamingo Estate', kind: 'Flow', source: 'flamingoestate.com', year: '', photo: 'library-assets/refs/37.jpg', moduleId: 'flows', capture: 'Saved reference', starter: true }
+  );
+
   // Everything keeps its original order; these two are slotted in near the top
   // (first and second) instead of at the end.
   [['ref-25', 0], ['ref-32', 1]].forEach(([id, at]) => {
