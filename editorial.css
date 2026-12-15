@@ -932,3 +932,7 @@ body.standalone #om-workspace .reference-detail .detail-side { height: auto; min
 
 /* "Use as inspo" sits in the selected row, sized like the other small row actions. */
 body.standalone #om-workspace #main .trait-tags button.trait-inspo { height: 26px; min-height: 0; padding: 0 10px; font-size: 12px; line-height: 1; border-radius: 4px; }
+body.standalone #om-workspace .style-md-head { justify-content: flex-end; }
+
+/* The canvas panels sit between the canvas edges: a stray global `aside` height made them taller than the canvas. */
+body.standalone #om-workspace .cvs .cvs-panel { height: auto; max-height: calc(100% - 28px); }

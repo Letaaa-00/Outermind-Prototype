@@ -47,7 +47,7 @@ function sampleHandoffLines(nodes) {
     const s = findSample(sampleKey(node.refId, node.sample.row, node.sample.w)); if (!s) continue;
     const r = s.t.region, credit = [s.ref.source, s.ref.year].filter(Boolean).join(', ');
     lines.push(`- ${s.row}: ${s.w}${s.t.c ? ` (${s.t.c.toUpperCase()})` : ''}, from "${s.ref.title}"${credit ? ` (${credit})` : ''}. Crop x=${r.x} y=${r.y} w=${r.w} h=${r.h}.`);
-    const area = s.t.area || {}, own = ['Texture', 'Composition', 'Mood'].filter(k => area[k]?.length).map(k => `${k === 'Composition' ? 'shape' : k.toLowerCase()}: ${area[k].join(', ')}`);
+    const area = s.t.area || {}, own = ['Mood', 'Composition', 'Light', 'Texture', 'Subject'].filter(k => area[k]?.length).map(k => `${k.toLowerCase()}: ${area[k].join(', ')}`);
     if (own.length || area.Colour?.length) lines.push(`  This area: ${[...own, ...(area.Colour?.length ? ['colours ' + area.Colour.map(c => c.toUpperCase()).join(' ')] : [])].join('; ')}.`);
   }
   return [...lines, ''];
@@ -254,7 +254,7 @@ function projectPage(p) {
           : '<p class="muted">Open the canvas and drag in a layout from one reference, colours from another.</p>'}</section>
       ${notes.length ? `<section class="detail-section"><h2>Notes on the canvas</h2>${notes.map(n => `<p>${escape(n.note)}</p>`).join('')}</section>` : ''}
     </div>
-    <div class="style-md"><div class="style-md-head"><span>What your agent gets</span><span class="row"><button type="button" data-proj="copy-md">Copy</button><button type="button" data-proj="download-md">.md</button></span></div><pre>${mdHtml(projectHandoff(p))}</pre></div></div>`;
+    <div class="style-md"><div class="style-md-head"><span class="row"><button type="button" data-proj="copy-md">Copy</button><button type="button" data-proj="download-md">.md</button></span></div><pre>${mdHtml(projectHandoff(p))}</pre></div></div>`;
 }
 
 /** Markdown for the panel, with headings and list marks picked out so it scans like a file. */

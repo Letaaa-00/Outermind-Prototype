@@ -335,7 +335,7 @@ function samplesStrip(ref) {
       <button type="button" class="sample-thumb is-add" data-area-view="samples" aria-label="Mark a new sample"><span class="part-crop">+</span><small>Mark</small></button></div></section>`;
 }
 
-const areaRows = ['Colour', 'Texture', 'Composition', 'Mood'];
+const areaRows = ['Mood', 'Composition', 'Light', 'Texture', 'Colour', 'Subject'];   // the same rows, in the same order, as a reference page
 /** A dialog about one marked area: its crop, its own colours, and its own words. */
 async function openAreaDialog(key) {
   const [refId, row, w] = key.split('|');
@@ -346,8 +346,9 @@ async function openAreaDialog(key) {
   const words = r => (area[r] || []).join(', ');
   dialog(`<div class="stack area-dialog"><h2>${escape(w)}</h2><p class="muted">${escape(row)} · ${escape(ref.title)}</p>
     <div class="area-crop" style="${regionArt(ref, t.region)};aspect-ratio:${(t.region.w / t.region.h * (photoSizes.get(ref.photo)?.[0] / photoSizes.get(ref.photo)?.[1] || 1)).toFixed(3)}"></div>
-    <div class="area-colours"><span class="area-label">Colours in this area</span><span class="area-swatches" id="area-swatches"><span class="muted">Reading…</span></span></div>
-    ${areaRows.filter(r => r !== 'Colour').map(r => `<label class="area-words"><span class="area-label">${r === 'Composition' ? 'Layout / shape' : r}</span><input name="${r}" value="${escape(words(r) || (r === row ? w : ''))}" placeholder="${r === 'Texture' ? 'e.g. shearling, glossy' : r === 'Composition' ? 'e.g. crescent, centred' : 'e.g. soft, cosy'}" autocomplete="off"></label>`).join('')}
+    ${areaRows.map(r => r === 'Colour'
+      ? `<div class="area-colours"><span class="area-label">Colour</span><span class="area-swatches" id="area-swatches"><span class="muted">Reading…</span></span></div>`
+      : `<label class="area-words"><span class="area-label">${r}</span><input name="${r}" value="${escape(words(r) || (r === row ? w : ''))}" placeholder="${{ Mood: 'e.g. soft, cosy', Composition: 'e.g. crescent, centred', Light: 'e.g. soft daylight', Texture: 'e.g. shearling, glossy', Subject: 'e.g. embroidered cap' }[r]}" autocomplete="off"></label>`).join('')}
     <div class="row area-actions"><button type="button" data-area-act="show">Show on image</button><button type="button" data-area-act="inspo">Use as inspo</button><button type="button" class="danger" data-area-act="delete">Delete sample</button></div>
     ${dialogButtons('Save')}</div>`, data => {
     t.area = Object.fromEntries(areaRows.filter(r => r !== 'Colour').map(r => [r, String(data.get(r) || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean)]));
