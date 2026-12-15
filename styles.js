@@ -33,7 +33,7 @@ function styleSummary(style) {
   const notes = refs.flatMap(ref => [ref.reason ? `“${ref.reason}” (${ref.title})` : '', ...(ref.voice || []).filter(v => v.text).map(v => `“${v.text}” (voice, ${ref.title})`)]).filter(Boolean);
   return {
     refs, palette: palette.slice(0, 6),
-    keep: [...new Set([...style.keep, ...keepAuto.filter(k => !(style.unkeep || []).includes(k))])].filter(k => !style.avoid.includes(k)),
+    keep: [...new Set([...style.keep, ...keepAuto.filter(k => !(style.unkeep || []).includes(k))])].filter(k => !style.avoid.includes(k) && !avoidAuto.includes(k)),
     avoid: [...new Set([...style.avoid, ...avoidAuto.filter(k => !(style.unavoid || []).includes(k))])],
     notes
   };

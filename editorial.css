@@ -900,3 +900,7 @@ body.standalone #om-workspace .project-card strong { font-size: 13.5px; font-wei
 body.standalone #om-workspace .project-card small { font-size: 12px; line-height: 1.4; color: var(--ed-ink); margin-top: 4px; }
 body.standalone #om-workspace .project-card small em { font-style: normal; margin-left: 10px; color: var(--ed-muted); }
 body.standalone #om-workspace .project-card.is-new small { color: var(--ed-muted); }
+
+body.standalone #om-workspace .project-cover.is-new { grid-template-rows: 1fr; place-items: center; color: var(--ed-muted); }
+body.standalone #om-workspace .project-cover.is-new svg { width: 20px; height: 20px; stroke-width: .45; }
+body.standalone #om-workspace .project-card.is-new:hover .project-cover.is-new { border-color: var(--ed-ink); color: var(--ed-ink); }

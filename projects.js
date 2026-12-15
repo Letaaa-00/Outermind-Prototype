@@ -75,7 +75,14 @@ if (!Array.isArray(db.omProjects)) db.omProjects = [];
 let projectOpenId = '', projectTab = 'Overview';
 
 const projectBoard = p => db.canvases?.[p.boardKey];
-const projectStyle = p => (db.styles || []).find(s => s.id === p.styleId);
+/** A board is its own style: the references on its canvas give the palette, what to keep and what to avoid. */
+function projectStyle(p) {
+  const { refs, samples } = projectContents(p);
+  const legacy = (db.styles || []).find(s => s.id === p.styleId);   // boards made before styles and boards merged
+  return { id: p.id, name: p.title, refs: [...new Set([...(legacy?.refs || []), ...refs.map(r => r.id), ...samples.map(s => s.ref.id)])],
+    keep: p.keep || legacy?.keep || [], avoid: p.avoid || legacy?.avoid || [], unkeep: p.unkeep || legacy?.unkeep || [], unavoid: p.unavoid || legacy?.unavoid || [],
+    versions: [{ v: 'v1', date: today(), change: '' }] };
+}
 const maintainRecord = p => p.maintainId && maintain.get(p.maintainId);
 function projectStatus(p) {
   const record = maintainRecord(p);
@@ -189,7 +196,7 @@ function projectsView() {
       <small>${refs.length} ${refs.length === 1 ? 'reference' : 'references'}${updated ? `<em>${cvsAgo(updated)}</em>` : ''}</small></button>`;
   }).join('');
   return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Boards</h1></div><button type="button" class="header-add" data-proj="new">+ New board</button></div>
-    <div class="project-grid">${cards || ''}<button type="button" class="project-card is-new" data-proj="new"><span class="project-cover is-new" aria-hidden="true">+</span><strong>New board</strong><small>A brief and a blank canvas</small></button></div>`;
+    <div class="project-grid">${cards || ''}<button type="button" class="project-card is-new" data-proj="new"><span class="project-cover is-new" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width=".5" stroke-linecap="round"><path d="M4.5 .5v8M.5 4.5h8"/></svg></span><strong>New board</strong><small>A brief and a blank canvas</small></button></div>`;
 }
 
 function projectPage(p) {
@@ -214,13 +221,15 @@ function projectPage(p) {
     return { role, title: n.sample ? n.sample.w : ref.title, sub: n.sample ? `${n.sample.row} · ${ref.title}` : (role === 'whole' ? ref.kind || '' : roleWords(ref, { layout: 'Composition', colours: 'Colour', mood: 'Mood', texture: 'Texture' }[role]) || ''),
       art: ref.photo ? (region ? regionArt(ref, region) : `background-image:url('${escape(ref.photo)}');background-size:cover;background-position:center`) : '' };
   }).filter(Boolean);
+  const sum = styleSummary(style);
   const access = record ? (maintain.activeTicket(record) ? `Read only, this board. Ends when you close it.` : 'Ended') : 'Not sent to an agent yet';
   return head + `<div class="detail-grid style-detail-grid project-overview"><div>
       <dl class="detail-facts">
         <div><dt>Brief</dt><dd><textarea class="detail-note" data-proj-field="brief" rows="2" placeholder="What are you making?" aria-label="Brief">${escape(p.brief)}</textarea></dd></div>
         <div><dt>Rules</dt><dd><textarea class="detail-note" data-proj-field="rules" rows="2" placeholder="One per line, e.g. No stock photos" aria-label="Rules, one per line">${escape(p.rules.join('\n'))}</textarea></dd></div>
-        <div><dt>Style</dt><dd class="style-line"><span>${style ? `<button type="button" class="text-link" data-styles="open" data-value="${escape(style.id)}">${escape(style.name)}</button> ${swatchRow(styleSummary(style).palette)}` : '<span class="muted">No style</span>'}</span>
-          <span class="style-line-actions"><label class="visually-hidden" for="project-style">Style</label><select id="project-style" data-proj-field="styleId"><option value="">No style</option>${(db.styles || []).map(s => `<option value="${escape(s.id)}" ${s.id === p.styleId ? 'selected' : ''}>${escape(s.name)}</option>`).join('')}</select></span></dd></div>
+        <div><dt>Palette</dt><dd>${sum.palette.length ? swatchRow(sum.palette, true) : '<span class="muted">Comes from the colours of the references on the canvas.</span>'}</dd></div>
+        <div><dt>Keep</dt><dd><textarea class="detail-note" data-proj-field="keep" rows="3" aria-label="Keep, one per line" placeholder="Comes from the references on the canvas">${escape(sum.keep.join('\n'))}</textarea></dd></div>
+        <div><dt>Avoid</dt><dd><textarea class="detail-note" data-proj-field="avoid" rows="3" aria-label="Avoid, one per line" placeholder="Crossed-out traits land here">${escape(sum.avoid.join('\n'))}</textarea></dd></div>
         <div><dt>Agent access</dt><dd>${escape(access)}</dd></div>
       </dl>
       <section class="detail-section"><header class="organize-heading-row"><h2>On the canvas</h2><button type="button" data-proj="tab" data-value="Canvas">Open canvas</button></header>
@@ -298,7 +307,6 @@ function closeProject(p) {
   const fresh = style ? sources.filter(r => !style.refs.includes(r.id)) : [];
   dialog(`<div class="stack"><h2>Close ${escape(p.title)}?</h2>
     <p class="muted">Your agent’s access ends. The board and its canvas stay.</p>
-    ${style ? (fresh.length ? `<label class="check"><input type="checkbox" name="grow" checked> Add ${fresh.length} ${fresh.length === 1 ? 'reference' : 'references'} from this project to ${escape(style.name)}, with their samples</label>` : `<p class="muted">Everything on the canvas is already in ${escape(style.name)}.</p>`) : '<p class="muted">This project has no style, so nothing is added to one.</p>'}
     ${dialogButtons('Close board')}</div>`, data => {
     if (style && data.has('grow') && fresh.length) {
       style.refs = [...new Set([...style.refs, ...fresh.map(r => r.id)])];
@@ -356,9 +364,14 @@ document.addEventListener('change', event => {
   }
   if (field === 'brief') p.brief = value.trim();
   if (field === 'rules') p.rules = value.split('\n').map(x => x.trim()).filter(Boolean);
-  if (field === 'styleId') p.styleId = value;
+  if (field === 'keep' || field === 'avoid') {
+    const typed = value.split('\n').map(x => x.trim()).filter(Boolean);
+    const auto = styleSummary({ ...projectStyle(p), keep: [], avoid: [], unkeep: [], unavoid: [] });
+    p[field] = typed;
+    p[field === 'keep' ? 'unkeep' : 'unavoid'] = auto[field].filter(k => !typed.includes(k));
+  }
   save();
-  if (field !== 'brief' && field !== 'rules') render();
+  if (!['brief', 'rules', 'keep', 'avoid'].includes(field)) render();
   else { const pre = document.querySelector('.project-overview .style-md pre'); if (pre) pre.textContent = projectHandoff(p); }
 });
 
