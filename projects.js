@@ -131,6 +131,19 @@ function retireExampleBoard() {
   save();
 }
 
+/** One-time starter text for the La Papelería board, only if its Brief and Rules are still empty. Edit freely. */
+function fillPapeleriaBoard() {
+  if (db.omPapeleriaFilled) return;
+  const p = (db.omProjects || []).find(x => /papeler/i.test(x.title));
+  if (!p) return;
+  db.omPapeleriaFilled = true;
+  if (!p.brief && !(p.rules || []).length) {
+    p.brief = 'An identity for La Papelería, a neighbourhood stationery shop. Labels, paper and packaging that feel handmade, warm and a little worn in.';
+    p.rules = ['No stock photos', 'Credit every image', 'Lettering looks hand-painted, not typeset'];
+  }
+  save();
+}
+
 function seedExampleProject() {
   if (db.omProjectsSeeded) return;
   db.omProjectsSeeded = true;
@@ -238,7 +251,6 @@ function projectPage(p) {
       art: ref.photo ? (region ? regionArt(ref, region) : `background-image:url('${escape(ref.photo)}');background-size:cover;background-position:center`) : '' };
   }).filter(Boolean);
   const sum = styleSummary(style);
-  const access = record ? (maintain.activeTicket(record) ? `Read only, this board. Ends when you close it.` : 'Ended') : 'Not sent to an agent yet';
   return head + `<div class="detail-grid style-detail-grid project-overview"><div>
       <dl class="detail-facts">
         <div><dt>Brief</dt><dd><textarea class="detail-note" data-proj-field="brief" rows="2" placeholder="What are you making?" aria-label="Brief">${escape(p.brief)}</textarea></dd></div>
@@ -246,7 +258,6 @@ function projectPage(p) {
         <div><dt>Palette</dt><dd>${sum.palette.length ? swatchRow(sum.palette, true) : '<span class="muted">Comes from the colours of the references on the canvas.</span>'}</dd></div>
         <div><dt>Keep</dt><dd>${projectTags('keep', sum.keep)}</dd></div>
         <div><dt>Avoid</dt><dd>${projectTags('avoid', sum.avoid)}</dd></div>
-        <div><dt>Agent access</dt><dd>${escape(access)}</dd></div>
       </dl>
       <section class="detail-section"><header class="organize-heading-row"><h2>On the canvas</h2></header>
         ${summary ? `<p class="take-line">${escape(summary)}</p>` : ''}
@@ -456,6 +467,7 @@ window.addEventListener('outermind:rendered', () => {
 foldBoardsIntoProjects();
 seedExampleProject();
 retireExampleBoard();
+fillPapeleriaBoard();
 
 document.addEventListener('click', event => {
   if (!event.target.closest('[data-ref-project]')) return;

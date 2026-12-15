@@ -915,7 +915,7 @@ body.standalone #om-workspace .workspace-nav-group .sidebar-label { font-weight:
 body.standalone #om-workspace :is(.module-shelf, .design-shelf, .detail-similar, #main) > header h2 small { letter-spacing: 0; line-height: normal; }
 
 /* The agent brief panel: a quiet file viewer with Copy and .md in its header. */
-body.standalone #om-workspace .style-md { background: var(--ed-matte, #f7f6fa); }
+body.standalone #om-workspace .style-md { background: #fff; }
 body.standalone #om-workspace .style-md-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 16px; background: #fff; }
 body.standalone #om-workspace .style-md-head .row { display: flex; gap: 6px; }
 body.standalone #om-workspace .style-md-head button { height: 26px; padding: 0 10px; font-size: 12px; }
