@@ -309,7 +309,7 @@ function samplesView() {
   const items = allSamples();
   return `<div class="heading library-heading"><div><h1 id="library-title" tabindex="-1">Samples</h1><p class="muted">Parts you marked on your references. Drag them onto a project canvas, or use one as inspo.</p></div></div>
     ${items.length ? `<ul class="sample-list">${items.map(s => `<li><button type="button" class="sample-line" data-sample-open="${escape(s.key)}"><span class="part-crop is-big" style="${regionArt(s.ref, s.t.region)}"></span>
-        <span><strong>${escape(s.w)}</strong><small>${escape(s.row)} · ${escape(s.ref.title)}</small></span></button>
+        <span><strong>${escape(s.w)}</strong><span class="tile-tag">${escape(s.row)}</span></span></button>
         <button type="button" class="small-button" data-sample-inspo="${escape(s.key)}">Use as inspo</button></li>`).join('')}</ul>`
       : '<section class="import-start module-empty-state"><h2>No samples yet</h2><p class="muted">Open a reference, tap a trait and mark where it is on the image.</p></section>'}`;
 }

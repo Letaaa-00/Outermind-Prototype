@@ -936,3 +936,6 @@ body.standalone #om-workspace .style-md-head { justify-content: flex-end; }
 
 /* The canvas panels sit between the canvas edges: a stray global `aside` height made them taller than the canvas. */
 body.standalone #om-workspace .cvs .cvs-panel { height: auto; max-height: calc(100% - 28px); }
+
+/* Samples page: the word, then its category as a tag underneath. */
+body.standalone #om-workspace .sample-line > span:last-child { display: grid; gap: 6px; justify-items: start; }
