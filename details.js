@@ -330,7 +330,7 @@ function markedAreas(ref) {
 /** Small thumbnails of the marked areas, under the image. Each opens a dialog about just that area. */
 function samplesStrip(ref) {
   const areas = markedAreas(ref);
-  return `<section class="samples-strip" aria-labelledby="samples-title"><header><h2 id="samples-title">Samples</h2>${areas.length ? `<button type="button" class="text-link" data-area-view="${samplesOnImage && samplingFor === ref.id ? 'image' : 'samples'}">${samplesOnImage && samplingFor === ref.id ? 'Hide on image' : 'Show on image'}</button>` : '<span class="muted">Mark a part of the image to sample it</span>'}</header>
+  return `<section class="samples-strip" aria-labelledby="samples-title"><header><h2 id="samples-title">Samples</h2>${areas.length ? `<button type="button" class="text-link" data-area-view="${samplesOnImage && samplingFor === ref.id ? 'image' : 'samples'}">${samplesOnImage && samplingFor === ref.id ? 'Hide on image' : 'Show on image'}</button>` : ''}</header>
     <div class="samples-thumbs">${areas.map(a => `<button type="button" class="sample-thumb" data-area="${escape(a.key)}" title="${escape(a.row)}: ${escape(a.t.w)}"><span class="part-crop" style="${regionArt(ref, a.t.region)}"></span><small>${escape(a.t.w)}</small></button>`).join('')}
       <button type="button" class="sample-thumb is-add" data-area-view="samples" aria-label="Mark a new sample"><span class="part-crop">+</span><small>Mark</small></button></div></section>`;
 }
