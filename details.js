@@ -378,7 +378,7 @@ function colourExtras(ref) {
   const picking = pickingFor === ref.id;
   const shown = detailShow?.row === 'Colour' && traits.Colour.find(t => t.w === detailShow.w);
   const share = shown?.c && maskShare.get(`${ref.id}:${shown.c}`);
-  const status = shown ? (shown.region ? `Showing “${escape(shown.w)}” · <button type="button" class="text-link" data-sample-inspo="${escape(ref.id + '|Colour|' + shown.w)}">Use as inspo</button>` : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : '';
+  const status = shown ? (shown.region ? '' : share === undefined ? `Finding “${escape(shown.w)}”…` : share < 0.004 ? `“${escape(shown.w)}” isn’t really in this image` : `“${escape(shown.w)}” is about ${Math.max(1, Math.round(share * 100))}% of the image`) : '';
   return { status, pick: `<button type="button" class="pick-button ${picking ? 'is-on' : ''}" data-colour="${picking ? 'pick-done' : 'pick'}" aria-pressed="${picking}">${eyedropIcon}${picking ? 'Picking…' : 'Pick from image'}</button>` };
 }
 
